@@ -10,11 +10,11 @@ import { sendInvite } from "@/lib/mail";
 const { invites, users, sessions } = authSchema;
 
 /** Crea una invitación. El código solo se muestra UNA vez; en la BD queda su hash. */
-export async function createInvite(input: { note?: string; email?: string; days?: number }) {
+export async function createInvite(input: { note?: string; email?: string; days?: number; sendEmail?: boolean }) {
   const admin = await requireAdmin();
   const v = z.object({
     note: z.string().trim().max(60).optional(), email: z.email().optional().or(z.literal("")),
-    days: z.number().int().min(1).max(30).default(7),
+    days: z.number().int().min(1).max(30).default(7), sendEmail: z.boolean().default(true),
   }).parse(input);
   const code = inviteCode();
   await db.insert(invites).values({
@@ -23,10 +23,29 @@ export async function createInvite(input: { note?: string; email?: string; days?
   });
   await audit(admin.id, "invite_create");
   const link = `${process.env.APP_URL}/login?invite=${code}`;
-  // Si la invitación es para un correo concreto, se le envía automáticamente.
-  const emailed = v.email ? await sendInvite(v.email.toLowerCase(), link, code, admin.name || admin.email) : false;
+  // Opción del admin: enviar la invitación por correo (solo si la invitación tiene correo).
+  const emailed = v.email && v.sendEmail ? await sendInvite(v.email.toLowerCase(), link, code, admin.name || admin.email) : undefined;
+  if (emailed) await audit(admin.id, "invite_email");
   revalidatePath("/admin");
   return { code, link, emailed, email: v.email || undefined };
+}
+
+/**
+ * Reenvía por correo una invitación pendiente o vencida. Como en la BD solo está el hash del código,
+ * se genera un código NUEVO (el anterior deja de servir) y se renueva el vencimiento a 7 días.
+ */
+export async function resendInvite(id: string): Promise<boolean> {
+  const admin = await requireAdmin();
+  const iid = z.uuid().parse(id);
+  const [inv] = await db.select().from(invites).where(and(eq(invites.id, iid), isNull(invites.usedAt), isNull(invites.revokedAt)));
+  if (!inv?.email) return false;
+  const code = inviteCode();
+  await db.update(invites).set({ codeHash: sha256(code), expiresAt: new Date(Date.now() + 7 * 86400_000) })
+    .where(and(eq(invites.id, iid), isNull(invites.usedAt)));
+  const ok = await sendInvite(inv.email, `${process.env.APP_URL}/login?invite=${code}`, code, admin.name || admin.email);
+  await audit(admin.id, "invite_resend", iid);
+  revalidatePath("/admin");
+  return ok;
 }
 
 export async function revokeInvite(id: string) {
