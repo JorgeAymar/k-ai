@@ -1,0 +1,106 @@
+import { serve } from "@hono/node-server";
+import { zValidator } from "@hono/zod-validator";
+import { HTTPException } from "hono/http-exception";
+import sharp from "sharp";
+import { uuidv7 } from "uuidv7";
+import { z } from "zod";
+import { createService, requireUser, log } from "@kai/service-kit";
+import { createDb, withUser, eq } from "@kai/db";
+import * as schema from "@kai/db/schema/vision";
+import { analyzeImage, parseText, VISION_MODEL } from "./ollama";
+import { ensureBucket, putPhoto, getPhoto, deletePhoto, deleteUserPhotos, ownsKey, userPrefix } from "./storage";
+
+const { jobs } = schema;
+const db = createDb(process.env.DATABASE_URL_VISION!, schema);
+const app = createService("vision-svc");
+app.use("/v1/*", requireUser);
+
+const MAX_BYTES = 10 * 1024 * 1024;
+const running = new Map<string, number>(); // cola justa: máx. 2 análisis simultáneos por usuario
+
+/** Foto → alimentos identificados + gramos. La foto se re-codifica (sin EXIF/GPS) y se guarda privada. */
+app.post("/v1/analyze", async (c) => {
+  const userId = c.get("userId");
+  if ((running.get(userId) ?? 0) >= 2) throw new HTTPException(429, { message: "Espera a que terminen tus análisis" });
+  const form = await c.req.formData();
+  const file = form.get("image");
+  if (!(file instanceof File) || file.size === 0) throw new HTTPException(400, { message: "Falta la imagen" });
+  if (file.size > MAX_BYTES) throw new HTTPException(413, { message: "Imagen demasiado grande" });
+
+  let webp: Buffer;
+  try {
+    // sharp valida el formato real (magic bytes) y descarta TODOS los metadatos al re-codificar.
+    webp = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 50_000_000 })
+      .rotate().resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+  } catch {
+    throw new HTTPException(415, { message: "Formato de imagen no válido" });
+  }
+
+  const photoKey = `${userPrefix(userId)}${uuidv7()}.webp`;
+  await putPhoto(photoKey, webp);
+  running.set(userId, (running.get(userId) ?? 0) + 1);
+  try {
+    const { result, latencyMs } = await analyzeImage(webp);
+    await withUser(db, userId, (tx) => tx.insert(jobs).values({
+      userId, status: "done", imageKey: photoKey, result, model: VISION_MODEL, latencyMs,
+    }));
+    return c.json({ photo_key: photoKey, ...result, model: VISION_MODEL, latency_ms: latencyMs });
+  } catch (err) {
+    log.error({ err: (err as Error).message }, "analyze failed");
+    await withUser(db, userId, (tx) => tx.insert(jobs).values({
+      userId, status: "failed", imageKey: photoKey, model: VISION_MODEL, error: (err as Error).message.slice(0, 300),
+    }));
+    throw new HTTPException(502, { message: "No pudimos analizar la foto. Intenta de nuevo." });
+  } finally {
+    running.set(userId, (running.get(userId) ?? 1) - 1);
+  }
+});
+
+/** Texto o voz transcrita → alimentos + gramos. */
+app.post("/v1/parse-text", zValidator("json", z.object({ text: z.string().trim().min(2).max(500) })), async (c) => {
+  const userId = c.get("userId");
+  if ((running.get(userId) ?? 0) >= 2) throw new HTTPException(429, { message: "Espera a que terminen tus análisis" });
+  running.set(userId, (running.get(userId) ?? 0) + 1);
+  try {
+    const { result, latencyMs } = await parseText(c.req.valid("json").text);
+    return c.json({ ...result, latency_ms: latencyMs });
+  } catch (err) {
+    log.error({ err: (err as Error).message }, "parse-text failed");
+    throw new HTTPException(502, { message: "No pudimos entender la descripción. Intenta de nuevo." });
+  } finally {
+    running.set(userId, (running.get(userId) ?? 1) - 1);
+  }
+});
+
+const KeyQuery = z.object({ key: z.string().min(1).max(200) });
+
+/** Devuelve la foto solo si pertenece al usuario del token. */
+app.get("/v1/photo", zValidator("query", KeyQuery), async (c) => {
+  const { key } = c.req.valid("query");
+  if (!ownsKey(c.get("userId"), key)) throw new HTTPException(404);
+  try {
+    const bytes = await getPhoto(key);
+    return c.body(new Uint8Array(bytes), 200, { "content-type": "image/webp", "cache-control": "private, max-age=300" });
+  } catch {
+    throw new HTTPException(404);
+  }
+});
+
+app.delete("/v1/photo", zValidator("query", KeyQuery), async (c) => {
+  const { key } = c.req.valid("query");
+  if (!ownsKey(c.get("userId"), key)) throw new HTTPException(404);
+  await deletePhoto(key);
+  return c.json({ ok: true });
+});
+
+app.delete("/v1/me", async (c) => {
+  const userId = c.get("userId");
+  const photos = await deleteUserPhotos(userId);
+  await withUser(db, userId, (tx) => tx.delete(jobs).where(eq(jobs.userId, userId)));
+  return c.json({ ok: true, photos });
+});
+
+await ensureBucket();
+const port = Number(process.env.PORT ?? 4003);
+serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? "127.0.0.1" });
+log.info({ service: "vision-svc", port, model: VISION_MODEL }, "listening");

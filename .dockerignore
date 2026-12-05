@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.turbo
+**/.env
+**/.env.*
+!.env.example
+infra/keys
+infra/s3/s3.json
+design
+**/tsconfig.tsbuildinfo
+.git

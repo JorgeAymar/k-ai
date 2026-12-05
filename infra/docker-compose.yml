@@ -1,0 +1,71 @@
+# K-AI infraestructura local.
+# Producción: sin puertos publicados (solo Caddy). En dev se suma docker-compose.dev.yml.
+name: k-ai
+
+networks:
+  internal:
+    internal: true      # sin salida a internet: datos y servicios
+  edge: {}              # solo web/caddy y nutrition-svc (llama a USDA/OFF)
+
+volumes:
+  pg_data: {}
+  redis_data: {}
+  s3_data: {}
+  ollama_data: {}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: kai
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d kai"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes: [redis_data:/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      retries: 10
+
+  # Almacenamiento S3 compatible para fotos (privado: sin acceso anónimo).
+  s3:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: ["server", "-dir=/data", "-ip.bind=0.0.0.0", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json", "-master.volumeSizeLimitMB=1024"]
+    volumes:
+      - s3_data:/data
+      - ./s3/s3.json:/etc/seaweedfs/s3.json:ro
+    networks: [internal]
+
+  # En Mac, Ollama corre NATIVO (usa Metal/GPU); Docker en Mac no tiene GPU.
+  # En el servidor Linux con GPU, activa este servicio con: --profile gpu
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["gpu"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: "2"
+      OLLAMA_KEEP_ALIVE: "30m"
+    volumes: [ollama_data:/root/.ollama]
+    networks: [internal]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

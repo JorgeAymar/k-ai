@@ -1,0 +1,23 @@
+{
+  "name": "@kai/service-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kai/contracts": "workspace:*",
+    "hono": "^4",
+    "jose": "^6",
+    "pino": "^9"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "vitest": "^3"
+  }
+}

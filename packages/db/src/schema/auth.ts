@@ -1,0 +1,76 @@
+import { sql } from "drizzle-orm";
+import { pgSchema, uuid, text, timestamp, index, inet } from "drizzle-orm/pg-core";
+import { uuidv7 } from "uuidv7";
+
+/** Schema de `web`: identidad, invitaciones y auditoría. Solo `web` accede. */
+export const auth = pgSchema("auth");
+
+export const role = auth.enum("role", ["user", "admin"]);
+export const userStatus = auth.enum("user_status", ["active", "blocked"]);
+export const photoRetention = auth.enum("photo_retention", ["none", "30d", "forever"]);
+
+export const users = auth.table("users", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  role: role("role").notNull().default("user"),
+  status: userStatus("status").notNull().default("active"),
+  timezone: text("timezone").notNull().default("America/Mexico_City"),
+  locale: text("locale").notNull().default("es"),
+  consentVersion: text("consent_version"),
+  consentAt: timestamp("consent_at", { withTimezone: true }),
+  photoRetention: photoRetention("photo_retention").notNull().default("30d"),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invites = auth.table("invites", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  codeHash: text("code_hash").notNull().unique(), // nunca se guarda el código en claro
+  email: text("email"), // si se indica, solo ese correo puede usarla
+  note: text("note"), // p. ej. "Ana (hermana)"
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedBy: uuid("used_by").references(() => users.id, { onDelete: "set null" }),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+export const auditLog = auth.table(
+  "audit_log",
+  {
+    id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+    actorId: uuid("actor_id"),
+    action: text("action").notNull(), // login, export, delete_account, invite_create...
+    target: text("target"),
+    ipHash: text("ip_hash"),
+    at: timestamp("at", { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  (t) => [index("audit_actor_idx").on(t.actorId, t.at)],
+);
+
+/** Sesiones de navegador. Solo se guarda el hash del token de la cookie. */
+export const sessions = auth.table(
+  "sessions",
+  {
+    id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+    tokenHash: text("token_hash").notNull().unique(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/** Enlaces mágicos de un solo uso (15 min). Solo se guarda el hash. */
+export const loginTokens = auth.table("login_tokens", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  tokenHash: text("token_hash").notNull().unique(),
+  email: text("email").notNull(),
+  inviteId: uuid("invite_id").references(() => invites.id, { onDelete: "set null" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});

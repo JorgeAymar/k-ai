@@ -1,0 +1,14 @@
+# Solo desarrollo: publica los puertos en 127.0.0.1 (nunca en la red local).
+# Docker no publica puertos en redes "internal", por eso se agrega "devhost".
+networks:
+  devhost: {}
+services:
+  postgres:
+    networks: [internal, devhost]
+    ports: ["127.0.0.1:55432:5432"]
+  redis:
+    networks: [internal, devhost]
+    ports: ["127.0.0.1:56379:6379"]
+  s3:
+    networks: [internal, devhost]
+    ports: ["127.0.0.1:8333:8333"]
