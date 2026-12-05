@@ -86,6 +86,10 @@ const F: Food[] = [
   { en: "tamale", es: "Tamal", alias: ["tamales"], v: [215, 6, 23, 11] },
   { en: "granola", es: "Granola", v: [471, 10, 64, 20] },
   { en: "pancakes", es: "Hot cakes", alias: ["pancake"], v: [227, 6, 28, 10] },
+  // Compuestos cuyo sustantivo principal engaña ("rice CAKE" no es pastel, "cauliflower RICE" no es arroz).
+  { en: "rice cake", es: "Galleta de arroz", alias: ["rice cakes", "puffed rice cake", "rice crackers"], v: [387, 8.2, 81.5, 2.8] },
+  { en: "cauliflower rice", es: "Arroz de coliflor", alias: ["riced cauliflower", "cauliflower"], v: [25, 1.9, 5, 0.3] },
+  { en: "butter chicken", es: "Pollo a la mantequilla", alias: ["chicken tikka masala", "murgh makhani"], v: [150, 12, 5, 9] },
 ];
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
@@ -94,6 +98,12 @@ const meaningful = (w: string) => w.length > 2 && !STOP.has(w);
 const index = F.map((f) => ({ f, keys: [f.en, f.es, ...(f.alias ?? [])].map(norm) }));
 
 const words = (s: string) => s.split(" ").filter(meaningful);
+
+/**
+ * Modificadores que cambian el alimento por completo ("cauliflower rice", "diet soda", "almond milk"):
+ * si la consulta los trae y la clave no, la coincidencia parcial no es fiable y se deja a USDA.
+ */
+const SUBSTITUTE = new Set(["cauliflower", "zucchini", "konjac", "shirataki", "keto", "diet", "zero", "sugarfree", "vegan", "almond", "soy", "oat", "coconut", "rice", "protein"]);
 
 /**
  * Busca por palabras completas (nunca por fragmentos: "sal" no coincide con "salmón").
@@ -112,7 +122,8 @@ export function lookupLocal(name: string): { ref: string; name_es: string; per10
         const kw = words(k);
         // Bonus si coincide la última palabra (el sustantivo principal en inglés: "chicken TACOS").
         const head = q.split(" ").filter(meaningful).at(-1);
-        if (kw.length && kw.every((w) => qw.has(w))) score = kw.length * 10 + kw.length / Math.max(qw.size, 1) + (kw.at(-1) === head ? 5 : 0);
+        const blocked = [...qw].some((w) => SUBSTITUTE.has(w) && !kw.includes(w));
+        if (kw.length && !blocked && kw.every((w) => qw.has(w))) score = kw.length * 10 + kw.length / Math.max(qw.size, 1) + (kw.at(-1) === head ? 5 : 0);
       }
       if (score > (best?.score ?? 0)) best = { f, score };
     }

@@ -1,7 +1,7 @@
 # Diseño — Google Stitch
 
 Proyecto: https://stitch.withgoogle.com/projects/15657920600985109394
-Sistema de diseño: **K-AI Fresh** (`assets/9468021876927504941`)
+Sistema de diseño: **K-AI Natural** (`assets/9468021876927504941`, antes K-AI Fresh): verde hoja #2F7D4F, blanco herbal #F6F8F2, tinta bosque #24302A, verde agua #23766F; macros tomate #D25C4D, grano #D9A21B, aguacate #6E9F3C; avisos terracota #C0562F.
 
 | Token | Valor |
 |---|---|
@@ -26,3 +26,8 @@ Principios: solo móvil, una acción principal por pantalla, cámara siempre a m
 | Privacidad y datos | `ac968c4d64d9490198f4173af99162b6` |
 
 Pendientes: onboarding pasos 1–3, 5 y 6; Diario; Perfil; registrar peso; búsqueda/código de barras; confirmar borrado de cuenta; panel admin (invitaciones).
+
+## Pantallas nuevas (diciembre 2026)
+
+- `Email de bienvenida - K-AI` (3e7541c3f0db4306b0646be45833c019): correo al crear la cuenta; implementado en `apps/web/src/lib/mail.ts` (`sendWelcome`).
+- `Hoy - K-AI Natural` (541e074aa7bb4bf8909e313186689c11): referencia de la paleta natural aplicada a la pantalla principal.

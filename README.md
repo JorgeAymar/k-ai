@@ -1,93 +1,146 @@
 # K-AI
 
-PWA **solo móvil** para registrar comidas y calorías. Funciones:
+**Snap a photo. Know what you eat.**
 
-- **Registro de comidas** por foto, por texto o por voz.
-- **IA vía Ollama**: identifica alimentos y gramos; las calorías se calculan con bases de datos de nutrición, no las inventa el modelo.
-- **Historial por día y hora** de lo que comiste.
-- **Límite diario y semanal** de calorías, con avisos antes de pasarte.
-- **Acceso solo por invitación** y con enlace mágico al correo.
+K-AI is a private, invite-only, **mobile-first PWA** for tracking meals and calories.
 
-Producción: **https://k-ai.labshub.cc**
+- **Logging:** log a meal from a photo, by typing a description, or by dictating it by voice.
+- **AI and nutrition data:** the AI identifies the dishes and estimates portions. The calories and macros come from nutrition databases; the model never makes them up.
+- **Budgets:** each person gets a daily and a weekly calorie budget, with warnings before they go over.
+- **Daily email:** a morning email summarizes yesterday and gives 3 health tips.
+- **Languages:** the app is available in **English, Spanish and Portuguese**.
 
-Plan y arquitectura: [PLAN.md](PLAN.md). Diseño (Google Stitch): [design/README.md](design/README.md).
+Production: **https://k-ai.labshub.cc**
 
-## Funcionalidades
+<p>
+  <img src="docs/screenshots/login.png" width="200" alt="Sign in">
+  <img src="docs/screenshots/today.png" width="200" alt="Today">
+  <img src="docs/screenshots/scan.png" width="200" alt="Scan a meal">
+  <img src="docs/screenshots/review.png" width="200" alt="Review before saving">
+</p>
 
-| Área | Qué hace |
+## Features
+
+| Area | What it does |
 |---|---|
-| Acceso | Login sin contraseña con enlace de un solo uso (15 min) enviado por correo. Solo entra quien tiene invitación; el correo `ADMIN_EMAIL` entra directo y es administrador. |
-| Onboarding | Consentimiento, sexo, altura, peso, año de nacimiento, actividad y objetivo. Calcula la meta diaria con Mifflin-St Jeor y los macros. |
-| Hoy | Anillo de calorías disponibles, macros, comidas del día, presupuesto semanal (7 × meta diaria, de lunes a domingo) y agua. |
-| Registrar | **Foto** (la IA identifica los platos y estima gramos), **texto** o **voz** (dictado es-MX), búsqueda manual. Antes de guardar se revisa cada alimento y se avisa si se supera el límite. |
-| Diario | Historial por día con hora de cada comida. Las comidas se pueden editar (hora, tipo, título) o borrar. |
-| Progreso | Gráfico de peso, barras de kcal contra el máximo, promedio de macros y racha. |
-| Perfil | Datos y metas, sesiones activas, retención de fotos, exportar datos (JSON) y borrar cuenta. |
-| Admin | Crear invitaciones: si llevan correo, se envían por email. Revocar invitaciones, bloquear y desbloquear usuarios (el bloqueo cierra sus sesiones al instante). |
+| **Sign in** | Email + password; the email is the username. The **4-digit email code** is used only to activate an account (with an invitation) or to reset a password. Failed sign-ins lock the account for 15 minutes after 10 attempts. |
+| **Admin** | The `ADMIN_EMAIL` account is the administrator. Its first password comes from `ADMIN_INITIAL_PASSWORD` in `.env`, and the app **forces a password change** on first sign-in. |
+| **Invitations** | Admins create invitations (optionally tied to an email address and **sent by email**), resend them, revoke them, and block or unblock users. Blocking signs the user out immediately. |
+| **Onboarding** | Consent, then sex, height, weight, birth year, activity level and goal. The daily target uses Mifflin-St Jeor plus macro targets. A **welcome email** (designed in Google Stitch) is sent when the account is ready. |
+| **Today** | Calories left in a ring, macro rings, weekly budget (7 × daily target, Monday to Sunday), today's meals and water. |
+| **Log a meal** | **Photo**, **text** or **voice** dictation in the user's language, or a manual search. Every item can be edited before saving, and a warning appears if the meal would exceed the daily or weekly budget. |
+| **Diary** | Meal history by day and time. Meals can be edited (time, type, title) or deleted. |
+| **Progress** | Weight chart, calories against the daily max, average macros and logging streak. |
+| **Daily email** | At 8:00 in each person's time zone: a summary of yesterday plus 3 AI-generated tips, in their language. Users can turn it off in Profile or with the one-click unsubscribe link. |
+| **Profile** | Language (EN / ES / PT), daily email, password, goals, photo retention, active sessions, data export (JSON) and account deletion. |
+| **Privacy** | Versioned policy: users accept it again whenever it changes. Photos are re-encoded without EXIF/GPS. |
 
-## Arquitectura
+<p>
+  <img src="docs/screenshots/describe.png" width="200" alt="Describe a meal">
+  <img src="docs/screenshots/diary.png" width="200" alt="Diary">
+  <img src="docs/screenshots/progress.png" width="200" alt="Progress">
+  <img src="docs/screenshots/profile.png" width="200" alt="Profile">
+</p>
+
+<p>
+  <img src="docs/screenshots/admin.png" width="200" alt="Admin">
+  <img src="docs/screenshots/create-password.png" width="200" alt="Create password">
+  <img src="docs/screenshots/login-es.png" width="200" alt="Spanish">
+  <img src="docs/screenshots/login-pt.png" width="200" alt="Portuguese">
+</p>
+
+### Emails
+
+<p>
+  <img src="docs/screenshots/email-welcome.png" width="300" alt="Welcome email">
+  <img src="docs/screenshots/email-daily.png" width="300" alt="Daily email">
+</p>
+
+All emails (access code, invitation, welcome and daily summary) are table-based HTML with inline styles, so they render well in Gmail, Outlook and iOS Mail. Each one is sent in the recipient's language.
+
+## Design
+
+- **Design system:** "K-AI Natural", made in Google Stitch. The colors aim for nature and health:
+
+  | Role | Color | Hex |
+  |---|---|---|
+  | Primary | leaf green | `#2F7D4F` |
+  | Background | herbal white | `#F6F8F2` |
+  | Text | forest ink | `#24302A` |
+  | Water | teal | `#23766F` |
+  | Protein | tomato | `#D25C4D` |
+  | Carbs | grain | `#D9A21B` |
+  | Fat | avocado | `#6E9F3C` |
+  | Budget warnings | terracotta | `#C0562F` |
+
+- **Tokens and Stitch screens:** the tokens live in `apps/web/src/app/globals.css`. The Stitch screens are listed in [design/README.md](design/README.md).
+- **Look and feel:** no emojis, line icons, and 44 px touch targets. On desktop, the app is shown inside a phone frame.
+
+## Architecture
 
 ```
-navegador (PWA) ──HTTPS──> nginx ──> web (Next.js 16, BFF + auth)
-                                        │  JWT interno ES256 (60 s)
-             ┌───────────────┬──────────┼──────────────┐
-        profile-svc     meal-log-svc   vision-svc     nutrition-svc
-          :4001            :4002         :4003            :4004
-             └──── Postgres 17 (schema + rol + RLS por servicio) ────┘
-                         Redis · SeaweedFS (S3, fotos)   Ollama · USDA FDC
+browser (PWA) ──HTTPS──> nginx ──> web (Next.js 16: UI, auth, BFF)
+                                      │  internal ES256 JWT (60 s)
+            ┌───────────────┬─────────┼──────────────┐
+       profile-svc    meal-log-svc   vision-svc    nutrition-svc
+            └──── PostgreSQL 17 (schema + role + RLS per service) ────┘
+                 Redis · SeaweedFS (S3-compatible photo storage)   Ollama · USDA FDC
+cron ──every 15 min──> web /api/cron/daily-digest (daily email)
 ```
 
 ```
-apps/web            Next.js 16 (App Router, PWA, login, BFF)
-apps/profile-svc    perfil, metas, peso
-apps/meal-log-svc   comidas, agua, historial, estadísticas
-apps/vision-svc     foto/texto → alimentos (Ollama), almacenamiento de fotos
-apps/nutrition-svc  tabla local de alimentos + USDA FoodData Central (con caché)
-packages/contracts  schemas Zod compartidos y cálculo de metas
-packages/db         Drizzle ORM: schemas, migraciones, RLS, withUser()
-packages/service-kit  base Hono: verificación del JWT interno, headers, logs
-infra/              docker-compose (base, dev y prod), init de Postgres
-scripts/            gen-keys, db-setup, verify (dev) y prod-setup (servidor)
+apps/web            Next.js 16 App Router: PWA, sign-in, i18n (src/i18n), emails, cron endpoint
+apps/profile-svc    profile, targets, weight
+apps/meal-log-svc   meals, water, history, stats
+apps/vision-svc     photo/text → foods (Ollama), daily tips, photo storage
+apps/nutrition-svc  local food table + USDA FoodData Central (cached)
+packages/contracts  shared Zod schemas and target calculation
+packages/db         Drizzle ORM: schemas, migrations, RLS, withUser(), admin seed
+packages/service-kit  Hono base: internal JWT verification, headers, logging
+infra/              docker-compose (base, dev, prod), Postgres init
+scripts/            gen-keys, db-setup, verify (dev) and prod-setup (server)
 ```
 
-**Stack:** Next.js 16, React 19, TypeScript, Tailwind v4, Hono, Zod v4, Drizzle ORM, PostgreSQL 17, Redis, SeaweedFS, sharp, jose, Ollama, pnpm y Turborepo.
+**Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS v4, Hono, Zod v4, Drizzle ORM, PostgreSQL 17, Redis, SeaweedFS, sharp, jose, nodemailer, Ollama, pnpm, Turborepo, Docker, nginx.
 
-## Desarrollo local
+### Internationalization
 
-Requisitos: Node 22, pnpm 10, Docker y Ollama.
+- **Dictionaries:** they live in `apps/web/src/i18n/dict/{es,en,pt}/`. Spanish is the source, and English and Portuguese are typed against it, so **a missing translation fails the build**.
+- **Language choice:** the user's language is stored in `auth.users.locale`. Before sign-in it comes from the `kai_lang` cookie, falling back to the browser's `Accept-Language`.
+- **The AI uses the user's language too:** food names, notes and daily tips come back in it.
+
+## Local development
+
+Requirements: Node 22, pnpm 10, Docker and Ollama.
 
 ```bash
-cp .env.example .env          # cambia todos los secretos y define ADMIN_EMAIL
-./scripts/gen-keys.sh         # claves ES256, .env.services e infra/s3/s3.json
+cp .env.example .env          # set every secret, ADMIN_EMAIL and ADMIN_INITIAL_PASSWORD
+./scripts/gen-keys.sh         # ES256 keys, .env.services, infra/s3/s3.json
 pnpm install
-pnpm infra:up                 # Postgres :55432, Redis :56379, S3 :8333 (solo 127.0.0.1)
-./scripts/db-setup.sh         # contraseñas de roles, migraciones, apps/web/.env.local
-ollama pull qwen2.5vl:7b      # modelo local (o configura un Ollama remoto, ver abajo)
-pnpm dev                      # web :3000, servicios :4001-4004
+pnpm infra:up                 # Postgres :55432, Redis :56379, S3 :8333 (127.0.0.1 only)
+./scripts/db-setup.sh         # service role passwords, migrations, apps/web/.env.local
+ollama pull qwen2.5vl:7b      # local model (or point OLLAMA_URL to a remote Ollama)
+pnpm dev                      # web :3000, services :4001-4004
 ```
 
-Sin SMTP, el enlace de acceso se muestra en pantalla («Modo desarrollo: entrar ahora») y en la consola.
-Para probar en el teléfono, abre `http://<ip-del-mac>:3000` desde la misma red.
-
-Comandos útiles:
+Without SMTP, access codes and links are printed to the console and shown in a "development mode" box on screen.
 
 ```bash
-pnpm typecheck                # TypeScript de todo el monorepo
-pnpm test                     # vitest
-./scripts/verify.sh           # 11 chequeos de seguridad y aislamiento
-pnpm --filter @kai/vision-svc bench   # compara modelos de visión
+pnpm typecheck                         # all packages
+cd apps/web && npx tsc --noEmit -p .   # web app
+pnpm test                              # vitest
+./scripts/verify.sh                    # security and isolation checks
 ```
 
-## Producción (VPS)
+## Production (VPS)
 
-Instalado en `/opt/k-ai` con Docker Compose y nginx.
+The app runs with **Docker Compose** in `/opt/k-ai`, behind **nginx** with a Let's Encrypt certificate.
 
-- **Contenedores:** postgres, redis, s3, profile-svc, meal-log-svc, vision-svc, nutrition-svc y web. La red de datos es `internal` (sin salida a internet).
-- **Puertos:** solo la web publica uno, `127.0.0.1:3311`.
-- **nginx:** `/etc/nginx/sites-available/k-ai.labshub.cc`, con TLS de Let's Encrypt (certbot).
-- **DNS:** en Cloudflare.
+- **Containers:** `web`, `profile-svc`, `meal-log-svc`, `vision-svc`, `nutrition-svc`, `postgres`, `redis`, `s3` (SeaweedFS) and `cron`.
+- **Networking:** the data network is `internal` (no internet access). Only `web` publishes a port, and only on `127.0.0.1:3311`.
+- **Data:** stored in Docker volumes (`k-ai_pg_data`, `k-ai_s3_data`, `k-ai_redis_data`).
 
-Desplegar o actualizar desde el Mac (`VPS_HOST` y `SSH_PORT` del servidor):
+Deploy or update from your machine (set `VPS_HOST` and `SSH_PORT`):
 
 ```bash
 rsync -az -e "ssh -p $SSH_PORT" --exclude node_modules --exclude .next --exclude '.env*' \
@@ -95,55 +148,50 @@ rsync -az -e "ssh -p $SSH_PORT" --exclude node_modules --exclude .next --exclude
 ssh -p $SSH_PORT root@$VPS_HOST 'cd /opt/k-ai && ./scripts/prod-setup.sh'
 ```
 
-Qué hace `prod-setup.sh`:
+`prod-setup.sh` is idempotent. It does the following:
 
-1. La primera vez genera `.env` con secretos aleatorios y las claves ES256.
-2. Construye la imagen.
-3. Pone las contraseñas de los roles de Postgres.
-4. Corre las migraciones.
-5. Levanta los servicios.
+1. Generates secrets and keys on first run.
+2. Builds the image.
+3. Sets the database role passwords.
+4. Runs the migrations.
+5. Applies the admin's initial password if the admin has none yet.
+6. Starts every service, including the cron container.
 
-Es idempotente: se puede volver a correr para actualizar.
+Secrets on the server (mode 600, never in git):
 
-Archivos de secretos en el servidor (permisos 600, nunca en git):
-
-| Archivo | Contenido |
+| File | Contents |
 |---|---|
-| `.env` | Contraseñas de Postgres, Redis y S3; ADMIN_EMAIL, APP_URL, SMTP_URL y MAIL_FROM |
-| `.env.ollama` | OLLAMA_BASE_URL, OLLAMA_API_KEY, OLLAMA_MODEL, OLLAMA_MODEL_FALLBACK, ALLOW_CLOUD_MODELS |
-| `.env.prod.*` | Generados por el script: no se editan a mano |
-
-Operación:
+| `.env` | DB/Redis/S3 passwords, `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `APP_URL`, `SMTP_URL`, `MAIL_FROM`, `CRON_SECRET` |
+| `.env.ollama` | `OLLAMA_BASE_URL`, `OLLAMA_API_KEY`, `OLLAMA_MODEL`, `OLLAMA_MODEL_FALLBACK`, `ALLOW_CLOUD_MODELS` |
+| `.env.prod.*` | Generated by the script: do not edit by hand |
 
 ```bash
 cd /opt/k-ai
 docker compose -p k-ai -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env ps
-docker logs -f k-ai-web-1          # sin SMTP, aquí aparece el enlace de acceso
-docker logs -f k-ai-vision-svc-1
+docker logs -f k-ai-web-1
+docker logs -f k-ai-cron-1          # daily email runs
 ```
 
-## Modelo de IA
+## AI models
 
-| Variable | Valor en producción |
+| Variable | Production value |
 |---|---|
 | `OLLAMA_URL` / `OLLAMA_BASE_URL` | `https://ollama.labshub.cc` |
-| `OLLAMA_MODEL` (visión y texto) | `glm-5.3-flash:cloud` |
-| `OLLAMA_MODEL_FALLBACK` | `kimi-k3.1-pro:cloud` (se usa si el principal falla) |
+| `OLLAMA_MODEL` (vision, text, tips) | `glm-5.3-flash:cloud`, about 4 s for text and about 8 s for a photo |
+| `OLLAMA_MODEL_FALLBACK` | `kimi-k3.1-pro:cloud`, used automatically if the main model fails |
 | `ALLOW_CLOUD_MODELS` | `true` |
 
-En pruebas, el análisis tardó unos 4 s por texto y unos 8 s por foto.
+- **Cloud models:** `:cloud` models process the image in Ollama's cloud, so they require `ALLOW_CLOUD_MODELS=true`. The privacy policy states this.
+- **What gets sent:** only the image (without EXIF/GPS) or the text. The tips receive aggregated numbers only, never names or emails.
+- **Fully local:** to keep everything on your own server, use `qwen2.5vl:7b` (the best local model in our benchmark) with `ALLOW_CLOUD_MODELS=false`.
 
-Los modelos `:cloud` procesan la imagen en la nube de Ollama. Por eso exigen `ALLOW_CLOUD_MODELS=true`, y la política de privacidad (v1.1) lo declara. Solo se envía la imagen, sin metadatos EXIF/GPS, o el texto, nunca el nombre ni el correo.
+## Security and privacy
 
-Para que nada salga del servidor, usa un modelo local (`qwen2.5vl:7b`, el mejor en el benchmark) con `ALLOW_CLOUD_MODELS=false`.
-
-## Seguridad y privacidad
-
-- Los servicios toman el `userId` **solo** del JWT interno (`sub`), nunca del body, la query ni la URL.
-- Toda tabla con datos de usuario tiene `user_id` y Row Level Security. Las consultas van dentro de `withUser()`.
-- Cada servicio tiene su propio schema y su propio rol de Postgres `NOBYPASSRLS`.
-- Sesiones en BD con una cookie `httpOnly`, `secure` y `sameSite=lax` que dura 30 días. Los tokens e invitaciones se guardan hasheados (SHA-256). Hay registro de auditoría.
-- Las fotos se recodifican a WebP sin EXIF/GPS y se guardan bajo `u/{userId}/`, con verificación de propiedad.
-- El service worker nunca cachea `/api` ni páginas con datos.
-- Los logs no llevan correos, pesos, comidas ni imágenes (pino con redacción).
-- El usuario puede exportar sus datos y borrar su cuenta, lo que también borra sus fotos.
+- **Service identity:** services take the `userId` **only** from the internal JWT (`sub`), never from the body, query or URL.
+- **Row Level Security:** every user-data table has `user_id` and enforced Row Level Security (`FORCE ROW LEVEL SECURITY`), and queries run inside `withUser()`. Each service has its own schema and a `NOBYPASSRLS` Postgres role.
+- **Passwords:** stored with **scrypt** (random salt) and compared in constant time. Sign-in errors are generic, and accounts are locked temporarily after repeated failures. The 4-digit codes are hashed, expire after 15 minutes, and are invalidated after 5 wrong attempts.
+- **Sessions:** stored in the database behind an `httpOnly`, `secure`, `sameSite=lax` cookie lasting 30 days. Changing the password closes the user's other sessions. Sensitive actions are recorded in an audit log.
+- **Photos:** re-encoded to WebP without metadata and stored under `u/{userId}/`, with an ownership check.
+- **Offline caching:** the service worker never caches `/api` or pages with user data.
+- **Logs:** no emails, weights, meals or images (pino with redaction).
+- **User control:** users can export their data and delete their account, which also deletes their photos.

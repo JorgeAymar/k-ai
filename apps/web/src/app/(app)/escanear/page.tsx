@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Camera, ImageIcon, Lock, Search, X } from "lucide-react";
 import { DescribePanel } from "@/components/describe-panel";
 import { saveDraft } from "@/lib/draft";
+import { useI18n } from "@/i18n/client";
 
 /** Reduce la imagen en el teléfono antes de subirla (más rápido y menos datos). */
 async function downscale(file: File, max = 1280): Promise<{ blob: Blob; preview: string }> {
@@ -20,10 +21,10 @@ async function downscale(file: File, max = 1280): Promise<{ blob: Blob; preview:
   return { blob, preview: small.toDataURL("image/jpeg", 0.7) };
 }
 
-const STEPS = ["Subiendo foto de forma segura", "Identificando alimentos", "Estimando porciones", "Calculando nutrientes"];
-
 export default function Escanear() {
   const router = useRouter();
+  const { t } = useI18n();
+  const STEPS = [t.log.scan.stepUpload, t.log.scan.stepIdentify, t.log.scan.stepPortions, t.log.scan.stepNutrients];
   const camRef = useRef<HTMLInputElement>(null);
   const galRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string>();
@@ -36,13 +37,13 @@ export default function Escanear() {
     setError(""); setBusy(true);
     try {
       const res = await fetch("/api/describe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Error");
-      if (!data.items.length) { setError(data.notes || "No entendimos qué comiste. Prueba con más detalle."); return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? t.common.errorGeneric);
+      if (!data.items.length) { setError(data.notes || t.log.scan.noFoodText); return; }
       saveDraft({ items: data.items, source: "text", text });
       router.push("/revisar");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No pudimos procesar la descripción.");
+      setError(e instanceof Error ? e.message : t.log.scan.textFailed);
     } finally { setBusy(false); }
   }
 
@@ -56,22 +57,22 @@ export default function Escanear() {
       const fd = new FormData(); fd.set("image", blob, "meal.jpg");
       const res = await fetch("/api/analyze", { method: "POST", body: fd });
       timers.forEach(clearTimeout);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Error");
-      if (!data.items.length) { setStep(-1); setError(data.notes || "No encontramos comida en la foto. Prueba con otra."); return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? t.common.errorGeneric);
+      if (!data.items.length) { setStep(-1); setError(data.notes || t.log.scan.noFoodPhoto); return; }
       saveDraft({ photo_key: data.photo_key, preview, items: data.items, source: "photo", notes: data.notes });
       router.push("/revisar");
     } catch (e) {
-      setStep(-1); setError(e instanceof Error ? e.message : "No pudimos analizar la foto.");
+      setStep(-1); setError(e instanceof Error ? e.message : t.log.scan.photoFailed);
     }
   }
 
   return (
-    <main className="fixed inset-0 z-30 flex flex-col bg-[#12110F] text-white md:absolute">
+    <main className="fixed inset-0 z-30 flex flex-col bg-ink text-white md:absolute">
       <header className="flex items-center justify-between p-4 pt-[max(env(safe-area-inset-top),1rem)]">
-        <Link href="/" aria-label="Cerrar" className="grid size-10 place-items-center rounded-full bg-white/10"><X /></Link>
+        <Link href="/" aria-label={t.common.close} className="grid size-10 place-items-center rounded-full bg-white/10"><X /></Link>
         <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium">
-          <Lock size={12} />Privado · procesado en tu servidor
+          <Lock size={12} />{t.log.scan.privateBadge}
         </span>
         <span className="size-10" />
       </header>
@@ -79,7 +80,7 @@ export default function Escanear() {
       <div className="mx-auto mb-4 grid w-64 grid-cols-2 rounded-full bg-white/10 p-1 text-sm font-semibold">
         {(["photo", "text"] as const).map((m) => (
           <button key={m} onClick={() => { setMode(m); setError(""); }} disabled={step >= 0 || busy}
-            className={`rounded-full py-2 ${mode === m ? "bg-white text-ink" : "text-white/70"}`}>{m === "photo" ? "Foto" : "Describir"}</button>
+            className={`rounded-full py-2 ${mode === m ? "bg-white text-ink" : "text-white/70"}`}>{m === "photo" ? t.log.scan.tabPhoto : t.log.scan.tabText}</button>
         ))}
       </div>
 
@@ -93,8 +94,8 @@ export default function Escanear() {
           <button onClick={() => camRef.current?.click()} className="grid size-full place-items-center border-2 border-dashed border-white/25 text-center">
             <span className="space-y-3 px-8">
               <Camera size={44} className="mx-auto text-primary" />
-              <span className="block font-display text-xl font-bold">Encuadra todo el plato</span>
-              <span className="block text-sm text-white/60">Incluye un cubierto para estimar mejor la porción</span>
+              <span className="block font-display text-xl font-bold">{t.log.scan.frameTitle}</span>
+              <span className="block text-sm text-white/60">{t.log.scan.frameHint}</span>
             </span>
           </button>
         )}
@@ -114,13 +115,13 @@ export default function Escanear() {
       {error && <p className="mx-6 mt-3 rounded-xl bg-white/10 p-3 text-sm">{error}</p>}
 
       <footer className="flex items-center justify-between px-10 py-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
-        <button onClick={() => galRef.current?.click()} disabled={step >= 0} aria-label="Elegir de la galería"
+        <button onClick={() => galRef.current?.click()} disabled={step >= 0} aria-label={t.log.scan.gallery}
           className="grid size-12 place-items-center rounded-2xl bg-white/10"><ImageIcon /></button>
-        <button onClick={() => camRef.current?.click()} disabled={step >= 0} aria-label="Tomar foto"
+        <button onClick={() => camRef.current?.click()} disabled={step >= 0} aria-label={t.log.scan.takePhoto}
           className="grid size-20 place-items-center rounded-full border-4 border-white/80 disabled:opacity-50">
           <span className="size-16 rounded-full bg-white" />
         </button>
-        <Link href="/agregar" aria-label="Buscar alimento" className="grid size-12 place-items-center rounded-2xl bg-white/10"><Search /></Link>
+        <Link href="/agregar" aria-label={t.log.scan.searchFood} className="grid size-12 place-items-center rounded-2xl bg-white/10"><Search /></Link>
       </footer>
       </>)}
       <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />

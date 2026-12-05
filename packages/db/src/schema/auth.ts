@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgSchema, uuid, text, timestamp, index, inet } from "drizzle-orm/pg-core";
+import { pgSchema, uuid, text, timestamp, index, inet, boolean, date, integer } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 
 /** Schema de `web`: identidad, invitaciones y auditoría. Solo `web` accede. */
@@ -20,6 +20,13 @@ export const users = auth.table("users", {
   consentVersion: text("consent_version"),
   consentAt: timestamp("consent_at", { withTimezone: true }),
   photoRetention: photoRetention("photo_retention").notNull().default("30d"),
+  passwordHash: text("password_hash"), // scrypt (sal + hash); null = aún no creó contraseña
+  passwordUpdatedAt: timestamp("password_updated_at", { withTimezone: true }),
+  mustChangePassword: boolean("must_change_password").notNull().default(false), // contraseña inicial: cambiarla al entrar
+  failedLogins: integer("failed_logins").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }), // bloqueo temporal tras intentos fallidos
+  dailyEmail: boolean("daily_email").notNull().default(true), // correo diario con recomendaciones
+  lastDigestOn: date("last_digest_on"), // último día (local) en que se envió el correo diario
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -69,6 +76,8 @@ export const sessions = auth.table(
 export const loginTokens = auth.table("login_tokens", {
   id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
   tokenHash: text("token_hash").notNull().unique(),
+  codeHash: text("code_hash"), // código de 4 dígitos (hash con sal = id del token)
+  attempts: integer("attempts").notNull().default(0), // intentos fallidos del código
   email: text("email").notNull(),
   inviteId: uuid("invite_id").references(() => invites.id, { onDelete: "set null" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 export const randomToken = (bytes = 32) => randomBytes(bytes).toString("base64url");
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -11,3 +11,8 @@ export function inviteCode() {
   return `KAI-${part(0)}-${part(4)}`;
 }
 export const normalizeCode = (c: string) => c.trim().toUpperCase();
+/** Código de acceso de 4 dígitos (0000-9999), uniforme. */
+export const loginCode = () => String(randomInt(0, 10_000)).padStart(4, "0");
+/** Hash del código con sal (id del token): así el mismo código no produce el mismo hash en otro token. */
+export const codeHash = (tokenId: string, code: string) => sha256(`${tokenId}:${code}`);
+export const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));

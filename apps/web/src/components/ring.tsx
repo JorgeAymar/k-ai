@@ -1,5 +1,5 @@
 /** Anillo de progreso SVG. `value` y `max` en las mismas unidades. */
-export function Ring({ value, max, size = 200, stroke = 16, color = "var(--color-primary)", track = "#F3EEE7", children }: {
+export function Ring({ value, max, size = 200, stroke = 16, color = "var(--color-primary)", track = "var(--color-border)", children }: {
   value: number; max: number; size?: number; stroke?: number; color?: string; track?: string; children?: React.ReactNode;
 }) {
   const r = (size - stroke) / 2;

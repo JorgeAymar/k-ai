@@ -6,7 +6,10 @@ import type { User } from "./session";
 type Raw = { name_es: string; name_en: string; grams: number; confidence: number };
 type ResolveRes = { items: ({ found: false } | { found: true; food_ref: string; per_g: ResolvedItem["per_g"] })[] };
 
-/** Alimentos identificados por la IA → macros por gramo desde nutrition-svc. */
+/**
+ * Alimentos identificados por la IA → macros por gramo desde nutrition-svc.
+ * `name_es` trae el nombre en el idioma del usuario (el campo conserva su nombre por compatibilidad).
+ */
 export async function resolveItems(user: User, items: Raw[]) {
   if (!items.length) return [];
   const r = await svc<ResolveRes>(user, "nutrition", "/v1/resolve", {

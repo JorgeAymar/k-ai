@@ -7,22 +7,49 @@ export function addDays(iso: string, n: number) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-export function timeIn(tz: string, d: Date | string) {
-  return new Intl.DateTimeFormat("es-MX", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d));
+export function timeIn(tz: string, d: Date | string, tag = "es-MX") {
+  return new Intl.DateTimeFormat(tag, { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(d));
 }
-export function dayLabel(iso: string, today: string) {
-  if (iso === today) return "Hoy";
-  if (iso === addDays(today, -1)) return "Ayer";
-  const s = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+/**
+ * "Hoy", "Ayer" o la fecha larga. Pasa `l` con los textos del idioma (t.common.today / t.common.yesterday)
+ * y su etiqueta Intl; sin `l` usa español.
+ */
+export function dayLabel(iso: string, today: string, l: { tag: string; today: string; yesterday: string } = { tag: "es-MX", today: "Hoy", yesterday: "Ayer" }) {
+  if (iso === today) return l.today;
+  if (iso === addDays(today, -1)) return l.yesterday;
+  const s = new Intl.DateTimeFormat(l.tag, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${iso}T12:00:00Z`));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-/** Offset ISO (ej. -06:00) de una zona horaria en una fecha dada. */
+/** Offset ISO (ej. -06:00) de una zona horaria en un instante dado. */
 export function offsetIn(tz: string, d = new Date()) {
   const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(d);
   const v = p.find((x) => x.type === "timeZoneName")?.value ?? "GMT";
   return v === "GMT" ? "+00:00" : v.replace("GMT", "");
 }
+const offsetMinutes = (off: string) => {
+  const m = /^([+-])(\d{2}):(\d{2})$/.exec(off);
+  return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+};
+/**
+ * Convierte fecha y hora locales (en la zona `tz`) a ISO con el offset vigente EN ESE INSTANTE,
+ * no al mediodía: en días de cambio de horario la diferencia es de una hora.
+ */
+export function zonedIso(tz: string, date: string, time: string) {
+  const naive = Date.parse(`${date}T${time}:00Z`);
+  let off = offsetIn(tz, new Date(naive));
+  // Dos pasadas: el offset depende del instante real, que depende del offset.
+  for (let i = 0; i < 2; i++) off = offsetIn(tz, new Date(naive - offsetMinutes(off) * 60000));
+  return `${date}T${time}:00${off}`;
+}
+/** Fecha (YYYY-MM-DD) y hora (HH:mm) actuales en la zona del usuario. */
+export function nowIn(tz: string, d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+/** @deprecated Solo español. Usa t.common.meal[type]. */
 export const MEAL_LABEL = { breakfast: "Desayuno", lunch: "Almuerzo", dinner: "Cena", snack: "Snack" } as const;
 export function mealTypeFor(hour: number) {
   return hour < 11 ? "breakfast" : hour < 16 ? "lunch" : hour < 22 ? "dinner" : "snack";

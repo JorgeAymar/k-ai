@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/auth/verify", "/privacidad", "/offline", "/manifest.webmanifest", "/sw.js", "/icons", "/_next", "/favicon.ico"];
+const PUBLIC = ["/login", "/auth/verify", "/baja", "/api/cron", "/privacidad", "/offline", "/manifest.webmanifest", "/sw.js", "/icons", "/_next", "/favicon.ico"];
 
 /** Redirige a /login si no hay cookie de sesión. La validación real se hace en el servidor (getUser). */
 export function proxy(req: NextRequest) {

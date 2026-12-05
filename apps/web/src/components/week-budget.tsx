@@ -1,31 +1,46 @@
+import { Fragment } from "react";
 import { CalendarRange } from "lucide-react";
 import type { Budget } from "@/lib/budget";
+import { fmt as fill } from "@/i18n/locales";
+import { getI18n } from "@/i18n/server";
 
-const fmt = (n: number) => Math.round(n).toLocaleString("es-MX");
+/** Inserta valores en un texto del diccionario y los resalta en negrita ({var} → <b>valor</b>). */
+export function rich(s: string, vars: Record<string, React.ReactNode>) {
+  return s.split(/\{(\w+)\}/g).map((part, i) =>
+    i % 2 === 0 ? <Fragment key={i}>{part}</Fragment> : <b key={i}>{part in vars ? vars[part] : `{${part}}`}</b>);
+}
 
 /** Presupuesto semanal: límite, consumido, restante y kcal/día para no pasarse. */
-export function WeekBudget({ b }: { b: Budget }) {
+export async function WeekBudget({ b }: { b: Budget }) {
+  const { t: { today: t }, num } = await getI18n();
   const pct = Math.min(100, (b.weekConsumed / b.weekLimit) * 100);
   const left = b.weekLimit - b.weekConsumed;
   const over = left < 0;
   const tight = !over && b.perDayToStayOnTrack < b.dailyLimit * 0.85;
+  const under = !over && b.underPlanKcal > 0;
+  const when = b.daysLeft === 1 ? t.budget.whenToday : fill(t.budget.whenDays, { n: b.daysLeft });
+  const kcal = (n: number) => `${num(Math.round(n) || 0)} kcal`;
+  const perDay = (n: number) => fill(t.budget.kcalPerDay, { n: num(n) });
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between">
-        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary" />Esta semana</p>
-        <p className="text-xs text-ink-muted">Lun a dom</p>
+        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary" />{t.budget.title}</p>
+        <p className="text-xs text-ink-muted">{t.budget.range}</p>
       </div>
       <div className="mt-3 flex items-end justify-between">
-        <p className="font-display text-3xl font-extrabold tabular">{fmt(b.weekConsumed)}</p>
-        <p className="pb-1 text-sm text-ink-muted tabular">de <b className="text-ink">{fmt(b.weekLimit)}</b> kcal máx.</p>
+        <p className="font-display text-3xl font-extrabold tabular">{num(Math.round(b.weekConsumed))}</p>
+        <p className="pb-1 text-sm text-ink-muted tabular">{rich(t.budget.ofMax, { max: <span className="text-ink">{num(b.weekLimit)}</span> })}</p>
       </div>
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-border">
-        <div className={`h-full rounded-full transition-all ${over ? "bg-[#B9B2A8]" : pct > 90 ? "bg-carbs" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full transition-all ${over ? "bg-warn" : pct > 90 ? "bg-carbs" : "bg-primary"}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className={`mt-3 rounded-xl p-3 text-sm ${over ? "bg-[#F3EEE7] text-ink" : tight ? "bg-[#FFF4D6] text-[#6b5000]" : "bg-secondary-soft text-secondary"}`}>
+      <p className={`mt-3 rounded-xl p-3 text-sm ${over ? "bg-warn-soft text-warn" : tight ? "bg-grain-soft text-ink" : "bg-secondary-soft text-secondary"}`}>
         {over
-          ? <>Superaste el máximo semanal por <b>{fmt(-left)} kcal</b>. Sin culpa: mañana es un buen día para volver al plan.</>
-          : <>Te quedan <b>{fmt(left)} kcal</b> esta semana. Para no pasarte: máximo <b>{fmt(b.perDayToStayOnTrack)} kcal/día</b> {b.daysLeft === 1 ? "hoy" : `los próximos ${b.daysLeft} días`}.</>}
+          ? rich(t.budget.over, { kcal: kcal(-left) })
+          : under
+            // Vas por debajo del plan: el máximo diario sigue siendo el tope; no se recomienda "recuperar" kcal.
+            ? rich(fill(t.budget.under, { when }), { perDay: perDay(b.dailyLimit) })
+            : rich(fill(t.budget.left, { when }), { kcal: kcal(left), perDay: perDay(b.perDayToStayOnTrack) })}
       </p>
     </section>
   );

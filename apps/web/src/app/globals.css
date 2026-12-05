@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
-/* Tokens del sistema de diseño "K-AI Fresh" (Google Stitch). */
+/* Tokens del sistema de diseño "K-AI Natural" (Google Stitch): colores de naturaleza y salud. */
 @theme {
-  --color-bg: #fbf8f4;
+  --color-bg: #f6f8f2;            /* blanco herbal */
   --color-surface: #ffffff;
-  --color-border: #eee8e0;
-  --color-ink: #32332f;
-  --color-ink-muted: #6b6b66;
-  --color-primary: #ff6b3d;
-  --color-primary-strong: #af3204;
-  --color-primary-soft: #fff0ea;
-  --color-secondary: #2e7d5b;
-  --color-secondary-soft: #e6f4ec;
-  --color-protein: #e5484d;
-  --color-carbs: #e0a800;
-  --color-fat: #3e8ed0;
-  --color-danger: #a83836;
+  --color-border: #e3e8dc;
+  --color-ink: #24302a;           /* tinta verde bosque */
+  --color-ink-muted: #5f6b63;
+  --color-primary: #2f7d4f;       /* verde hoja */
+  --color-primary-strong: #1f5a37;
+  --color-primary-soft: #e7f3ea;
+  --color-secondary: #23766f;     /* verde agua (agua, información) */
+  --color-secondary-soft: #e3f2f0;
+  --color-success: #2f7d4f;
+  --color-success-soft: #e7f3ea;
+  --color-warn: #c0562f;          /* terracota: avisos de presupuesto */
+  --color-warn-soft: #fbede5;
+  --color-protein: #d25c4d;       /* tomate */
+  --color-carbs: #d9a21b;         /* grano */
+  --color-fat: #6e9f3c;           /* aguacate */
+  --color-danger: #b23a34;
+  --color-danger-soft: #fbe9e7;
+  --color-grain-soft: #fbf3dc;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-jakarta), system-ui, sans-serif;
 }

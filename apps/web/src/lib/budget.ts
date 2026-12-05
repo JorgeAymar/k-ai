@@ -7,7 +7,11 @@ import type { ProfileRes } from "./types";
 export type Budget = {
   date: string; dailyLimit: number; dayConsumed: number;
   weekStart: string; weekEnd: string; weekLimit: number; weekConsumed: number;
-  daysLeft: number; perDayToStayOnTrack: number;
+  daysLeft: number;
+  /** kcal/día recomendadas para cerrar la semana en el plan. Nunca supera `dailyLimit`. */
+  perDayToStayOnTrack: number;
+  /** kcal de la semana que quedarían sin usar aun comiendo el máximo diario cada día restante (vas por debajo del plan). */
+  underPlanKcal: number;
 };
 
 /** Semana de lunes a domingo (en la zona horaria del usuario). */
@@ -33,6 +37,9 @@ export async function getBudget(user: User, date = todayIn(user.timezone)): Prom
   const ref = date === today ? today : date;
   const daysLeft = Math.max(1, Math.round((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${ref}T12:00:00Z`)) / 86400000) + 1);
   const consumedBeforeRef = stats.days.filter((d) => d.date < ref).reduce((a, d) => a + d.kcal, 0);
-  const perDayToStayOnTrack = Math.max(0, Math.round((weekLimit - consumedBeforeRef) / daysLeft));
-  return { date, dailyLimit, dayConsumed, weekStart: start, weekEnd: end, weekLimit, weekConsumed, daysLeft, perDayToStayOnTrack };
+  const remaining = weekLimit - consumedBeforeRef;
+  // El máximo diario es un tope de salud: lo que no se comió antes NO se "recupera" comiendo de más.
+  const perDayToStayOnTrack = Math.max(0, Math.min(dailyLimit, Math.round(remaining / daysLeft)));
+  const underPlanKcal = Math.max(0, Math.round(remaining - dailyLimit * daysLeft));
+  return { date, dailyLimit, dayConsumed, weekStart: start, weekEnd: end, weekLimit, weekConsumed, daysLeft, perDayToStayOnTrack, underPlanKcal };
 }

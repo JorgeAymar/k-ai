@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /** Registra el service worker y sugiere instalar la app (Android: prompt nativo; iOS: instrucciones). */
 export function Pwa() {
+  const { t } = useI18n();
   const [bip, setBip] = useState<BIP | null>(null);
   const [ios, setIos] = useState(false);
 
@@ -31,12 +33,12 @@ export function Pwa() {
       <div className="card flex items-center gap-3 p-4 shadow-xl">
         <img src="/icons/icon-192.png" alt="" className="size-11 rounded-xl" />
         <div className="flex-1 text-sm">
-          <b className="block">Instala K-AI</b>
-          {ios ? <span className="text-ink-muted">Toca <Share size={14} className="inline -mt-1" /> y luego “Agregar a inicio”.</span>
-               : <span className="text-ink-muted">Ábrela como app, a pantalla completa.</span>}
+          <b className="block">{t.today.pwa.title}</b>
+          {ios ? <span className="text-ink-muted">{t.today.pwa.iosHint.split("{icon}").flatMap((s, i) => i ? [<Share key={i} size={14} className="inline -mt-1" />, s] : [s])}</span>
+               : <span className="text-ink-muted">{t.today.pwa.androidHint}</span>}
         </div>
-        {bip && <button className="btn-primary min-h-10 px-4 text-sm" onClick={async () => { await bip.prompt(); dismiss(); }}>Instalar</button>}
-        <button onClick={dismiss} aria-label="Cerrar" className="grid size-8 place-items-center text-ink-muted"><X size={18} /></button>
+        {bip && <button className="btn-primary min-h-10 px-4 text-sm" onClick={async () => { await bip.prompt(); dismiss(); }}>{t.today.pwa.install}</button>}
+        <button onClick={dismiss} aria-label={t.common.close} className="grid size-8 place-items-center text-ink-muted"><X size={18} /></button>
       </div>
     </div>
   );

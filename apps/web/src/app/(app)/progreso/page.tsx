@@ -5,12 +5,16 @@ import { svc } from "@/lib/svc";
 import { addDays, todayIn } from "@/lib/dates";
 import type { ProfileRes } from "@/lib/types";
 import { WeightForm } from "./weight-form";
+import { getI18n } from "@/i18n/server";
+import { fmt } from "@/i18n/locales";
 
 type Stats = { days: { date: string; kcal: number; proteinG: number; carbsG: number; fatG: number }[]; streak: number };
 const RANGES = { semana: 7, mes: 30, "3m": 90 } as const;
 
 export default async function Progreso({ searchParams }: PageProps<"/progreso">) {
   const user = await requireUser();
+  const { t, num, date: fdate } = await getI18n();
+  const tp = t.log.progress;
   const sp = await searchParams;
   const r = (typeof sp.r === "string" && sp.r in RANGES ? sp.r : "semana") as keyof typeof RANGES;
   const n = RANGES[r];
@@ -34,7 +38,7 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
   const bars = Array.from({ length: Math.ceil(n / bucket) }, (_, b) => {
     const ds = Array.from({ length: bucket }, (_, k) => addDays(from, b * bucket + k)).filter((d) => d <= today);
     const vals = ds.map((d) => byDate.get(d) ?? 0).filter((v) => v > 0);
-    const label = n === 7 ? "DLMXJVS"[new Date(`${ds[0]}T12:00:00Z`).getUTCDay()]! : `${Number(ds[0]!.slice(8))}/${Number(ds[0]!.slice(5, 7))}`;
+    const label = fdate(`${ds[0]}T12:00:00Z`, n === 7 ? { weekday: "narrow", timeZone: "UTC" } : { day: "numeric", month: "numeric", timeZone: "UTC" });
     return { label, v: vals.length ? vals.reduce((a, x) => a + x, 0) / vals.length : 0 };
   });
   const maxBar = Math.max(goal * 1.2, ...bars.map((b) => b.v));
@@ -44,11 +48,11 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
 
   return (
     <main className="space-y-5 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <h1 className="font-display text-2xl font-bold">Progreso</h1>
+      <h1 className="font-display text-2xl font-bold">{tp.title}</h1>
       <div className="grid grid-cols-3 rounded-2xl bg-border/60 p-1 text-sm font-semibold">
         {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => (
           <Link key={k} href={`/progreso?r=${k}`} className={`rounded-xl py-2 text-center ${k === r ? "bg-surface shadow-sm" : "text-ink-muted"}`}>
-            {k === "semana" ? "Semana" : k === "mes" ? "Mes" : "3 meses"}
+            {k === "semana" ? tp.week : k === "mes" ? tp.month : tp.months3}
           </Link>
         ))}
       </div>
@@ -56,27 +60,27 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
       <section className="card p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-muted">Peso</p>
-            <p className="font-display text-4xl font-extrabold tabular">{last ? last.kg.toFixed(1).replace(".", ",") : "—"}<span className="ml-1 text-base font-semibold text-ink-muted">kg</span></p>
-            {weights.length > 1 && <p className={`text-sm font-semibold ${diff <= 0 ? "text-secondary" : "text-ink-muted"}`}>{diff > 0 ? "+" : "−"}{Math.abs(diff).toFixed(1).replace(".", ",")} kg en el periodo</p>}
+            <p className="text-sm text-ink-muted">{tp.weight}</p>
+            <p className="font-display text-4xl font-extrabold tabular">{last ? num(last.kg, 1) : "—"}<span className="ml-1 text-base font-semibold text-ink-muted">kg</span></p>
+            {weights.length > 1 && <p className={`text-sm font-semibold ${diff <= 0 ? "text-secondary" : "text-ink-muted"}`}>{fmt(tp.periodDiff, { diff: `${diff > 0 ? "+" : "−"}${num(Math.abs(diff), 1)}` })}</p>}
           </div>
           <WeightForm today={today} />
         </div>
-        <WeightChart data={weights} goal={goalW} />
+        <WeightChart data={weights} goal={goalW} labels={{ empty: tp.noWeights, chart: tp.chartLabel, goal: goalW ? fmt(tp.goal, { kg: num(goalW, 1) }) : "" }} />
       </section>
 
       <section className="card p-5">
         <div className="flex items-baseline justify-between">
-          <p className="section-title">Calorías promedio</p>
-          <p className="text-sm text-ink-muted tabular"><b className="text-ink">{Math.round(avg("kcal")).toLocaleString("es-MX")}</b> kcal/día</p>
+          <p className="section-title">{tp.avgKcal}</p>
+          <p className="text-sm text-ink-muted tabular"><b className="text-ink">{num(avg("kcal"))}</b> {tp.perDay}</p>
         </div>
         <div className="relative mt-4 flex h-36 items-end gap-1.5">
           <div className="absolute inset-x-0 border-t border-dashed border-ink-muted/50" style={{ bottom: `${(goal / maxBar) * 100}%` }}>
-            <span className="absolute -top-5 right-0 text-[10px] text-ink-muted tabular">Máx. {goal.toLocaleString("es-MX")}</span>
+            <span className="absolute -top-5 right-0 text-[10px] text-ink-muted tabular">{fmt(tp.max, { n: num(goal) })}</span>
           </div>
           {bars.map((b, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <div className={`w-full rounded-t-lg ${b.v === 0 ? "bg-border" : b.v > goal ? "bg-[#C9C3BA]" : "bg-primary/80"}`} style={{ height: `${Math.max(3, (b.v / maxBar) * 128)}px` }} />
+              <div className={`w-full rounded-t-lg ${b.v === 0 ? "bg-border" : b.v > goal ? "bg-warn/70" : "bg-primary/80"}`} style={{ height: `${Math.max(3, (b.v / maxBar) * 128)}px` }} />
             </div>
           ))}
         </div>
@@ -84,34 +88,34 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
       </section>
 
       <section className="card p-5">
-        <p className="section-title">Macros promedio</p>
+        <p className="section-title">{tp.avgMacros}</p>
         {logged.length ? (
           <>
             <div className="mt-4 flex h-3 overflow-hidden rounded-full">
               <div className="bg-protein" style={{ width: `${pct.p}%` }} /><div className="bg-carbs" style={{ width: `${pct.c}%` }} /><div className="bg-fat" style={{ width: `${pct.f}%` }} />
             </div>
             <div className="mt-3 grid grid-cols-3 text-sm">
-              {([["Proteína", pct.p, avg("proteinG"), "bg-protein"], ["Carbos", pct.c, avg("carbsG"), "bg-carbs"], ["Grasas", pct.f, avg("fatG"), "bg-fat"]] as const).map(([l, p, g, c]) => (
-                <div key={l}><span className={`mr-1.5 inline-block size-2 rounded-full ${c}`} />{l}<p className="font-semibold tabular">{Math.round(p)} % · {Math.round(g)} g</p></div>
+              {([[t.common.macros.protein, pct.p, avg("proteinG"), "bg-protein"], [tp.carbsShort, pct.c, avg("carbsG"), "bg-carbs"], [t.common.macros.fat, pct.f, avg("fatG"), "bg-fat"]] as const).map(([l, p, g, c]) => (
+                <div key={l}><span className={`mr-1.5 inline-block size-2 rounded-full ${c}`} />{l}<p className="font-semibold tabular">{num(p)} % · {num(g)} {t.common.grams}</p></div>
               ))}
             </div>
           </>
-        ) : <p className="mt-2 text-sm text-ink-muted">Registra comidas para ver tus promedios.</p>}
+        ) : <p className="mt-2 text-sm text-ink-muted">{tp.noMeals}</p>}
       </section>
 
       <section className="card flex items-center gap-4 p-5">
         <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Flame size={28} /></span>
         <div>
-          <p className="font-display text-2xl font-bold tabular">{stats.streak} {stats.streak === 1 ? "día" : "días"}</p>
-          <p className="text-sm text-ink-muted">seguidos registrando</p>
+          <p className="font-display text-2xl font-bold tabular">{fmt(stats.streak === 1 ? tp.streakOne : tp.streakMany, { n: num(stats.streak) })}</p>
+          <p className="text-sm text-ink-muted">{tp.streakSub}</p>
         </div>
       </section>
     </main>
   );
 }
 
-function WeightChart({ data, goal }: { data: { date: string; kg: number }[]; goal: number | null }) {
-  if (data.length < 2) return <p className="mt-4 text-sm text-ink-muted">Registra tu peso varios días para ver la tendencia.</p>;
+function WeightChart({ data, goal, labels }: { data: { date: string; kg: number }[]; goal: number | null; labels: { empty: string; chart: string; goal: string } }) {
+  if (data.length < 2) return <p className="mt-4 text-sm text-ink-muted">{labels.empty}</p>;
   const W = 320, H = 120, P = 8;
   const vals = data.map((d) => d.kg).concat(goal ? [goal] : []);
   const min = Math.min(...vals) - 0.5, max = Math.max(...vals) + 0.5;
@@ -119,12 +123,12 @@ function WeightChart({ data, goal }: { data: { date: string; kg: number }[]; goa
   const y = (v: number) => P + (1 - (v - min) / (max - min)) * (H - 2 * P);
   const path = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.kg).toFixed(1)}`).join(" ");
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label="Gráfico de peso">
-      {goal && <><line x1={P} x2={W - P} y1={y(goal)} y2={y(goal)} stroke="#2E7D5B" strokeDasharray="4 4" strokeWidth={1.5} />
-        <text x={W - P} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="#2E7D5B">Meta {goal} kg</text></>}
+    <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label={labels.chart}>
+      {goal && <><line x1={P} x2={W - P} y1={y(goal)} y2={y(goal)} stroke="var(--color-secondary)" strokeDasharray="4 4" strokeWidth={1.5} />
+        <text x={W - P} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--color-secondary)">{labels.goal}</text></>}
       <path d={`${path} L${x(data.length - 1)},${H} L${x(0)},${H} Z`} fill="var(--color-primary)" opacity={0.08} />
       <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-      {data.map((d, i) => <circle key={d.date} cx={x(i)} cy={y(d.kg)} r={3} fill="#fff" stroke="var(--color-primary)" strokeWidth={2} />)}
+      {data.map((d, i) => <circle key={d.date} cx={x(i)} cy={y(d.kg)} r={3} fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth={2} />)}
     </svg>
   );
 }

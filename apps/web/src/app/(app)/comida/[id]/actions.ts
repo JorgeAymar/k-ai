@@ -4,14 +4,28 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/session";
 import { svc } from "@/lib/svc";
-import { offsetIn } from "@/lib/dates";
+import { zonedIso } from "@/lib/dates";
+import { getI18n } from "@/i18n/server";
+import type { Dict } from "@/i18n";
 
-export async function updateMeal(id: string, input: { date: string; time: string; type: string; title: string }) {
+const mealEdit = (m: Dict["today"]["meal"]) => z.object({
+  date: z.iso.date({ error: m.checkDate }),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: m.checkTime }),
+  type: z.enum(["breakfast", "lunch", "dinner", "snack"], { error: m.pickType }),
+  title: z.string().trim().min(1, { error: m.nameRequired }).max(120, { error: m.nameTooLong }),
+});
+
+/** Devuelve `{ error }` si los datos no son válidos (mensaje para mostrar en línea); si no, guarda y redirige. */
+export async function updateMeal(id: string, input: { date: string; time: string; type: string; title: string }): Promise<{ error: string } | void> {
   const user = await requireUser();
-  const v = z.object({ date: z.iso.date(), time: z.string().regex(/^\d{2}:\d{2}$/), type: z.enum(["breakfast", "lunch", "dinner", "snack"]), title: z.string().min(1).max(120) }).parse(input);
-  const off = offsetIn(user.timezone, new Date(`${v.date}T12:00:00Z`));
+  const { t: { today: { meal: m } } } = await getI18n();
+  const parsed = mealEdit(m).safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? m.checkData };
+  const v = parsed.data;
+  const eatenAt = zonedIso(user.timezone, v.date, v.time);
+  if (Date.parse(eatenAt) > Date.now() + 5 * 60_000) return { error: m.futureDateTime };
   await svc(user, "meal_log", `/v1/meals/${z.uuid().parse(id)}`, {
-    method: "PATCH", json: { eaten_at: `${v.date}T${v.time}:00${off}`, local_date: v.date, type: v.type, title: v.title },
+    method: "PATCH", json: { eaten_at: eatenAt, local_date: v.date, type: v.type, title: v.title },
   });
   revalidatePath("/"); revalidatePath("/diario");
   redirect("/diario");

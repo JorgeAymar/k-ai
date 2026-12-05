@@ -6,6 +6,8 @@ import { db, authSchema } from "@/lib/db";
 import { inviteCode, sha256 } from "@/lib/crypto";
 import { audit, requireAdmin } from "@/lib/session";
 import { sendInvite } from "@/lib/mail";
+import { getI18n } from "@/i18n/server";
+import { isLocale } from "@/i18n/locales";
 
 const { invites, users, sessions } = authSchema;
 
@@ -24,7 +26,7 @@ export async function createInvite(input: { note?: string; email?: string; days?
   await audit(admin.id, "invite_create");
   const link = `${process.env.APP_URL}/login?invite=${code}`;
   // Opción del admin: enviar la invitación por correo (solo si la invitación tiene correo).
-  const emailed = v.email && v.sendEmail ? await sendInvite(v.email.toLowerCase(), link, code, admin.name || admin.email) : undefined;
+  const emailed = v.email && v.sendEmail ? await sendInvite(v.email.toLowerCase(), link, code, admin.name || admin.email, isLocale(admin.locale) ? admin.locale : undefined) : undefined;
   if (emailed) await audit(admin.id, "invite_email");
   revalidatePath("/admin");
   return { code, link, emailed, email: v.email || undefined };
@@ -42,7 +44,7 @@ export async function resendInvite(id: string): Promise<boolean> {
   const code = inviteCode();
   await db.update(invites).set({ codeHash: sha256(code), expiresAt: new Date(Date.now() + 7 * 86400_000) })
     .where(and(eq(invites.id, iid), isNull(invites.usedAt)));
-  const ok = await sendInvite(inv.email, `${process.env.APP_URL}/login?invite=${code}`, code, admin.name || admin.email);
+  const ok = await sendInvite(inv.email, `${process.env.APP_URL}/login?invite=${code}`, code, admin.name || admin.email, isLocale(admin.locale) ? admin.locale : undefined);
   await audit(admin.id, "invite_resend", iid);
   revalidatePath("/admin");
   return ok;
@@ -59,7 +61,7 @@ export async function revokeInvite(id: string) {
 export async function setUserStatus(id: string, status: "active" | "blocked") {
   const admin = await requireAdmin();
   const uid = z.uuid().parse(id);
-  if (uid === admin.id) throw new Error("No puedes bloquearte a ti mismo");
+  if (uid === admin.id) throw new Error((await getI18n()).t.profile.admin.cannotBlockSelf);
   await db.update(users).set({ status: z.enum(["active", "blocked"]).parse(status) }).where(eq(users.id, uid));
   if (status === "blocked") await db.delete(sessions).where(eq(sessions.userId, uid));
   await audit(admin.id, status === "blocked" ? "user_block" : "user_unblock", uid);

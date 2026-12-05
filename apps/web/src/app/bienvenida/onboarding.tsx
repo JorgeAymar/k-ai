@@ -1,27 +1,30 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
-import { ArrowLeft, Check, Dumbbell, Heart, Scale, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Check, Dumbbell, Heart, Scale, ShieldCheck, X } from "lucide-react";
 import { computeTargets, type ProfileInput } from "@kai/contracts";
 import { saveOnboarding } from "./actions";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/locales";
 
-type Draft = Partial<ProfileInput> & { target_weight_kg?: number; name?: string };
-const ACT = [
-  { v: "sedentary", t: "Sedentario", d: "Trabajo de escritorio, poco ejercicio" },
-  { v: "light", t: "Ligero", d: "Ejercicio 1–3 días por semana" },
-  { v: "moderate", t: "Moderado", d: "Ejercicio 3–5 días por semana" },
-  { v: "active", t: "Activo", d: "Ejercicio 6–7 días por semana" },
-  { v: "very_active", t: "Muy activo", d: "Trabajo físico o entreno doble" },
-] as const;
+export type Draft = Partial<ProfileInput> & { target_weight_kg?: number; name?: string };
+const ACT = ["sedentary", "light", "moderate", "active", "very_active"] as const;
 const GOALS = [
-  { v: "lose", t: "Bajar de peso", icon: Scale },
-  { v: "maintain", t: "Mantenerme", icon: Heart },
-  { v: "gain", t: "Ganar músculo", icon: Dumbbell },
+  { v: "lose", icon: Scale },
+  { v: "maintain", icon: Heart },
+  { v: "gain", icon: Dumbbell },
 ] as const;
 
-export function Onboarding({ needsConsent }: { needsConsent: boolean }) {
+/**
+ * Asistente de perfil. `initial` precarga los datos actuales (edición desde Perfil) y `cancelHref`
+ * permite salir sin guardar cuando el usuario ya tiene un perfil.
+ */
+export function Onboarding({ needsConsent, initial, cancelHref }: { needsConsent: boolean; initial?: Draft; cancelHref?: string }) {
+  const { t, num } = useI18n();
+  const o = t.auth.onboarding;
   const steps = [...(needsConsent ? ["consent"] : []), "sex", "body", "activity", "goal", "summary"] as const;
   const [i, setI] = useState(0);
-  const [d, setD] = useState<Draft>({ weekly_rate_kg: 0.5 });
+  const [d, setD] = useState<Draft>({ weekly_rate_kg: 0.5, ...initial });
   const [consent, setConsent] = useState({ privacy: false, health: false, adult: false });
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -42,49 +45,54 @@ export function Onboarding({ needsConsent }: { needsConsent: boolean }) {
 
   const finish = () => start(async () => {
     try { await saveOnboarding({ ...d, weekly_rate_kg: d.goal === "maintain" ? 0 : d.weekly_rate_kg }); }
-    catch (e) { if (!(e instanceof Error && e.message.includes("NEXT_REDIRECT"))) setError("No pudimos guardar. Revisa los datos."); }
+    catch (e) { if (!(e instanceof Error && e.message.includes("NEXT_REDIRECT"))) setError(t.auth.errors.onboardingSave); }
   });
 
   return (
     <main className="flex min-h-dvh flex-col px-6 pb-6 pt-4">
       <header className="flex items-center gap-3">
-        <button onClick={() => setI((x) => Math.max(0, x - 1))} aria-label="Atrás"
-          className={`grid size-10 place-items-center rounded-full ${i === 0 ? "invisible" : ""}`}><ArrowLeft /></button>
+        {i === 0 && cancelHref ? (
+          <Link href={cancelHref} aria-label={t.common.cancel} className="-ml-1 grid size-11 place-items-center rounded-full"><X /></Link>
+        ) : (
+          <button onClick={() => setI((x) => Math.max(0, x - 1))} aria-label={t.common.back}
+            className={`-ml-1 grid size-11 place-items-center rounded-full ${i === 0 ? "invisible" : ""}`}><ArrowLeft /></button>
+        )}
         <div className="flex flex-1 gap-1.5">
           {steps.map((_, k) => <span key={k} className={`h-1.5 flex-1 rounded-full ${k <= i ? "bg-primary" : "bg-border"}`} />)}
         </div>
+        {cancelHref && i > 0 && <Link href={cancelHref} className="text-sm font-semibold text-ink-muted">{t.common.cancel}</Link>}
       </header>
 
       <section className="mt-8 flex-1">
         {step === "consent" && (
           <>
-            <ShieldCheck className="text-secondary" size={36} />
-            <h1 className="mt-3 font-display text-[28px] font-bold leading-tight">Tus datos son tuyos</h1>
-            <p className="mt-2 text-ink-muted">Antes de empezar, necesitamos tu permiso para guardar datos de salud (peso, comidas y fotos).</p>
+            <ShieldCheck className="text-success" size={36} />
+            <h1 className="mt-3 font-display text-[28px] font-bold leading-tight">{o.consentTitle}</h1>
+            <p className="mt-2 text-ink-muted">{o.consentIntro}</p>
             <div className="mt-6 space-y-3">
               {([
-                ["health", "Acepto que K-AI guarde mis datos de salud para calcular mis metas. Puedo exportarlos o borrarlos cuando quiera."],
-                ["privacy", "Leí la Política de privacidad: mis fotos y descripciones se analizan con un modelo de IA en la nube (sin mi nombre ni correo) y no se usan para publicidad."],
-                ["adult", "Tengo 18 años o más y entiendo que K-AI no es consejo médico."],
-              ] as const).map(([k, t]) => (
+                ["health", o.consentHealth],
+                ["privacy", o.consentPrivacy],
+                ["adult", o.consentAdult],
+              ] as const).map(([k, label]) => (
                 <label key={k} className={`card flex gap-3 p-4 ${consent[k] ? "border-primary bg-primary-soft" : ""}`}>
-                  <input type="checkbox" className="mt-1 size-5 accent-[#FF6B3D]" checked={consent[k]}
+                  <input type="checkbox" className="mt-1 size-5 accent-primary" checked={consent[k]}
                     onChange={(e) => setConsent((c) => ({ ...c, [k]: e.target.checked }))} />
-                  <span className="text-sm">{t}</span>
+                  <span className="text-sm">{label}</span>
                 </label>
               ))}
             </div>
-            <a href="/privacidad" target="_blank" className="mt-4 inline-block text-sm font-medium text-primary-strong underline">Leer la política de privacidad</a>
+            <a href="/privacidad" target="_blank" className="mt-4 inline-block text-sm font-medium text-primary-strong underline">{o.readPolicy}</a>
           </>
         )}
 
         {step === "sex" && (
           <>
-            <h1 className="font-display text-[28px] font-bold leading-tight">¿Cuál es tu sexo biológico?</h1>
-            <p className="mt-2 text-ink-muted">Lo usamos solo para calcular tu metabolismo basal.</p>
+            <h1 className="font-display text-[28px] font-bold leading-tight">{o.sexTitle}</h1>
+            <p className="mt-2 text-ink-muted">{o.sexIntro}</p>
             <div className="mt-6 grid gap-3">
-              {([["female", "Mujer"], ["male", "Hombre"]] as const).map(([v, t]) => (
-                <Option key={v} selected={d.sex === v} onClick={() => set({ sex: v })} title={t} />
+              {(["female", "male"] as const).map((v) => (
+                <Option key={v} selected={d.sex === v} onClick={() => set({ sex: v })} title={o[v]} />
               ))}
             </div>
           </>
@@ -92,44 +100,44 @@ export function Onboarding({ needsConsent }: { needsConsent: boolean }) {
 
         {step === "body" && (
           <>
-            <h1 className="font-display text-[28px] font-bold leading-tight">Cuéntanos de ti</h1>
-            <p className="mt-2 text-ink-muted">Solo pedimos el año de nacimiento, no la fecha completa.</p>
+            <h1 className="font-display text-[28px] font-bold leading-tight">{o.bodyTitle}</h1>
+            <p className="mt-2 text-ink-muted">{o.bodyIntro}</p>
             <div className="mt-6 space-y-4">
               <label className="block">
-                <span className="mb-1 block text-sm font-medium">¿Cómo te llamamos?</span>
-                <input className="input" placeholder="Tu nombre" maxLength={40} value={d.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
+                <span className="mb-1 block text-sm font-medium">{o.nameLabel}</span>
+                <input className="input" placeholder={o.namePlaceholder} maxLength={40} value={d.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
               </label>
-              <Num label="Año de nacimiento" value={d.birth_year} onChange={(v) => set({ birth_year: v })} placeholder="1990" />
-              <Num label="Altura (cm)" value={d.height_cm} onChange={(v) => set({ height_cm: v })} placeholder="170" />
-              <Num label="Peso actual (kg)" value={d.weight_kg} onChange={(v) => set({ weight_kg: v })} placeholder="70" decimal />
+              <Num label={o.birthYear} value={d.birth_year} onChange={(v) => set({ birth_year: v })} placeholder="1990" />
+              <Num label={o.height} value={d.height_cm} onChange={(v) => set({ height_cm: v })} placeholder="170" />
+              <Num label={o.weight} value={d.weight_kg} onChange={(v) => set({ weight_kg: v })} placeholder="70" decimal />
             </div>
           </>
         )}
 
         {step === "activity" && (
           <>
-            <h1 className="font-display text-[28px] font-bold leading-tight">¿Qué tan activo eres?</h1>
+            <h1 className="font-display text-[28px] font-bold leading-tight">{o.activityTitle}</h1>
             <div className="mt-6 grid gap-3">
-              {ACT.map((a) => <Option key={a.v} selected={d.activity === a.v} onClick={() => set({ activity: a.v })} title={a.t} desc={a.d} />)}
+              {ACT.map((a) => <Option key={a} selected={d.activity === a} onClick={() => set({ activity: a })} title={o.activity[a].t} desc={o.activity[a].d} />)}
             </div>
           </>
         )}
 
         {step === "goal" && (
           <>
-            <h1 className="font-display text-[28px] font-bold leading-tight">¿Cuál es tu objetivo?</h1>
-            <p className="mt-2 text-ink-muted">Lo usamos para calcular tu meta diaria. Puedes cambiarlo cuando quieras.</p>
+            <h1 className="font-display text-[28px] font-bold leading-tight">{o.goalTitle}</h1>
+            <p className="mt-2 text-ink-muted">{o.goalIntro}</p>
             <div className="mt-6 grid gap-3">
-              {GOALS.map((g) => <Option key={g.v} selected={d.goal === g.v} onClick={() => set({ goal: g.v })} title={g.t} icon={<g.icon size={22} />} />)}
+              {GOALS.map((g) => <Option key={g.v} selected={d.goal === g.v} onClick={() => set({ goal: g.v })} title={o.goal[g.v]} icon={<g.icon size={22} />} />)}
             </div>
             {d.goal && d.goal !== "maintain" && (
               <div className="card mt-6 p-5">
-                <p className="font-display text-xl font-bold tabular">{d.weekly_rate_kg?.toFixed(2).replace(".", ",")} kg por semana</p>
+                <p className="font-display text-xl font-bold tabular">{fmt(o.perWeek, { kg: num(d.weekly_rate_kg ?? 0.5, 2) })}</p>
                 <input type="range" min={0.25} max={1} step={0.25} value={d.weekly_rate_kg}
-                  onChange={(e) => set({ weekly_rate_kg: Number(e.target.value) })} className="mt-4 w-full accent-[#FF6B3D]" />
-                <div className="mt-1 flex justify-between text-xs text-ink-muted"><span>Suave</span><span>Recomendado</span><span>Rápido</span></div>
-                <p className="mt-4 rounded-xl bg-secondary-soft p-3 text-sm text-secondary">Recomendamos máximo 1 kg por semana para cuidar tu salud.</p>
-                <div className="mt-4"><Num label="Peso meta (kg, opcional)" value={d.target_weight_kg} onChange={(v) => set({ target_weight_kg: v })} placeholder="65" decimal /></div>
+                  onChange={(e) => set({ weekly_rate_kg: Number(e.target.value) })} aria-label={fmt(o.perWeek, { kg: num(d.weekly_rate_kg ?? 0.5, 2) })} className="mt-4 w-full accent-primary" />
+                <div className="mt-1 flex justify-between text-xs text-ink-muted"><span>{o.rateSlow}</span><span>{o.rateRecommended}</span><span>{o.rateFast}</span></div>
+                <p className="mt-4 rounded-xl bg-secondary-soft p-3 text-sm text-secondary">{o.rateAdvice}</p>
+                <div className="mt-4"><Num label={o.targetWeight} value={d.target_weight_kg} onChange={(v) => set({ target_weight_kg: v })} placeholder="65" decimal /></div>
               </div>
             )}
           </>
@@ -137,16 +145,16 @@ export function Onboarding({ needsConsent }: { needsConsent: boolean }) {
 
         {step === "summary" && targets && (
           <>
-            <h1 className="font-display text-[28px] font-bold leading-tight">Tu plan está listo</h1>
-            <p className="mt-2 text-ink-muted">Meta diaria recomendada. Se ajusta si cambias tu peso u objetivo.</p>
+            <h1 className="font-display text-[28px] font-bold leading-tight">{o.summaryTitle}</h1>
+            <p className="mt-2 text-ink-muted">{o.summaryIntro}</p>
             <div className="card mt-6 p-6 text-center">
-              <p className="font-display text-5xl font-extrabold tabular text-primary">{targets.kcal.toLocaleString("es-MX")}</p>
-              <p className="text-ink-muted">kcal máximo por día</p>
-              <p className="mt-1 text-sm text-ink-muted tabular">{(targets.kcal * 7).toLocaleString("es-MX")} kcal máximo por semana</p>
+              <p className="font-display text-5xl font-extrabold tabular text-primary">{num(targets.kcal)}</p>
+              <p className="text-ink-muted">{o.kcalPerDay}</p>
+              <p className="mt-1 text-sm text-ink-muted tabular">{fmt(o.kcalPerWeek, { kcal: num(targets.kcal * 7) })}</p>
               <div className="mt-6 grid grid-cols-3 gap-2">
-                <Macro label="Proteína" g={targets.protein_g} color="bg-protein" />
-                <Macro label="Carbos" g={targets.carbs_g} color="bg-carbs" />
-                <Macro label="Grasas" g={targets.fat_g} color="bg-fat" />
+                <Macro label={t.common.macros.protein} g={targets.protein_g} color="bg-protein" />
+                <Macro label={o.carbsShort} g={targets.carbs_g} color="bg-carbs" />
+                <Macro label={t.common.macros.fat} g={targets.fat_g} color="bg-fat" />
               </div>
             </div>
             {error && <p className="mt-4 text-sm text-danger">{error}</p>}
@@ -156,7 +164,7 @@ export function Onboarding({ needsConsent }: { needsConsent: boolean }) {
 
       <button disabled={!canNext || pending} className="btn-primary w-full"
         onClick={() => (step === "summary" ? finish() : setI((x) => x + 1))}>
-        {step === "summary" ? (pending ? "Guardando…" : "Empezar") : step === "consent" ? "Acepto y continúo" : "Continuar"}
+        {step === "summary" ? (pending ? t.common.saving : cancelHref ? o.saveChanges : o.start) : step === "consent" ? o.acceptContinue : t.common.continue}
       </button>
     </main>
   );
@@ -183,10 +191,12 @@ function Num({ label, value, onChange, placeholder, decimal }: { label: string; 
 }
 
 function Macro({ label, g, color }: { label: string; g: number; color: string }) {
+  const { t, num } = useI18n();
+  const grams = t.common.grams;
   return (
     <div className="rounded-2xl bg-bg p-3">
       <span className={`mx-auto mb-1 block h-1.5 w-8 rounded-full ${color}`} />
-      <p className="font-display text-xl font-bold tabular">{g} g</p>
+      <p className="font-display text-xl font-bold tabular">{num(g)} {grams}</p>
       <p className="text-xs text-ink-muted">{label}</p>
     </div>
   );

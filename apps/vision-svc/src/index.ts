@@ -7,7 +7,9 @@ import { z } from "zod";
 import { createService, requireUser, log } from "@kai/service-kit";
 import { createDb, withUser, eq } from "@kai/db";
 import * as schema from "@kai/db/schema/vision";
-import { analyzeImage, parseText, VISION_MODEL } from "./ollama";
+import { analyzeImage, parseText, VISION_MODEL, Lang, toLang } from "./ollama";
+import { dailyTips } from "./tips";
+import { DaySummary } from "@kai/contracts";
 import { ensureBucket, putPhoto, getPhoto, deletePhoto, deleteUserPhotos, ownsKey, userPrefix } from "./storage";
 
 const { jobs } = schema;
@@ -18,7 +20,10 @@ app.use("/v1/*", requireUser);
 const MAX_BYTES = 10 * 1024 * 1024;
 const running = new Map<string, number>(); // cola justa: máx. 2 análisis simultáneos por usuario
 
-/** Foto → alimentos identificados + gramos. La foto se re-codifica (sin EXIF/GPS) y se guarda privada. */
+/**
+ * Foto → alimentos identificados + gramos. La foto se re-codifica (sin EXIF/GPS) y se guarda privada.
+ * Campo opcional `lang` (es|en|pt, por defecto es): idioma de los nombres de los platos.
+ */
 app.post("/v1/analyze", async (c) => {
   const userId = c.get("userId");
   if ((running.get(userId) ?? 0) >= 2) throw new HTTPException(429, { message: "Espera a que terminen tus análisis" });
@@ -40,7 +45,7 @@ app.post("/v1/analyze", async (c) => {
   await putPhoto(photoKey, webp);
   running.set(userId, (running.get(userId) ?? 0) + 1);
   try {
-    const { result, latencyMs } = await analyzeImage(webp);
+    const { result, latencyMs } = await analyzeImage(webp, VISION_MODEL, toLang(form.get("lang")));
     await withUser(db, userId, (tx) => tx.insert(jobs).values({
       userId, status: "done", imageKey: photoKey, result, model: VISION_MODEL, latencyMs,
     }));
@@ -56,19 +61,30 @@ app.post("/v1/analyze", async (c) => {
   }
 });
 
-/** Texto o voz transcrita → alimentos + gramos. */
-app.post("/v1/parse-text", zValidator("json", z.object({ text: z.string().trim().min(2).max(500) })), async (c) => {
+/** Texto o voz transcrita → alimentos + gramos. `lang` (es|en|pt, por defecto es): idioma de la descripción y de los nombres. */
+app.post("/v1/parse-text", zValidator("json", z.object({ text: z.string().trim().min(2).max(500), lang: Lang.default("es") })), async (c) => {
   const userId = c.get("userId");
   if ((running.get(userId) ?? 0) >= 2) throw new HTTPException(429, { message: "Espera a que terminen tus análisis" });
   running.set(userId, (running.get(userId) ?? 0) + 1);
   try {
-    const { result, latencyMs } = await parseText(c.req.valid("json").text);
+    const { text, lang } = c.req.valid("json");
+    const { result, latencyMs } = await parseText(text, undefined, lang);
     return c.json({ ...result, latency_ms: latencyMs });
   } catch (err) {
     log.error({ err: (err as Error).message }, "parse-text failed");
     throw new HTTPException(502, { message: "No pudimos entender la descripción. Intenta de nuevo." });
   } finally {
     running.set(userId, (running.get(userId) ?? 1) - 1);
+  }
+});
+
+/** Recomendaciones diarias a partir de números agregados (para el correo diario). */
+app.post("/v1/tips", zValidator("json", DaySummary), async (c) => {
+  try {
+    return c.json(await dailyTips(c.req.valid("json")));
+  } catch (err) {
+    log.error({ err: (err as Error).message }, "tips failed");
+    throw new HTTPException(502, { message: "No se pudieron generar recomendaciones" });
   }
 });
 

@@ -1,47 +1,55 @@
 import Link from "next/link";
-import { ChevronRight, LogOut, Shield, SlidersHorizontal, Users } from "lucide-react";
+import { ChevronRight, LogOut, Shield, SlidersHorizontal, Users, KeyRound } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { svc } from "@/lib/svc";
 import type { ProfileRes } from "@/lib/types";
 import { logout } from "./actions";
 import { NameField } from "./name-field";
-
-const GOAL = { lose: "Bajar de peso", maintain: "Mantenerme", gain: "Ganar músculo" } as Record<string, string>;
+import { DailyEmailToggle } from "./daily-email";
+import { LanguagePicker } from "./language";
+import { getI18n } from "@/i18n/server";
 
 export default async function Perfil() {
   const user = await requireUser();
   const { profile, target, weight } = await svc<ProfileRes>(user, "profile", "/v1/profile");
+  const { t, num } = await getI18n();
+  const p = t.profile;
+  const goals: Record<string, string> = p.goals;
   const initial = (user.name || user.email)[0]!.toUpperCase();
   return (
     <main className="space-y-5 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <h1 className="font-display text-2xl font-bold">Perfil</h1>
+      <h1 className="font-display text-2xl font-bold">{p.title}</h1>
       <section className="card flex items-center gap-4 p-5">
         <span className="grid size-14 place-items-center rounded-full bg-primary font-display text-2xl font-bold text-white">{initial}</span>
         <div className="min-w-0 flex-1">
           <NameField name={user.name ?? ""} />
           <p className="truncate text-sm text-ink-muted">{user.email}</p>
-          {user.role === "admin" && <span className="chip mt-1 bg-secondary-soft text-secondary">Administrador</span>}
+          {user.role === "admin" && <span className="chip mt-1 bg-secondary-soft text-secondary">{p.adminBadge}</span>}
         </div>
       </section>
 
       {target && (
         <section className="card grid grid-cols-3 divide-x divide-border p-4 text-center">
-          <div><p className="font-display text-xl font-bold tabular">{target.kcal.toLocaleString("es-MX")}</p><p className="text-xs text-ink-muted">kcal/día</p></div>
-          <div><p className="font-display text-xl font-bold tabular">{weight ? weight.kg.toFixed(1).replace(".", ",") : "—"}</p><p className="text-xs text-ink-muted">kg actual</p></div>
-          <div><p className="text-sm font-bold leading-6">{GOAL[profile?.goal ?? ""] ?? "—"}</p><p className="text-xs text-ink-muted">objetivo</p></div>
+          <div><p className="font-display text-xl font-bold tabular">{num(target.kcal)}</p><p className="text-xs text-ink-muted">{p.kcalPerDay}</p></div>
+          <div><p className="font-display text-xl font-bold tabular">{weight ? num(weight.kg, 1) : "—"}</p><p className="text-xs text-ink-muted">{p.currentKg}</p></div>
+          <div><p className="text-sm font-bold leading-6">{goals[profile?.goal ?? ""] ?? "—"}</p><p className="text-xs text-ink-muted">{p.goalLabel}</p></div>
         </section>
       )}
 
+      <LanguagePicker />
+      <DailyEmailToggle on={user.dailyEmail} admin={user.role === "admin"} />
+
       <nav className="card divide-y divide-border">
-        <Row href="/bienvenida" icon={<SlidersHorizontal size={20} />} title="Objetivo y datos" desc="Recalcula tu meta diaria" />
-        <Row href="/perfil/privacidad" icon={<Shield size={20} />} title="Privacidad y datos" desc="Fotos, sesiones, exportar o borrar" />
-        {user.role === "admin" && <Row href="/admin" icon={<Users size={20} />} title="Administración" desc="Invitaciones y acceso" />}
+        <Row href="/bienvenida" icon={<SlidersHorizontal size={20} />} title={p.rows.goalTitle} desc={p.rows.goalDesc} />
+        <Row href="/crear-clave" icon={<KeyRound size={20} />} title={p.rows.passwordTitle} desc={p.rows.passwordDesc} />
+        <Row href="/perfil/privacidad" icon={<Shield size={20} />} title={p.rows.privacyTitle} desc={p.rows.privacyDesc} />
+        {user.role === "admin" && <Row href="/admin" icon={<Users size={20} />} title={p.rows.adminTitle} desc={p.rows.adminDesc} />}
       </nav>
 
       <form action={logout}>
-        <button className="flex w-full items-center justify-center gap-2 py-3 font-semibold text-ink-muted"><LogOut size={18} />Cerrar sesión</button>
+        <button className="flex w-full items-center justify-center gap-2 py-3 font-semibold text-ink-muted"><LogOut size={18} />{p.logout}</button>
       </form>
-      <p className="text-center text-xs text-ink-muted">K-AI no es consejo médico. Consulta a un profesional de la salud.</p>
+      <p className="text-center text-xs text-ink-muted">{t.common.medicalDisclaimer}</p>
     </main>
   );
 }

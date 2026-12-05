@@ -23,6 +23,7 @@ USDA_API_KEY=
 ENV
   for s in AUTH PROFILE MEAL_LOG VISION NUTRITION; do echo "PW_$s=$(openssl rand -hex 16)" >> .env; done
 fi
+grep -q '^CRON_SECRET=' .env || echo "CRON_SECRET=$(openssl rand -hex 32)" >> .env
 set -a; source .env; [ -f .env.ollama ] && source .env.ollama; set +a
 
 # Claves ES256 del JWT interno y credenciales S3
@@ -62,6 +63,7 @@ db() { echo "postgres://svc_$1:$2@postgres:5432/kai"; }
   echo "SVC_NUTRITION_URL=http://nutrition-svc:4004"
   echo "ADMIN_EMAIL=${ADMIN_EMAIL}"; echo "APP_URL=${APP_URL}"
   echo "SMTP_URL=${SMTP_URL}"; echo "MAIL_FROM=\"${MAIL_FROM}\""
+  echo "CRON_SECRET=${CRON_SECRET}"
 } > .env.prod.web
 echo "DATABASE_ADMIN_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/kai" > .env.prod.migrate
 
@@ -73,5 +75,7 @@ for s in auth profile meal_log vision nutrition; do
   $C exec -T postgres psql -qtA -U "$POSTGRES_USER" -d kai -c "ALTER ROLE svc_$s PASSWORD '${!v}'" >/dev/null
 done
 $C run --rm migrate
-$C up -d --remove-orphans profile-svc meal-log-svc vision-svc nutrition-svc web
+# Contraseña inicial del admin (solo si aún no tiene una; se obliga a cambiarla al entrar).
+$C run --rm -e ADMIN_EMAIL="$ADMIN_EMAIL" -e ADMIN_INITIAL_PASSWORD="${ADMIN_INITIAL_PASSWORD:-}" migrate ./node_modules/.bin/tsx src/seed-admin.ts
+$C up -d --remove-orphans profile-svc meal-log-svc vision-svc nutrition-svc web cron
 $C ps

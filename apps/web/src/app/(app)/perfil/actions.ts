@@ -7,6 +7,8 @@ import { z } from "zod";
 import { db, authSchema } from "@/lib/db";
 import { audit, COOKIE, currentSessionHash, destroySession, requireUser } from "@/lib/session";
 import { svc } from "@/lib/svc";
+import { getI18n } from "@/i18n/server";
+import { fmt } from "@/i18n/locales";
 
 const { users, sessions } = authSchema;
 
@@ -20,6 +22,37 @@ export async function setRetention(v: string) {
   const val = z.enum(["none", "30d", "forever"]).parse(v);
   await db.update(users).set({ photoRetention: val }).where(eq(users.id, user.id));
   revalidatePath("/perfil/privacidad");
+}
+
+/** Cambia el idioma de la app (y la cookie, para la pantalla de login). */
+export async function setLocale(l: string) {
+  const { isLocale, LOCALE_COOKIE } = await import("@/i18n");
+  const user = await requireUser();
+  if (!isLocale(l)) throw new Error((await getI18n()).t.profile.errors.invalidLanguage);
+  await db.update(users).set({ locale: l }).where(eq(users.id, user.id));
+  (await cookies()).set(LOCALE_COOKIE, l, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
+  revalidatePath("/", "layout");
+}
+
+/** Activa o desactiva el correo diario con recomendaciones. */
+export async function setDailyEmail(on: boolean) {
+  const user = await requireUser();
+  await db.update(users).set({ dailyEmail: z.boolean().parse(on) }).where(eq(users.id, user.id));
+  await audit(user.id, on ? "daily_email_on" : "daily_email_off");
+  revalidatePath("/perfil");
+}
+
+/** Solo admin: envía ahora el correo diario (resumen de ayer) a su propio correo, para probarlo. */
+export async function sendDigestNow(): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireUser();
+  const e = (await getI18n()).t.profile.errors;
+  if (user.role !== "admin") return { ok: false, error: e.adminOnly };
+  const { sendDigestTo } = await import("@/lib/digest");
+  const { addDays, todayIn } = await import("@/lib/dates");
+  try {
+    const ok = await sendDigestTo(user, addDays(todayIn(user.timezone), -1));
+    return ok ? { ok } : { ok, error: e.digestMissing };
+  } catch { return { ok: false, error: e.digestFailed }; }
 }
 
 export async function updateName(name: string) {
@@ -41,7 +74,10 @@ export async function closeSessions(all: boolean) {
 /** Borra la cuenta y TODOS los datos en todos los servicios. */
 export async function deleteAccount(confirm: string) {
   const user = await requireUser();
-  if (confirm.trim().toUpperCase() !== "ELIMINAR") return { error: "Escribe ELIMINAR para confirmar." };
+  // La palabra de confirmación depende del idioma del usuario (ELIMINAR / DELETE / EXCLUIR).
+  const { t, locale } = await getI18n();
+  const word = t.profile.privacy.confirmWord;
+  if (confirm.trim().toLocaleUpperCase(locale) !== word) return { error: fmt(t.profile.privacy.confirmError, { word }) };
   await svc(user, "vision", "/v1/me", { method: "DELETE" });
   await svc(user, "meal_log", "/v1/me", { method: "DELETE" });
   await svc(user, "profile", "/v1/me", { method: "DELETE" });

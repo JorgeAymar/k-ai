@@ -1,6 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { Check, Copy, Mail, Share2, UserPlus } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/locales";
 import { createInvite, resendInvite, revokeInvite, setUserStatus } from "./actions";
 
 export function InviteCreator() {
@@ -11,72 +13,77 @@ export function InviteCreator() {
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const text = res ? `Te invito a K-AI, mi app para contar calorías.\nEntra aquí: ${res.link}\nCódigo: ${res.code}` : "";
+  const { t } = useI18n();
+  const a = t.profile.admin;
+  const text = res ? fmt(a.shareText, { link: res.link, code: res.code }) : "";
 
   if (res) return (
     <section className="card space-y-3 p-5">
-      <p className="section-title">Invitación creada</p>
-      {res.emailed && <p className="rounded-xl bg-secondary-soft p-3 text-sm font-semibold text-secondary">Invitación enviada por correo a {res.email}.</p>}
-      {res.email && res.emailed === false && <p className="rounded-xl bg-primary-soft p-3 text-sm font-semibold text-primary-strong">No se pudo enviar el correo a {res.email}. Compártela tú.</p>}
-      {res.email && res.emailed === undefined && <p className="rounded-xl bg-bg p-3 text-sm text-ink-muted">No se envió correo: compártela tú. Solo {res.email} podrá usarla.</p>}
-      <p className="text-sm text-ink-muted">{res.emailed ? "También puedes compartirla tú:" : "Compártela ahora:"} por seguridad el código no se vuelve a mostrar. Vence en 7 días y sirve una sola vez.</p>
+      <p className="section-title">{a.created}</p>
+      {res.emailed && <p className="rounded-xl bg-secondary-soft p-3 text-sm font-semibold text-secondary">{fmt(a.emailedTo, { email: res.email ?? "" })}</p>}
+      {res.email && res.emailed === false && <p className="rounded-xl bg-primary-soft p-3 text-sm font-semibold text-primary-strong">{fmt(a.emailFailed, { email: res.email })}</p>}
+      {res.email && res.emailed === undefined && <p className="rounded-xl bg-bg p-3 text-sm text-ink-muted">{fmt(a.notEmailed, { email: res.email })}</p>}
+      <p className="text-sm text-ink-muted">{res.emailed ? a.alsoShare : a.shareNow} {a.shareNote}</p>
       <p className="rounded-xl bg-bg p-3 text-center font-mono text-lg font-bold tracking-wider">{res.code}</p>
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-secondary text-sm" onClick={async () => { await navigator.clipboard.writeText(text); setCopied(true); }}>
-          {copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copiado" : "Copiar"}
+          {copied ? <Check size={16} /> : <Copy size={16} />}{copied ? t.common.copied : t.common.copy}
         </button>
-        <button className="btn-primary min-h-12 text-sm" onClick={() => navigator.share ? navigator.share({ title: "Invitación a K-AI", text }) : navigator.clipboard.writeText(text)}>
-          <Share2 size={16} />Compartir
+        <button className="btn-primary min-h-12 text-sm" onClick={() => navigator.share ? navigator.share({ title: a.shareTitle, text }) : navigator.clipboard.writeText(text)}>
+          <Share2 size={16} />{t.common.share}
         </button>
       </div>
-      <button onClick={() => { setRes(null); setNote(""); setEmail(""); setSendEmail(true); setCopied(false); }} className="w-full py-2 text-sm font-semibold text-ink-muted">Crear otra</button>
+      <button onClick={() => { setRes(null); setNote(""); setEmail(""); setSendEmail(true); setCopied(false); }} className="w-full py-2 text-sm font-semibold text-ink-muted">{a.createAnother}</button>
     </section>
   );
 
   return (
     <section className="card space-y-3 p-5">
-      <p className="section-title flex items-center gap-2"><UserPlus size={20} className="text-primary" />Invitar a alguien</p>
-      <input className="input" placeholder="¿Para quién? (ej. Ana)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} />
-      <input className="input" type="email" placeholder="Correo (opcional: solo ese correo podrá usarla)" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <p className="section-title flex items-center gap-2"><UserPlus size={20} className="text-primary" />{a.inviteTitle}</p>
+      <input className="input" placeholder={a.notePlaceholder} value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} />
+      <input className="input" type="email" placeholder={a.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} />
       <label className={`flex items-center gap-3 rounded-xl border border-border p-3 text-sm ${email.trim() ? "" : "opacity-50"}`}>
         <input type="checkbox" className="size-5 accent-primary" checked={sendEmail && !!email.trim()} disabled={!email.trim()}
           onChange={(e) => setSendEmail(e.target.checked)} />
-        <span className="flex-1"><b className="block">Enviar invitación por correo</b>
-          <span className="text-xs text-ink-muted">{email.trim() ? `Le llegará un correo a ${email.trim()} con el enlace y el código.` : "Escribe un correo para poder enviarla."}</span></span>
+        <span className="flex-1"><b className="block">{a.sendByEmail}</b>
+          <span className="text-xs text-ink-muted">{email.trim() ? fmt(a.willReceive, { email: email.trim() }) : a.needEmail}</span></span>
         <Mail size={18} className="text-ink-muted" />
       </label>
       {err && <p className="text-sm text-danger">{err}</p>}
       <button disabled={pending} className="btn-primary w-full" onClick={() => start(async () => {
-        setErr(""); try { setRes(await createInvite({ note, email, sendEmail: sendEmail && !!email.trim() })); } catch { setErr("Revisa el correo."); }
-      })}>{pending ? "Creando…" : "Crear invitación"}</button>
+        setErr(""); try { setRes(await createInvite({ note, email, sendEmail: sendEmail && !!email.trim() })); } catch { setErr(a.checkEmail); }
+      })}>{pending ? a.creating : a.create}</button>
     </section>
   );
 }
 
 const STATE = {
-  pending: ["Pendiente", "bg-primary-soft text-primary-strong"], used: ["Usada", "bg-secondary-soft text-secondary"],
-  revoked: ["Revocada", "bg-bg text-ink-muted"], expired: ["Vencida", "bg-bg text-ink-muted"],
+  pending: "bg-primary-soft text-primary-strong", used: "bg-secondary-soft text-secondary",
+  revoked: "bg-bg text-ink-muted", expired: "bg-bg text-ink-muted",
 } as const;
 
 export function InviteRow({ i }: { i: { id: string; note: string | null; email: string | null; state: keyof typeof STATE; expiresAt: string; usedBy: string | null } }) {
   const [pending, start] = useTransition();
   const [sent, setSent] = useState<"" | "ok" | "fail">("");
-  const [label, cls] = STATE[i.state];
+  const { t, date } = useI18n();
+  const a = t.profile.admin;
+  const label = a.state[i.state];
+  const cls = STATE[i.state];
   return (
     <div className="flex items-center gap-3 p-4">
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-sm">{i.note || i.email || "Invitación"}</b>
+        <b className="block truncate text-sm">{i.note || i.email || a.inviteFallback}</b>
         <span className="block truncate text-xs text-ink-muted">
-          {i.state === "used" ? `Usada por ${i.usedBy ?? "—"}` : i.state === "pending" ? `Vence el ${new Date(i.expiresAt).toLocaleDateString("es-MX")}${i.email ? ` · ${i.email}` : ""}` : ""}
+          {i.state === "used" ? fmt(a.usedBy, { email: i.usedBy ?? "—" }) : i.state === "pending" ? `${fmt(a.expiresOn, { date: date(i.expiresAt, { dateStyle: "short" }) })}${i.email ? ` · ${i.email}` : ""}` : ""}
         </span>
-        {sent && <span className={`block text-xs font-semibold ${sent === "ok" ? "text-secondary" : "text-danger"}`}>{sent === "ok" ? "Correo enviado (código nuevo, vence en 7 días)" : "No se pudo enviar el correo"}</span>}
+        {sent && <span className={`block text-xs font-semibold ${sent === "ok" ? "text-secondary" : "text-danger"}`}>{sent === "ok" ? a.resentOk : a.resentFail}</span>}
       </span>
       <span className={`chip ${cls}`}>{label}</span>
       {i.email && (i.state === "pending" || i.state === "expired") && (
-        <button disabled={pending} aria-label={`Reenviar invitación a ${i.email}`} onClick={() => start(async () => setSent((await resendInvite(i.id)) ? "ok" : "fail"))}
-          className="text-xs font-semibold text-primary-strong">{pending ? "Enviando…" : "Reenviar"}</button>
+        <button disabled={pending} aria-label={fmt(a.resendAria, { email: i.email })} onClick={() => start(async () => setSent((await resendInvite(i.id)) ? "ok" : "fail"))}
+          className="text-xs font-semibold text-primary-strong">{pending ? t.common.sending : a.resend}</button>
       )}
-      {i.state === "pending" && <button disabled={pending} onClick={() => start(() => revokeInvite(i.id))} className="text-xs font-semibold text-danger">Revocar</button>}
+      {i.state === "pending" && <button disabled={pending} onClick={() => start(() => revokeInvite(i.id))} className="text-xs font-semibold text-danger">{a.revoke}</button>}
     </div>
   );
 }
@@ -84,19 +91,21 @@ export function InviteRow({ i }: { i: { id: string; note: string | null; email: 
 export function UserRow({ u, self }: { u: { id: string; email: string; name: string | null; role: string; status: string; lastLoginAt: string | null }; self: boolean }) {
   const [pending, start] = useTransition();
   const blocked = u.status === "blocked";
+  const { t, date } = useI18n();
+  const a = t.profile.admin;
   return (
     <div className={`flex items-center gap-3 p-4 ${blocked ? "opacity-60" : ""}`}>
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg font-bold">{(u.name || u.email)[0]!.toUpperCase()}</span>
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-sm">{u.name || u.email}{self && " (tú)"}</b>
+        <b className="block truncate text-sm">{u.name || u.email}{self && a.you}</b>
         <span className="block truncate text-xs text-ink-muted">
-          {u.role === "admin" ? "Admin · " : ""}{blocked ? "Bloqueado" : u.lastLoginAt ? `Último acceso ${new Date(u.lastLoginAt).toLocaleDateString("es-MX")}` : "Sin acceso aún"}
+          {u.role === "admin" ? a.adminPrefix : ""}{blocked ? a.blocked : u.lastLoginAt ? fmt(a.lastLogin, { date: date(u.lastLoginAt, { dateStyle: "short" }) }) : a.neverLoggedIn}
         </span>
       </span>
       {!self && (
         <button disabled={pending} onClick={() => start(() => setUserStatus(u.id, blocked ? "active" : "blocked"))}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${blocked ? "bg-secondary-soft text-secondary" : "bg-[#FDECEC] text-danger"}`}>
-          {blocked ? "Desbloquear" : "Bloquear"}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${blocked ? "bg-secondary-soft text-secondary" : "bg-danger-soft text-danger"}`}>
+          {blocked ? a.unblock : a.block}
         </button>
       )}
     </div>

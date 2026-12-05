@@ -54,7 +54,9 @@ export const Activity = z.enum(["sedentary", "light", "moderate", "active", "ver
 
 export const ProfileInput = z.object({
   sex: z.enum(["female", "male"]),
-  birth_year: z.number().int().min(1900).max(new Date().getFullYear() - 18), // solo +18
+  // Solo +18. El tope se evalúa en cada validación (no al cargar el módulo): un proceso que sigue vivo
+  // al cambiar de año debe aplicar el año nuevo.
+  birth_year: z.number().int().min(1900).refine((y) => y <= new Date().getFullYear() - 18, { message: "Debes tener al menos 18 años" }),
   height_cm: z.number().min(120).max(230),
   weight_kg: z.number().min(35).max(300),
   activity: Activity,
@@ -88,3 +90,4 @@ export const MealCreate = MealInput.extend({ local_date: z.iso.date() });
 export type MealCreate = z.infer<typeof MealCreate>;
 
 export * from "./targets";
+export * from "./digest";
