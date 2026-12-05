@@ -21,6 +21,11 @@ export const VisionItem = z.object({
   name_en: z.string().min(1),
   grams: z.number().positive().max(3000),
   confidence: z.number().min(0).max(1),
+  /** Estimación de la IA por 100 g. Solo se usa si la base nutricional no tiene el alimento. */
+  est_100g: z.object({
+    kcal: z.number().min(0).max(900), protein_g: z.number().min(0).max(100),
+    carbs_g: z.number().min(0).max(100), fat_g: z.number().min(0).max(100),
+  }).optional(),
 });
 export const VisionResult = z.object({
   items: z.array(VisionItem).max(20),
@@ -83,6 +88,8 @@ export const ResolvedItem = z.object({
   confidence: z.number().min(0).max(1),
   food_ref: z.string().optional(),
   per_g: z.object({ kcal: z.number(), protein_g: z.number(), carbs_g: z.number(), fat_g: z.number() }),
+  /** true = calorías estimadas por la IA (el alimento no está en la base nutricional). */
+  estimated: z.boolean().optional(),
 });
 export type ResolvedItem = z.infer<typeof ResolvedItem>;
 

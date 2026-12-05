@@ -14,6 +14,7 @@ export const profile = {
   },
   logout: "Cerrar sesión",
   name: { add: "Agrega tu nombre", placeholder: "Tu nombre", ok: "OK" },
+  avatar: { change: "Cambiar foto de perfil", take: "Elegir o tomar foto", remove: "Quitar foto", cancel: "Cancelar", saving: "Guardando foto…", invalid: "Elige una imagen (máx. 5 MB).", failed: "No pudimos guardar la foto. Intenta de nuevo.", alt: "Tu foto de perfil" },
   dailyEmail: {
     title: "Correo diario",
     desc: "Resumen de ayer y 3 recomendaciones, a las 8:00",
@@ -31,7 +32,7 @@ export const profile = {
   privacy: {
     title: "Privacidad y datos",
     bannerStrong: "Tu IA es privada.",
-    bannerText: "Las fotos se analizan en nuestro servidor, sin enviarlas a terceros. Solo tú puedes verlas.",
+    bannerText: "Tus fotos se guardan en almacenamiento privado y solo tú puedes verlas. Para analizarlas, la imagen (sin metadatos ni datos tuyos) se envía a un modelo de IA.",
     photos: "Fotos",
     retention: {
       none: "Borrar al guardar la comida", noneDesc: "La foto se usa solo para el análisis.",
@@ -99,6 +100,14 @@ export const profile = {
     neverLoggedIn: "Sin acceso aún",
     block: "Bloquear",
     unblock: "Desbloquear",
+    delete: "Eliminar",
+    deleteConfirm: "¿Eliminar la cuenta de {who}? Se borran su perfil, pesos, comidas y fotos. No se puede deshacer.",
+    deleteYes: "Sí, eliminar",
+    cancel: "Cancelar",
+    deleteFailed: "No se pudo eliminar. Intenta de nuevo.",
+    cannotDeleteSelf: "Para eliminar tu propia cuenta usa Perfil → Privacidad.",
+    cannotDeleteAdmin: "No se puede eliminar a un administrador.",
+    userNotFound: "La cuenta ya no existe.",
     cannotBlockSelf: "No puedes bloquear tu propia cuenta",
   },
 };

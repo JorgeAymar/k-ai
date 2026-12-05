@@ -1,0 +1,17 @@
+{
+  "name": "kai-e2e",
+  "private": true,
+  "description": "Playwright functional/E2E suite for K-AI (runs against a running dev server).",
+  "scripts": {
+    "test": "playwright test --project=mobile",
+    "test:responsive": "playwright test --project=tablet --project=desktop",
+    "test:all": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
+  }
+}

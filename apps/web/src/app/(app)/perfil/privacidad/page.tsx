@@ -29,7 +29,7 @@ export default async function Privacidad() {
   return (
     <main className="space-y-6 px-5 pb-8 pt-[max(env(safe-area-inset-top),1.25rem)]">
       <header className="flex items-center gap-2">
-        <Link href="/perfil" aria-label={all.common.back} className="-ml-2 grid size-10 place-items-center"><ArrowLeft /></Link>
+        <Link href="/perfil" aria-label={all.common.back} className="-ml-2 grid size-11 place-items-center"><ArrowLeft /></Link>
         <h1 className="font-display text-xl font-bold">{t.title}</h1>
       </header>
 

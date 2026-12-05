@@ -23,16 +23,16 @@ Production: **https://k-ai.labshub.cc**
 
 | Area | What it does |
 |---|---|
-| **Sign in** | Email + password; the email is the username. The **4-digit email code** is used only to activate an account (with an invitation) or to reset a password. Failed sign-ins lock the account for 15 minutes after 10 attempts. |
-| **Admin** | The `ADMIN_EMAIL` account is the administrator. Its first password comes from `ADMIN_INITIAL_PASSWORD` in `.env`, and the app **forces a password change** on first sign-in. |
+| **Sign in** | Email + password. The **first sign-in** also asks for a **4-digit code** sent by email; nobody is forced to create a password. Invited people sign in through the invitation link with a code, and later with **"Sign in with a code"**. Failed sign-ins lock the account for 15 minutes after 10 attempts. |
+| **Admin** | The `ADMIN_EMAIL` account is the administrator. Its first password comes from `ADMIN_INITIAL_PASSWORD` in `.env`; the first sign-in also requires the 4-digit email code. |
 | **Invitations** | Admins create invitations (optionally tied to an email address and **sent by email**), resend them, revoke them, and block or unblock users. Blocking signs the user out immediately. |
 | **Onboarding** | Consent, then sex, height, weight, birth year, activity level and goal. The daily target uses Mifflin-St Jeor plus macro targets. A **welcome email** (designed in Google Stitch) is sent when the account is ready. |
 | **Today** | Calories left in a ring, macro rings, weekly budget (7 × daily target, Monday to Sunday), today's meals and water. |
-| **Log a meal** | **Photo**, **text** or **voice** dictation in the user's language, or a manual search. Every item can be edited before saving, and a warning appears if the meal would exceed the daily or weekly budget. |
+| **Log a meal** | Every meal is **saved as soon as the AI analyzes it** (nothing is lost if the review is skipped). Foods missing from the nutrition databases get an **AI calorie estimate**, marked as estimated. **Photo**, **text** or **voice** dictation in the user's language, or a manual search. Every item can be edited before saving, and a warning appears if the meal would exceed the daily or weekly budget. |
 | **Diary** | Meal history by day and time. Meals can be edited (time, type, title) or deleted. |
 | **Progress** | Weight chart, calories against the daily max, average macros and logging streak. |
 | **Daily email** | At 8:00 in each person's time zone: a summary of yesterday plus 3 AI-generated tips, in their language. Users can turn it off in Profile or with the one-click unsubscribe link. |
-| **Profile** | Language (EN / ES / PT), daily email, password, goals, photo retention, active sessions, data export (JSON) and account deletion. |
+| **Profile** | Profile photo (taken or chosen from the gallery, cropped to 256 px, metadata removed, private), language (EN / ES / PT), daily email, password, goals, photo retention, active sessions, data export (JSON) and account deletion. |
 | **Privacy** | Versioned policy: users accept it again whenever it changes. Photos are re-encoded without EXIF/GPS. |
 
 <p>
@@ -60,19 +60,20 @@ All emails (access code, invitation, welcome and daily summary) are table-based 
 
 ## Design
 
-- **Design system:** "K-AI Natural", made in Google Stitch. The colors aim for nature and health:
+- **Design system:** "K-AI Fresh": lime green on a light gray background, white cards without borders, large rounded corners, pill buttons and Inter type.
 
   | Role | Color | Hex |
   |---|---|---|
-  | Primary | leaf green | `#2F7D4F` |
-  | Background | herbal white | `#F6F8F2` |
-  | Text | forest ink | `#24302A` |
-  | Water | teal | `#23766F` |
-  | Protein | tomato | `#D25C4D` |
-  | Carbs | grain | `#D9A21B` |
-  | Fat | avocado | `#6E9F3C` |
-  | Budget warnings | terracotta | `#C0562F` |
+  | Primary (fills, rings, main button) | lime | `#9ACD3C` |
+  | Text on primary | near black | `#141714` |
+  | Green text and icons | olive | `#3F6B0F` |
+  | Highlight cards, bars | pale lime | `#E5F4C8` |
+  | Background | light gray | `#F2F3EF` |
+  | Water | blue | `#2677BD` |
+  | Protein / Carbs / Fat | red / orange / mint | `#EF5B4C` / `#F29A38` / `#2FBF8D` |
+  | Budget warnings | orange | `#C2541C` |
 
+  Lime is never used for text on white (low contrast); green text uses the olive token instead.
 - **Tokens and Stitch screens:** the tokens live in `apps/web/src/app/globals.css`. The Stitch screens are listed in [design/README.md](design/README.md).
 - **Look and feel:** no emojis, line icons, and 44 px touch targets. On desktop, the app is shown inside a phone frame.
 

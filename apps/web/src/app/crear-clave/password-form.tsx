@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { Check, Circle } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { MIN_PASSWORD, MAX_PASSWORD } from "@/lib/password-rules";
 import { PasswordInput } from "../login/login-form";
 import { savePassword, type SavePasswordState } from "./actions";
 
@@ -9,7 +10,7 @@ import { savePassword, type SavePasswordState } from "./actions";
 function rules(pw: string, email: string) {
   const local = email.split("@")[0]?.toLowerCase() ?? "";
   return {
-    length: pw.length >= 8 && pw.length <= 128,
+    length: pw.length >= MIN_PASSWORD && pw.length <= MAX_PASSWORD,
     mix: /\p{L}/u.test(pw) && /\d/.test(pw),
     email: pw.length > 0 && !(local.length >= 3 && pw.toLowerCase().includes(local)),
   };

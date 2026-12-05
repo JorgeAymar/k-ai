@@ -74,7 +74,9 @@ app.put("/v1/water/:date", zValidator("param", DateParam), zValidator("json", z.
 });
 
 /** Totales por día en un rango + racha de días con registro. */
-app.get("/v1/stats", zValidator("query", z.object({ from: z.iso.date(), to: z.iso.date() })), async (c) => {
+const MAX_STATS_DAYS = 366; // evita consultas sin límite
+app.get("/v1/stats", zValidator("query", z.object({ from: z.iso.date(), to: z.iso.date() })
+  .refine((q) => q.from <= q.to && Date.parse(q.to) - Date.parse(q.from) <= MAX_STATS_DAYS * 86400_000, "Rango de fechas inválido (máx. 366 días)")), async (c) => {
   const { from, to } = c.req.valid("query");
   const out = await withUser(db, c.get("userId"), async (tx) => {
     const days = await tx.select({
@@ -163,6 +165,47 @@ app.patch("/v1/meals/:id", zValidator("param", IdParam), zValidator("json", z.ob
     (await tx.update(meals).set(set).where(eq(meals.id, c.req.valid("param").id)).returning({ id: meals.id })).length);
   if (!n) throw new HTTPException(404);
   return c.json({ ok: true });
+});
+
+/**
+ * Reemplaza una comida completa (encabezado + alimentos) en una sola transacción.
+ * Se usa al revisar una comida que ya quedó registrada automáticamente tras el análisis.
+ */
+app.put("/v1/meals/:id", zValidator("param", IdParam), zValidator("json", MealCreate), async (c) => {
+  const userId = c.get("userId");
+  const id = c.req.valid("param").id;
+  const b = c.req.valid("json");
+  const title = b.title?.trim() || b.items.map((i) => i.name).slice(0, 3).join(", ");
+  const ok = await withUser(db, userId, async (tx) => {
+    // RLS: si la comida no es del usuario, 0 filas → 404 (y no se toca nada).
+    const [m] = await tx.update(meals).set({
+      eatenAt: new Date(b.eaten_at), localDate: b.local_date, type: b.type, source: b.source, title,
+      ...(b.photo_key !== undefined && { photoKey: b.photo_key }),
+    }).where(eq(meals.id, id)).returning({ id: meals.id });
+    if (!m) return false;
+    await tx.delete(mealItems).where(eq(mealItems.mealId, id));
+    await tx.insert(mealItems).values(b.items.map((i) => ({
+      mealId: id, userId, name: i.name, grams: i.grams, kcal: i.kcal, proteinG: i.protein_g,
+      carbsG: i.carbs_g, fatG: i.fat_g, foodRef: i.food_ref ?? null, aiConfidence: i.ai_confidence ?? null,
+      userEdited: i.user_edited,
+    })));
+    return true;
+  });
+  if (!ok) throw new HTTPException(404);
+  return c.json({ id });
+});
+
+/**
+ * Retención de fotos ("30d"): quita la referencia a la foto de las comidas del usuario creadas antes de `before`
+ * (los archivos los borra vision-svc con el mismo corte). RLS: solo toca las comidas del usuario del token.
+ */
+app.post("/v1/photos/expire", zValidator("json", z.object({ before: z.iso.datetime({ offset: true }) })), async (c) => {
+  const { before } = c.req.valid("json");
+  const cleared = await withUser(db, c.get("userId"), async (tx) =>
+    (await tx.update(meals).set({ photoKey: null })
+      .where(and(sql`${meals.photoKey} is not null`, sql`${meals.createdAt} < ${new Date(before).toISOString()}::timestamptz`))
+      .returning({ id: meals.id })).length);
+  return c.json({ ok: true, cleared });
 });
 
 app.delete("/v1/me", async (c) => {

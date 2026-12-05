@@ -24,7 +24,7 @@ export async function WeekBudget({ b }: { b: Budget }) {
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between">
-        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary" />{t.budget.title}</p>
+        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary-strong" />{t.budget.title}</p>
         <p className="text-xs text-ink-muted">{t.budget.range}</p>
       </div>
       <div className="mt-3 flex items-end justify-between">

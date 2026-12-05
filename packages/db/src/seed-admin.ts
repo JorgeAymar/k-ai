@@ -1,7 +1,8 @@
 /**
  * Contraseña inicial del administrador (ADMIN_EMAIL + ADMIN_INITIAL_PASSWORD, solo en .env del servidor).
  * Idempotente: solo actúa si el admin aún no tiene contraseña; nunca sobrescribe una ya cambiada.
- * Marca must_change_password: al entrar, la app obliga a crear una contraseña nueva.
+ * Marca must_change_password: la primera entrada con esa contraseña pide además un código de 4 dígitos enviado
+ * al correo. No se obliga a crear otra contraseña (puede cambiarla cuando quiera desde Perfil).
  */
 import { randomBytes, scrypt } from "node:crypto";
 import pg from "pg";
@@ -32,7 +33,7 @@ try {
      RETURNING id`,
     [email, stored],
   );
-  console.log(res.rowCount ? "seed-admin: contraseña inicial asignada (se pedirá cambiarla al entrar)." : "seed-admin: el admin ya tiene contraseña, sin cambios.");
+  console.log(res.rowCount ? "seed-admin: contraseña inicial asignada (al entrar la primera vez se pide un código de 4 dígitos por correo)." : "seed-admin: el admin ya tiene contraseña, sin cambios.");
 } finally {
   await client.end();
 }

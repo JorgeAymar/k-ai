@@ -1,9 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Check, Copy, Mail, Share2, UserPlus } from "lucide-react";
+import { Check, Copy, Lock, LockOpen, Mail, Share2, Trash2, UserPlus } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/locales";
-import { createInvite, resendInvite, revokeInvite, setUserStatus } from "./actions";
+import { createInvite, deleteUser, resendInvite, revokeInvite, setUserStatus } from "./actions";
 
 export function InviteCreator() {
   const [note, setNote] = useState("");
@@ -39,7 +39,7 @@ export function InviteCreator() {
 
   return (
     <section className="card space-y-3 p-5">
-      <p className="section-title flex items-center gap-2"><UserPlus size={20} className="text-primary" />{a.inviteTitle}</p>
+      <p className="section-title flex items-center gap-2"><UserPlus size={20} className="text-primary-strong" />{a.inviteTitle}</p>
       <input className="input" placeholder={a.notePlaceholder} value={note} onChange={(e) => setNote(e.target.value)} maxLength={60} />
       <input className="input" type="email" placeholder={a.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} />
       <label className={`flex items-center gap-3 rounded-xl border border-border p-3 text-sm ${email.trim() ? "" : "opacity-50"}`}>
@@ -51,7 +51,11 @@ export function InviteCreator() {
       </label>
       {err && <p className="text-sm text-danger">{err}</p>}
       <button disabled={pending} className="btn-primary w-full" onClick={() => start(async () => {
-        setErr(""); try { setRes(await createInvite({ note, email, sendEmail: sendEmail && !!email.trim() })); } catch { setErr(a.checkEmail); }
+        setErr("");
+        try {
+          const r = await createInvite({ note, email: email.trim(), sendEmail: sendEmail && !!email.trim() });
+          if (r.code !== undefined) setRes({ code: r.code, link: r.link, emailed: r.emailed, email: r.email }); else setErr(r.error ?? a.checkEmail);
+        } catch { setErr(t.common.errorGeneric); }
       })}>{pending ? a.creating : a.create}</button>
     </section>
   );
@@ -90,23 +94,47 @@ export function InviteRow({ i }: { i: { id: string; note: string | null; email: 
 
 export function UserRow({ u, self }: { u: { id: string; email: string; name: string | null; role: string; status: string; lastLoginAt: string | null }; self: boolean }) {
   const [pending, start] = useTransition();
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const blocked = u.status === "blocked";
   const { t, date } = useI18n();
   const a = t.profile.admin;
+  const canDelete = !self && u.role !== "admin";
   return (
-    <div className={`flex items-center gap-3 p-4 ${blocked ? "opacity-60" : ""}`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg font-bold">{(u.name || u.email)[0]!.toUpperCase()}</span>
-      <span className="min-w-0 flex-1">
-        <b className="block truncate text-sm">{u.name || u.email}{self && a.you}</b>
-        <span className="block truncate text-xs text-ink-muted">
-          {u.role === "admin" ? a.adminPrefix : ""}{blocked ? a.blocked : u.lastLoginAt ? fmt(a.lastLogin, { date: date(u.lastLoginAt, { dateStyle: "short" }) }) : a.neverLoggedIn}
+    <div className="p-4">
+      <div className="flex items-center gap-3">
+        <span className={`flex min-w-0 flex-1 items-center gap-3 ${blocked ? "opacity-60" : ""}`}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg font-bold">{(u.name || u.email)[0]!.toUpperCase()}</span>
+        <span className="min-w-0 flex-1">
+          <b className="block truncate text-sm">{u.name || u.email}{self && a.you}</b>
+          <span className="block truncate text-xs text-ink-muted">
+            {u.role === "admin" ? a.adminPrefix : ""}{blocked ? a.blocked : u.lastLoginAt ? fmt(a.lastLogin, { date: date(u.lastLoginAt, { dateStyle: "short" }) }) : a.neverLoggedIn}
+          </span>
         </span>
-      </span>
-      {!self && (
-        <button disabled={pending} onClick={() => start(() => setUserStatus(u.id, blocked ? "active" : "blocked"))}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${blocked ? "bg-secondary-soft text-secondary" : "bg-danger-soft text-danger"}`}>
-          {blocked ? a.unblock : a.block}
-        </button>
+        </span>
+        {!self && (
+          <button disabled={pending} onClick={() => start(() => setUserStatus(u.id, blocked ? "active" : "blocked"))}
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${blocked ? "bg-secondary-soft text-secondary" : "bg-warn-soft text-warn"}`}>
+            {blocked ? <LockOpen size={14} /> : <Lock size={14} />}{blocked ? a.unblock : a.block}
+          </button>
+        )}
+        {canDelete && (
+          <button disabled={pending} onClick={() => { setError(null); setConfirm(true); }} aria-label={`${a.delete} ${u.email}`}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-danger-soft text-danger"><Trash2 size={16} /></button>
+        )}
+      </div>
+      {confirm && (
+        <div role="alertdialog" className="mt-3 rounded-2xl bg-danger-soft p-3">
+          <p className="text-sm text-ink">{fmt(a.deleteConfirm, { who: u.name || u.email })}</p>
+          <div className="mt-3 flex gap-2">
+            <button disabled={pending} onClick={() => setConfirm(false)} className="btn-secondary min-h-11 flex-1 text-sm">{a.cancel}</button>
+            <button disabled={pending} onClick={() => start(async () => { const r = await deleteUser(u.id); if (r.error) setError(r.error); else setConfirm(false); })}
+              className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-danger text-sm font-semibold text-white">
+              <Trash2 size={15} />{a.deleteYes}
+            </button>
+          </div>
+          {error && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+        </div>
       )}
     </div>
   );

@@ -10,7 +10,7 @@ import * as schema from "@kai/db/schema/vision";
 import { analyzeImage, parseText, VISION_MODEL, Lang, toLang } from "./ollama";
 import { dailyTips } from "./tips";
 import { DaySummary } from "@kai/contracts";
-import { ensureBucket, putPhoto, getPhoto, deletePhoto, deleteUserPhotos, ownsKey, userPrefix } from "./storage";
+import { ensureBucket, putPhoto, getPhoto, deletePhoto, deleteUserPhotos, deleteUserPhotosBefore, ownsKey, userPrefix } from "./storage";
 
 const { jobs } = schema;
 const db = createDb(process.env.DATABASE_URL_VISION!, schema);
@@ -52,6 +52,8 @@ app.post("/v1/analyze", async (c) => {
     return c.json({ photo_key: photoKey, ...result, model: VISION_MODEL, latency_ms: latencyMs });
   } catch (err) {
     log.error({ err: (err as Error).message }, "analyze failed");
+    // La foto no llegará a ninguna comida: se borra para no dejarla huérfana en el almacenamiento.
+    await deletePhoto(photoKey).catch((e) => log.warn({ err: (e as Error).message }, "orphan photo delete failed"));
     await withUser(db, userId, (tx) => tx.insert(jobs).values({
       userId, status: "failed", imageKey: photoKey, model: VISION_MODEL, error: (err as Error).message.slice(0, 300),
     }));
@@ -107,6 +109,48 @@ app.delete("/v1/photo", zValidator("query", KeyQuery), async (c) => {
   if (!ownsKey(c.get("userId"), key)) throw new HTTPException(404);
   await deletePhoto(key);
   return c.json({ ok: true });
+});
+
+/** Foto de perfil: cuadrada 256×256, WebP sin metadatos, en u/{userId}/avatar.webp (se borra con la cuenta). */
+const avatarKey = (userId: string) => `${userPrefix(userId)}avatar.webp`;
+
+app.put("/v1/avatar", async (c) => {
+  const form = await c.req.formData();
+  const file = form.get("image");
+  if (!(file instanceof File) || file.size === 0) throw new HTTPException(400, { message: "Falta la imagen" });
+  if (file.size > MAX_BYTES) throw new HTTPException(413, { message: "Imagen demasiado grande" });
+  let webp: Buffer;
+  try {
+    webp = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 50_000_000 })
+      .rotate().resize(256, 256, { fit: "cover", position: "attention" }).webp({ quality: 85 }).toBuffer();
+  } catch {
+    throw new HTTPException(415, { message: "Formato de imagen no válido" });
+  }
+  await putPhoto(avatarKey(c.get("userId")), webp);
+  return c.json({ ok: true });
+});
+
+app.get("/v1/avatar", async (c) => {
+  try {
+    const bytes = await getPhoto(avatarKey(c.get("userId")));
+    return c.body(new Uint8Array(bytes), 200, { "content-type": "image/webp", "cache-control": "private, max-age=86400" });
+  } catch {
+    throw new HTTPException(404);
+  }
+});
+
+app.delete("/v1/avatar", async (c) => {
+  await deletePhoto(avatarKey(c.get("userId")));
+  return c.json({ ok: true });
+});
+
+/** Retención "30d": borra las fotos del usuario del token anteriores a `before` (excepto la foto de perfil). */
+app.post("/v1/photos/expire", zValidator("json", z.object({ before: z.iso.datetime({ offset: true }) })), async (c) => {
+  const userId = c.get("userId");
+  const before = new Date(c.req.valid("json").before);
+  if (before.getTime() > Date.now() - 86400_000) throw new HTTPException(400, { message: "before demasiado reciente" });
+  const deleted = await deleteUserPhotosBefore(userId, before, (k) => k === avatarKey(userId));
+  return c.json({ ok: true, deleted });
 });
 
 app.delete("/v1/me", async (c) => {

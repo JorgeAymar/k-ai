@@ -1,0 +1,5 @@
+node_modules
+.auth
+report
+test-results
+fixtures/*.generated.jpg

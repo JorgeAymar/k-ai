@@ -6,6 +6,7 @@ import { db, authSchema } from "@/lib/db";
 import { inviteCode, sha256 } from "@/lib/crypto";
 import { audit, requireAdmin } from "@/lib/session";
 import { sendInvite } from "@/lib/mail";
+import { svc } from "@/lib/svc";
 import { getI18n } from "@/i18n/server";
 import { isLocale } from "@/i18n/locales";
 
@@ -14,10 +15,13 @@ const { invites, users, sessions } = authSchema;
 /** Crea una invitación. El código solo se muestra UNA vez; en la BD queda su hash. */
 export async function createInvite(input: { note?: string; email?: string; days?: number; sendEmail?: boolean }) {
   const admin = await requireAdmin();
-  const v = z.object({
+  const parsed = z.object({
     note: z.string().trim().max(60).optional(), email: z.email().optional().or(z.literal("")),
     days: z.number().int().min(1).max(30).default(7), sendEmail: z.boolean().default(true),
-  }).parse(input);
+  }).safeParse(input);
+  // Datos no válidos (p. ej. correo mal escrito): respuesta normal con error, no una excepción (HTTP 500).
+  if (!parsed.success) return { error: (await getI18n()).t.profile.admin.checkEmail };
+  const v = parsed.data;
   const code = inviteCode();
   await db.insert(invites).values({
     codeHash: sha256(code), note: v.note || null, email: v.email ? v.email.toLowerCase() : null,
@@ -66,4 +70,31 @@ export async function setUserStatus(id: string, status: "active" | "blocked") {
   if (status === "blocked") await db.delete(sessions).where(eq(sessions.userId, uid));
   await audit(admin.id, status === "blocked" ? "user_block" : "user_unblock", uid);
   revalidatePath("/admin");
+}
+
+/**
+ * Elimina la cuenta de otra persona y TODOS sus datos (perfil, pesos, comidas, fotos) en cada servicio.
+ * Los servicios toman el usuario solo del JWT interno, así que se firma uno con el id de esa persona.
+ * No se puede eliminar a uno mismo (para eso está Perfil → Privacidad) ni a otro administrador.
+ */
+export async function deleteUser(id: string) {
+  const admin = await requireAdmin();
+  const uid = z.uuid().parse(id);
+  const { t } = await getI18n();
+  if (uid === admin.id) return { error: t.profile.admin.cannotDeleteSelf };
+  const [target] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, uid)).limit(1);
+  if (!target) return { error: t.profile.admin.userNotFound };
+  if (target.role === "admin") return { error: t.profile.admin.cannotDeleteAdmin };
+  const who = { id: target.id, role: target.role };
+  try {
+    await svc(who, "vision", "/v1/me", { method: "DELETE" });
+    await svc(who, "meal_log", "/v1/me", { method: "DELETE" });
+    await svc(who, "profile", "/v1/me", { method: "DELETE" });
+  } catch {
+    return { error: t.profile.admin.deleteFailed };
+  }
+  await db.delete(users).where(eq(users.id, uid)); // sesiones en cascada; invitaciones quedan con used_by = null
+  await audit(admin.id, "user_delete", uid.slice(0, 8)); // no guardamos email ni id completo
+  revalidatePath("/admin");
+  return { ok: true };
 }

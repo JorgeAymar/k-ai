@@ -8,7 +8,8 @@ const scrypt = (pw: string, salt: Buffer, len: number, o: ScryptOpts) =>
 const PARAMS: ScryptOpts = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const LEN = 32;
 
-export const MIN_PASSWORD = 8;
+import { MIN_PASSWORD, MAX_PASSWORD } from "./password-rules";
+export { MIN_PASSWORD };
 export const MAX_FAILED_LOGINS = 10;
 export const LOCK_MINUTES = 15;
 
@@ -33,7 +34,7 @@ export async function verifyPassword(pw: string, stored: string | null | undefin
 /** Reglas: 8 a 128 caracteres, al menos una letra y un número, sin contener el usuario del correo. */
 export function passwordProblem(pw: string, email?: string): "short" | "long" | "weak" | "email" | null {
   if (pw.length < MIN_PASSWORD) return "short";
-  if (pw.length > 128) return "long";
+  if (pw.length > MAX_PASSWORD) return "long";
   if (!/\p{L}/u.test(pw) || !/\d/.test(pw)) return "weak";
   const local = email?.split("@")[0]?.toLowerCase();
   if (local && local.length >= 3 && pw.toLowerCase().includes(local)) return "email";

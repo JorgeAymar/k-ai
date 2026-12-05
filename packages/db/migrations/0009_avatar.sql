@@ -1,0 +1,1 @@
+ALTER TABLE "auth"."users" ADD COLUMN "avatar_updated_at" timestamp with time zone;

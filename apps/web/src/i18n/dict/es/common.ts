@@ -9,5 +9,7 @@ export const common = {
   macros: { protein: "Proteína", carbs: "Carbohidratos", fat: "Grasas" },
   nav: { today: "Hoy", diary: "Diario", scan: "Escanear", progress: "Progreso", profile: "Perfil" },
   language: "Idioma",
+  failed: { title: "Algo salió mal", body: "No pudimos cargar esta pantalla. Intenta de nuevo; si sigue fallando, vuelve más tarde.", ref: "Referencia:" },
+  updated: { title: "La app se actualizó", body: "Recarga para usar la versión nueva. No perdiste nada.", reload: "Recargar" },
   medicalDisclaimer: "K-AI no es consejo médico. Consulta a un profesional de la salud.",
 };

@@ -9,7 +9,7 @@ import { MacroPills } from "@/components/meal-card";
 import { mealTypeFor } from "@/lib/dates";
 import { useI18n } from "@/i18n/client";
 import type { Dict } from "@/i18n";
-import { localNow, saveMeal } from "./actions";
+import { discardMeal, localNow, saveMeal } from "./actions";
 
 type MealType = keyof Dict["common"]["meal"];
 const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -30,14 +30,18 @@ export default function Revisar() {
   const [search, setSearch] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [budget, setBudget] = useState<Budget | null>(null);
   // "Ahora" en la zona del perfil (no la del dispositivo): es la misma con la que se guarda.
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
 
+  // La comida ya quedó guardada automáticamente (draft.meal_id): se excluye del consumido para no contarla dos veces.
+  const mealId = draft?.meal_id;
   useEffect(() => {
     if (!date) return;
-    fetch(`/api/budget?date=${date}`).then((r) => (r.ok ? r.json() : null)).then(setBudget).catch(() => {});
-  }, [date]);
+    const ex = mealId ? `&exclude=${encodeURIComponent(mealId)}` : "";
+    fetch(`/api/budget?date=${date}${ex}`).then((r) => (r.ok ? r.json() : null)).then(setBudget).catch(() => {});
+  }, [date, mealId]);
 
   useEffect(() => {
     const d = loadDraft();
@@ -68,11 +72,13 @@ export default function Revisar() {
 
   const save = () => start(async () => {
     setError("");
-    if (whenError) { setError(whenError); return; }
+    // La fecha/hora no válida ya se muestra en línea bajo los campos (y desaparece al corregirla): no se duplica.
+    if (whenError) return;
     try {
       const res = await saveMeal({
-        date, time, type, title: title.trim() || undefined, source: draft!.source, photo_key: draft!.photo_key,
-        items: items.filter((i) => !i.unknown || i.per_g.kcal > 0).map((i) => {
+        meal_id: draft!.meal_id, date, time, type, title: title.trim() || undefined, source: draft!.source, photo_key: draft!.photo_key,
+        // Todo lo que comió queda registrado: también los alimentos sin datos (con 0 kcal y marcados).
+        items: items.map((i) => {
           const c = calc(i);
           return { name: i.name, grams: r1(i.grams * portion), kcal: r1(c.kcal), protein_g: r1(c.protein_g), carbs_g: r1(c.carbs_g), fat_g: r1(c.fat_g),
             food_ref: i.food_ref, ai_confidence: draft!.source === "photo" || draft!.source === "text" ? i.confidence : undefined, user_edited: !!i.edited || portion !== 1 };
@@ -87,22 +93,32 @@ export default function Revisar() {
   });
 
   if (!draft) return null;
-  const valid = items.some((i) => !i.unknown || i.per_g.kcal > 0);
+  const valid = items.length > 0;
+  const missing = items.filter((i) => i.unknown && i.per_g.kcal === 0).length;
+  const discard = () => start(async () => {
+    try { const res = await discardMeal(draft!.meal_id!, draft!.photo_key); if (res?.error) setError(res.error); }
+    catch (e) { if (e instanceof Error && e.message.includes("NEXT_REDIRECT")) { clearDraft(); throw e; } setError(tr.saveFailed); }
+  });
 
   return (
-    <main className="fixed inset-0 z-30 overflow-y-auto bg-bg pb-28 md:absolute">
+    <main className="fixed inset-0 z-30 overflow-y-auto bg-bg pb-36 md:absolute">
       <div className="relative">
         {draft.preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={draft.preview} alt="" className="h-64 w-full rounded-b-3xl object-cover" />
         ) : (
-          <div className="grid h-40 place-items-center rounded-b-3xl bg-primary-soft text-primary"><Utensils size={40} /></div>
+          <div className="grid h-40 place-items-center rounded-b-3xl bg-primary-soft text-primary-strong"><Utensils size={40} /></div>
         )}
         <button onClick={() => router.back()} aria-label={t.common.back}
-          className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur"><ArrowLeft /></button>
+          className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] grid size-11 place-items-center rounded-full bg-black/35 text-white backdrop-blur"><ArrowLeft /></button>
       </div>
 
       <div className="space-y-5 px-5 pt-5">
+        {draft.meal_id && (
+          <p className="flex items-start gap-2 rounded-2xl bg-primary-soft p-3 text-sm text-ink">
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary-strong" />{tr.autoSaved}
+          </p>
+        )}
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr.titlePlaceholder}
           className="w-full bg-transparent font-display text-2xl font-bold outline-none" />
 
@@ -132,13 +148,14 @@ export default function Revisar() {
             return (
               <div key={k} className="card p-3">
                 <div className="flex items-center gap-2">
-                  <span className={`size-2 shrink-0 rounded-full ${it.unknown ? "bg-ink-muted/40" : low ? "bg-warn" : "bg-secondary"}`} />
+                  <span className={`size-2 shrink-0 rounded-full ${it.unknown && it.per_g.kcal === 0 ? "bg-warn" : low || it.estimated ? "bg-carbs" : "bg-secondary"}`} />
                   <p className="flex-1 font-semibold">{it.name}</p>
                   <p className="text-sm font-semibold tabular">{num(calc(it).kcal)} {t.common.kcal}</p>
                   <button onClick={() => remove(k)} aria-label={tr.remove} className="-my-2 grid size-11 place-items-center text-ink-muted"><Trash2 size={16} /></button>
                 </div>
                 {low && <p className="ml-4 mt-1 text-xs font-medium text-warn">{tr.lowConfidence}</p>}
-                {it.unknown && <p className="ml-4 mt-1 text-xs text-ink-muted">{tr.unknown}</p>}
+                {it.unknown && it.per_g.kcal === 0 && <p className="ml-4 mt-1 text-xs font-medium text-warn">{tr.unknown}</p>}
+                {it.estimated && !it.edited && <p className="ml-4 mt-1 text-xs text-ink-muted">{tr.estimated}</p>}
                 <div className="ml-4 mt-2 flex items-center gap-2">
                   <button onClick={() => update(k, Math.max(5, it.grams - 10))} aria-label={tr.less} className="grid size-11 place-items-center rounded-full bg-bg"><Minus size={16} /></button>
                   <GramsInput value={it.grams} label={tr.grams} onCommit={(g) => update(k, g)} />
@@ -156,7 +173,7 @@ export default function Revisar() {
           <div className="flex gap-2">
             {PORTIONS.map(([v, l]) => (
               <button key={v} onClick={() => setPortion(v)}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold ${portion === v ? "bg-primary text-white" : "border border-border bg-surface"}`}>{l}</button>
+                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold ${portion === v ? "bg-primary text-on-primary" : "border border-border bg-surface"}`}>{l}</button>
             ))}
           </div>
         </section>
@@ -165,10 +182,17 @@ export default function Revisar() {
           <p className="flex items-center gap-2 text-xs text-ink-muted"><Lock size={14} />{tr.privacyNote}</p>
         )}
         {error && <p className="text-sm text-danger">{error}</p>}
+        {draft.meal_id && (
+          <button disabled={pending} onClick={() => (confirmDiscard ? discard() : setConfirmDiscard(true))}
+            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-danger ${confirmDiscard ? "bg-danger-soft" : ""}`}>
+            <Trash2 size={16} />{confirmDiscard ? tr.discardConfirm : tr.discard}
+          </button>
+        )}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg to-transparent p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] md:absolute">
-        <button disabled={!valid || pending || !now} onClick={save} className="btn-primary w-full">{pending ? t.common.saving : tr.saveMeal}</button>
+        {missing > 0 && <p className="mb-2 text-center text-xs font-medium text-warn">{tr.missingKcal}</p>}
+        <button disabled={!valid || pending || !now} onClick={save} className="btn-primary w-full">{pending ? t.common.saving : draft.meal_id ? tr.saveChanges : tr.saveMeal}</button>
       </div>
 
       {search && <FoodSearch onClose={() => setSearch(false)} onAdd={(i) => { setItems((xs) => [...xs, i]); setSearch(false); }} />}

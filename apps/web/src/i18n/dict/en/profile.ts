@@ -14,6 +14,7 @@ export const profile: typeof es = {
   },
   logout: "Sign out",
   name: { add: "Add your name", placeholder: "Your name", ok: "OK" },
+  avatar: { change: "Change profile photo", take: "Choose or take a photo", remove: "Remove photo", cancel: "Cancel", saving: "Saving photo…", invalid: "Choose an image (max 5 MB).", failed: "Could not save the photo. Try again.", alt: "Your profile photo" },
   dailyEmail: {
     title: "Daily email",
     desc: "Yesterday's summary and 3 tips, at 8:00 AM",
@@ -31,7 +32,7 @@ export const profile: typeof es = {
   privacy: {
     title: "Privacy and data",
     bannerStrong: "Your AI is private.",
-    bannerText: "Photos are analyzed on our own server and never sent to third parties. Only you can see them.",
+    bannerText: "Your photos are kept in private storage and only you can see them. To analyze them, the image (without metadata or personal data) is sent to an AI model.",
     photos: "Photos",
     retention: {
       none: "Delete when the meal is saved", noneDesc: "The photo is used only for the analysis.",
@@ -99,6 +100,14 @@ export const profile: typeof es = {
     neverLoggedIn: "No access yet",
     block: "Block",
     unblock: "Unblock",
+    delete: "Delete",
+    deleteConfirm: "Delete {who}'s account? Their profile, weights, meals and photos will be erased. This cannot be undone.",
+    deleteYes: "Yes, delete",
+    cancel: "Cancel",
+    deleteFailed: "Could not delete. Try again.",
+    cannotDeleteSelf: "To delete your own account, use Profile → Privacy.",
+    cannotDeleteAdmin: "An administrator cannot be deleted.",
+    userNotFound: "The account no longer exists.",
     cannotBlockSelf: "You cannot block your own account",
   },
 };

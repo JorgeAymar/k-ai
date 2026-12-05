@@ -82,8 +82,8 @@ Máximo 6 elementos. Para cada uno:
 - name_en: nombre genérico en inglés como en una base de datos nutricional (ej. "pizza", "white rice cooked").
 - grams: peso de la porción visible en gramos. Usa escala: un plato estándar mide 26 cm, un tenedor 19 cm, una taza 240 ml. Una pizza individual de 30 cm pesa unos 450 g.
 - confidence: 0 a 1, qué tan seguro estás de la identificación y la porción.
-Si la imagen no contiene comida, devuelve items vacío y explica en notes.${L.notes}
-No calcules calorías.`;
+- est_100g: tu mejor estimación de kcal, protein_g, carbs_g y fat_g por cada 100 g de ese plato (valores típicos de tablas nutricionales). Solo se usa si el alimento no está en nuestra base de datos.
+Si la imagen no contiene comida, devuelve items vacío y explica en notes.${L.notes}`;
 }
 
 /** Prompt del texto: entiende la descripción en el idioma del usuario y nombra los platos en ese idioma. */
@@ -99,13 +99,15 @@ Para cada uno:
   Si no da cantidad, usa una porción normal de adulto.
 - confidence: 1 si la cantidad es explícita, 0.6 si la estimaste.
 IMPORTANTE: un solo elemento por alimento. ${L.tacos}
+- est_100g: tu mejor estimación de kcal, protein_g, carbs_g y fat_g por cada 100 g de ese plato (valores típicos de tablas nutricionales). Solo se usa si el alimento no está en nuestra base de datos.
 Si el texto no describe comida, devuelve items vacío y explica en notes.${L.notes}
-No calcules calorías.
 
 Descripción: `;
 }
 
-const schema = z.toJSONSchema(VisionResult);
+// Formato pedido al modelo: est_100g obligatorio (la validación de la respuesta lo deja opcional).
+const ModelItem = VisionItem.extend({ est_100g: VisionItem.shape.est_100g.unwrap() });
+const schema = z.toJSONSchema(VisionResult.extend({ items: z.array(ModelItem).max(20) }));
 
 export async function analyzeImage(webp: Buffer, model = VISION_MODEL, lang: Lang = "es"): Promise<{ result: VisionResult; latencyMs: number }> {
   const t0 = Date.now();

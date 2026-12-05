@@ -6,7 +6,9 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:unit": "jest",
+    "test:unit:coverage": "jest --coverage"
   },
   "dependencies": {
     "@kai/contracts": "workspace:*",
@@ -22,13 +24,17 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "jest": "^30.5.2",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

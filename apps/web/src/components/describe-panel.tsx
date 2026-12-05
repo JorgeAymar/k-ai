@@ -55,7 +55,7 @@ export function DescribePanel({ busy, onSubmit }: { busy: boolean; onSubmit: (te
           </button>
         )}
       </div>
-      {listening && <p className="mt-2 text-sm text-primary">{d.listening}</p>}
+      {listening && <p className="mt-2 text-sm text-primary-strong">{d.listening}</p>}
       {!canSpeak && <p className="mt-2 text-xs text-white/50">{d.keyboardMic}</p>}
       {!text && (
         <div className="mt-4 flex flex-col gap-2">

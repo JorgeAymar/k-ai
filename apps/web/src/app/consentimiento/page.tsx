@@ -7,6 +7,7 @@ import { acceptPolicy } from "./actions";
 import { logout } from "../(app)/perfil/actions";
 import { getI18n } from "@/i18n/server";
 import { fmt } from "@/i18n";
+import { Logo } from "@/components/logo";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -22,8 +23,8 @@ export default async function Consentimiento() {
   const c = t.auth.consent;
   return (
     <main className="flex min-h-dvh flex-col gap-5 px-6 pb-8 pt-[max(env(safe-area-inset-top),2.5rem)]">
-      <p className="font-display text-3xl font-extrabold text-primary">K-AI</p>
-      <FileText className="text-primary" size={32} />
+      <Logo size={44} />
+      <FileText className="text-primary-strong" size={32} />
       <h1 className="font-display text-2xl font-bold">{c.title}</h1>
       <p className="text-ink-muted">{fmt(c.version, { v: CONSENT_VERSION })}</p>
       <ul className="card space-y-3 p-5 text-[15px]">

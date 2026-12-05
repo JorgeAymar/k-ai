@@ -33,7 +33,7 @@ export default async function Diario({ searchParams }: PageProps<"/diario">) {
 
       {h.days.length === 0 && (
         <div className="card flex flex-col items-center gap-2 p-8 text-center">
-          <NotebookText className="text-primary" size={32} />
+          <NotebookText className="text-primary-strong" size={32} />
           <p className="font-semibold">{t.today.diary.empty}</p>
           <Link href="/escanear" className="btn-primary mt-2">{t.today.diary.logMeal}</Link>
         </div>

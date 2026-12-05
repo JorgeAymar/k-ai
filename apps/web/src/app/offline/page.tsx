@@ -5,7 +5,7 @@ export default async function Offline() {
   const { t } = await getI18n();
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-8 text-center">
-      <WifiOff size={40} className="text-primary" />
+      <WifiOff size={40} className="text-primary-strong" />
       <h1 className="font-display text-2xl font-bold">{t.auth.offline.title}</h1>
       <p className="text-ink-muted">{t.auth.offline.body}</p>
       <a href="/" className="btn-primary mt-2">{t.common.retry}</a>

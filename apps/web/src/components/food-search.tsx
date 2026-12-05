@@ -50,7 +50,7 @@ export function FoodSearch({ onAdd, onClose }: { onAdd: (i: DraftItem) => void; 
                 <li key={r.ref}>
                   <button onClick={() => add(r)} className="card flex w-full items-center gap-3 p-3 text-left">
                     <span className="flex-1"><b className="block">{label(r)}</b><span className="text-xs text-ink-muted tabular">{fmt(tf.per100, { kcal: n(r.per100.kcal) })}</span></span>
-                    <Plus className="text-primary" />
+                    <Plus className="text-primary-strong" />
                   </button>
                 </li>
               ))}

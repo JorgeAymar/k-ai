@@ -19,14 +19,18 @@ pnpm --filter @kai/service-kit test >/dev/null 2>&1 && pass "tests del token int
 echo "3) Servicio + token interno"
 (cd apps/profile-svc && pnpm exec tsx --env-file=../../.env.services src/index.ts >/dev/null 2>&1) & pid=$!
 for _ in $(seq 1 20); do curl -s 127.0.0.1:4001/healthz >/dev/null && break; sleep 0.5; done
-code=$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:4001/v1/whoami)
+code=$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:4001/v1/profile)
 [ "$code" = 401 ] && pass "sin token → 401" || bad "sin token devolvió $code"
 token=$(cd packages/service-kit && node --input-type=module -e '
 import { SignJWT, importPKCS8 } from "jose"; import { readFileSync } from "node:fs";
 const k = await importPKCS8(readFileSync("../../infra/keys/internal.key","utf8"),"ES256");
 console.log(await new SignJWT({role:"user"}).setProtectedHeader({alg:"ES256"}).setSubject("0193a5b2-0000-7000-8000-00000000000a").setIssuer("kai-web").setAudience("kai-services").setIssuedAt().setExpirationTime("60s").sign(k));')
-body=$(curl -s -H "Authorization: Bearer $token" "127.0.0.1:4001/v1/whoami?userId=otro")
-echo "$body" | grep -q '00000000000a' && pass "con token → userId sale del token, ignora ?userId=otro" || bad "respuesta inesperada: $body"
+# /v1/whoami ya no existe: se usa /v1/profile. Con un token válido de un usuario sin datos responde 200 con
+# profile:null (el userId sale del token; ?userId=otro se ignora). Un token alterado → 401.
+body=$(curl -s -H "Authorization: Bearer $token" "127.0.0.1:4001/v1/profile?userId=otro")
+echo "$body" | grep -q '"profile":null' && pass "con token → 200, userId sale del token (ignora ?userId=otro)" || bad "respuesta inesperada: $body"
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${token}x" 127.0.0.1:4001/v1/profile)
+[ "$code" = 401 ] && pass "token alterado → 401" || bad "token alterado devolvió $code"
 kill $pid 2>/dev/null; wait $pid 2>/dev/null; lsof -nP -iTCP:4001 -sTCP:LISTEN -t | xargs kill 2>/dev/null
 
 echo "4) Aislamiento entre usuarios (Postgres RLS)"

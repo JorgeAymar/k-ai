@@ -55,12 +55,13 @@ services:
     ports: ["127.0.0.1:${WEB_PORT:-3311}:3000"]
     depends_on: [profile-svc, meal-log-svc, vision-svc, nutrition-svc]
 
-  # Llama cada 15 min al endpoint del correo diario (envía a las 8:00 hora local de cada persona).
+  # Cada 15 min: correo diario (se envía a las 8:00 hora local de cada persona).
+  # Cada 6 h: retención de fotos de 30 días (/api/cron/photo-retention).
   cron:
     image: k-ai-app:latest
     restart: unless-stopped
     init: true
     environment: { CRON_SECRET: "${CRON_SECRET}" }
-    command: ["node", "-e", "const go=()=>fetch('http://web:3000/api/cron/daily-digest',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(t=>console.log(new Date().toISOString(),t)).catch(e=>console.error(e.message));setTimeout(go,60000);setInterval(go,15*60000)"]
+    command: ["node", "-e", "const go=(p)=>()=>fetch('http://web:3000/api/cron/'+p,{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(t=>console.log(new Date().toISOString(),p,t)).catch(e=>console.error(p,e.message));const d=go('daily-digest'),r=go('photo-retention');setTimeout(d,60000);setInterval(d,15*60000);setTimeout(r,120000);setInterval(r,6*3600000)"]
     networks: [internal]
     depends_on: [web]

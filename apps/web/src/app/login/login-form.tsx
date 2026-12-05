@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n/client";
 
 type Mode = "password" | Purpose;
 
-/** Pantalla de entrada: correo + contraseña; el código por correo solo para activar la cuenta o recuperar la contraseña. */
+/** Entrada: correo + contraseña (la primera vez, además un código de 4 dígitos) o solo con un código por correo. Nadie está obligado a crear contraseña. */
 export function LoginForm({ invite, initialMode, initialEmail }: { invite: string; initialMode: Mode; initialEmail: string }) {
   const [mode, setMode] = useState<Mode>(invite ? "activate" : initialMode);
   const [email, setEmail] = useState(initialEmail);
@@ -20,6 +20,8 @@ function PasswordForm({ email, setEmail, setMode }: { email: string; setEmail: (
   const { t } = useI18n();
   const l = t.auth.login;
   const [state, action, pending] = useActionState<PasswordState, FormData>(loginWithPassword, {});
+  // Primera vez: la contraseña era correcta y llegó un código de 4 dígitos al correo.
+  if (state.codeSent) return <CodeStep email={state.email!} devLink={state.devLink} devCode={state.devCode} invite="" purpose="login" />;
   return (
     <div className="mt-6 space-y-3">
       <form action={action} className="space-y-3">
@@ -33,18 +35,15 @@ function PasswordForm({ email, setEmail, setMode }: { email: string; setEmail: (
           <div role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger">
             <p>{state.error}</p>
             {state.needsActivation && (
-              <button type="button" onClick={() => setMode("activate")} className="mt-2 font-semibold underline">{l.activateNow}</button>
+              <button type="button" onClick={() => setMode("login")} className="mt-2 font-semibold underline">{l.codeLogin}</button>
             )}
           </div>
         )}
         <button disabled={pending} className="btn-primary w-full">{pending ? l.signingIn : l.enter}</button>
       </form>
       <div className="flex flex-col items-center gap-1 text-sm">
-        <button type="button" onClick={() => setMode("reset")} className="min-h-11 px-2 font-semibold text-primary-strong">{l.forgotPassword}</button>
-        <p className="text-ink-muted">
-          {l.firstTimePrefix}
-          <button type="button" onClick={() => setMode("activate")} className="min-h-11 font-semibold text-primary-strong">{l.firstTimeLink}</button>
-        </p>
+        <button type="button" onClick={() => setMode("login")} className="min-h-11 px-2 font-semibold text-primary-strong">{l.codeLogin}</button>
+        <p className="px-4 text-center text-ink-muted">{l.inviteOnlyHint}</p>
       </div>
     </div>
   );
@@ -95,8 +94,8 @@ function CodeRequest({ purpose, email, setEmail, initialInvite, onBack }: {
   return (
     <form action={action} className="mt-6 space-y-3">
       <div>
-        <p className="font-display text-lg font-bold">{purpose === "reset" ? l.resetTitle : l.activateTitle}</p>
-        <p className="text-sm text-ink-muted">{purpose === "reset" ? l.resetIntro : l.activateIntro}</p>
+        <p className="font-display text-lg font-bold">{purpose === "reset" ? l.resetTitle : purpose === "login" ? l.codeLoginTitle : l.activateTitle}</p>
+        <p className="text-sm text-ink-muted">{purpose === "reset" ? l.resetIntro : purpose === "login" ? l.codeLoginIntro : l.activateIntro}</p>
       </div>
       <input type="hidden" name="purpose" value={purpose} />
       {purpose === "activate" && showInvite ? (
@@ -144,7 +143,7 @@ function CodeStep({ email, devLink, devCode, invite, purpose }: { email: string;
 
   return (
     <div className="card mt-6 space-y-4 p-5">
-      <Mail className="text-primary" />
+      <Mail className="text-primary-strong" />
       <div>
         <p className="font-display text-lg font-bold">{l.checkEmail}</p>
         <p className="text-sm text-ink-muted">{l.codeSentPrefix}<b>{email}</b>{l.codeSentSuffix}</p>

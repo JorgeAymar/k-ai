@@ -66,8 +66,11 @@ export function Onboarding({ needsConsent, initial, cancelHref }: { needsConsent
       <section className="mt-8 flex-1">
         {step === "consent" && (
           <>
-            <ShieldCheck className="text-success" size={36} />
-            <h1 className="mt-3 font-display text-[28px] font-bold leading-tight">{o.consentTitle}</h1>
+            <div className="relative" aria-hidden>
+              <img src="/img/hero-vegetables.webp" alt="" className="h-36 w-full rounded-[1.75rem] object-cover" />
+              <span className="absolute -bottom-5 left-4 grid size-12 place-items-center rounded-full bg-primary text-on-primary shadow-lg"><ShieldCheck size={24} /></span>
+            </div>
+            <h1 className="mt-8 font-display text-[28px] font-bold leading-tight">{o.consentTitle}</h1>
             <p className="mt-2 text-ink-muted">{o.consentIntro}</p>
             <div className="mt-6 space-y-3">
               {([
@@ -148,7 +151,7 @@ export function Onboarding({ needsConsent, initial, cancelHref }: { needsConsent
             <h1 className="font-display text-[28px] font-bold leading-tight">{o.summaryTitle}</h1>
             <p className="mt-2 text-ink-muted">{o.summaryIntro}</p>
             <div className="card mt-6 p-6 text-center">
-              <p className="font-display text-5xl font-extrabold tabular text-primary">{num(targets.kcal)}</p>
+              <p className="font-display text-5xl font-extrabold tabular text-primary-strong">{num(targets.kcal)}</p>
               <p className="text-ink-muted">{o.kcalPerDay}</p>
               <p className="mt-1 text-sm text-ink-muted tabular">{fmt(o.kcalPerWeek, { kcal: num(targets.kcal * 7) })}</p>
               <div className="mt-6 grid grid-cols-3 gap-2">
@@ -173,19 +176,30 @@ export function Onboarding({ needsConsent, initial, cancelHref }: { needsConsent
 function Option({ selected, onClick, title, desc, icon }: { selected: boolean; onClick: () => void; title: string; desc?: string; icon?: React.ReactNode }) {
   return (
     <button onClick={onClick} className={`card flex min-h-16 items-center gap-4 p-4 text-left transition ${selected ? "border-2 border-primary bg-primary-soft" : ""}`}>
-      {icon && <span className={`grid size-11 place-items-center rounded-full ${selected ? "bg-primary text-white" : "bg-bg"}`}>{icon}</span>}
+      {icon && <span className={`grid size-11 place-items-center rounded-full ${selected ? "bg-primary text-on-primary" : "bg-bg"}`}>{icon}</span>}
       <span className="flex-1"><span className="block font-semibold">{title}</span>{desc && <span className="text-sm text-ink-muted">{desc}</span>}</span>
-      {selected && <Check className="text-primary" />}
+      {selected && <Check className="text-primary-strong" />}
     </button>
   );
 }
 
+/**
+ * Campo numérico: guarda el texto tal cual se escribe (para poder teclear "72," o "72.") y solo admite
+ * dígitos y un separador decimal; así nunca muestra "NaN". El valor numérico se valida en `canNext`.
+ */
 function Num({ label, value, onChange, placeholder, decimal }: { label: string; value?: number; onChange: (v?: number) => void; placeholder: string; decimal?: boolean }) {
+  const [text, setText] = useState(value === undefined ? "" : String(value));
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
       <input className="input tabular" inputMode={decimal ? "decimal" : "numeric"} placeholder={placeholder}
-        value={value ?? ""} onChange={(e) => { const v = e.target.value.replace(",", "."); onChange(v === "" ? undefined : Number(v)); }} />
+        value={text} onChange={(e) => {
+          const raw = e.target.value.replace(decimal ? /[^\d.,]/g : /\D/g, "");
+          setText(raw);
+          const v = raw.replace(",", ".");
+          const n = Number(v);
+          onChange(v === "" || !Number.isFinite(n) ? undefined : n);
+        }} />
     </label>
   );
 }

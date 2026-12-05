@@ -21,7 +21,7 @@ export async function verifyLogin(form: FormData) {
   if (!userId) redirect("/login?error=expired");
   await createSession(userId);
   await audit(userId, "login");
-  const [u] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId)).limit(1);
-  // Sin contraseña (activación) o desde "¿Olvidaste tu contraseña?": a crear la contraseña.
-  redirect(form.get("p") === "reset" || !u?.passwordHash ? "/crear-clave" : "/");
+  // El enlace confirma el correo: entra directo (solo "¿Olvidaste tu contraseña?" lleva a crear una).
+  await db.update(users).set({ lastLoginAt: new Date(), mustChangePassword: false }).where(eq(users.id, userId));
+  redirect(form.get("p") === "reset" ? "/crear-clave" : "/");
 }

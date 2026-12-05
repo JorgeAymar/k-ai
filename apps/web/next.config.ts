@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{
+      // El service worker siempre se revalida: así cada despliegue llega de inmediato.
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" }],
+    }, {
       source: "/:path*",
       headers: [
         { key: "X-Frame-Options", value: "DENY" },

@@ -9,7 +9,7 @@ export default async function Verify({ searchParams }: PageProps<"/auth/verify">
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-6 px-6">
       <div>
-        <p className="font-display text-3xl font-extrabold text-primary">K-AI</p>
+        <p className="font-display text-3xl font-extrabold text-primary-strong">K-AI</p>
         <h1 className="mt-2 font-display text-2xl font-bold">{v.title}</h1>
         <p className="mt-1 text-ink-muted">{v.subtitle}</p>
       </div>

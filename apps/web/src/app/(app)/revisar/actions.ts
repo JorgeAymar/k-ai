@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { MealCreate } from "@kai/contracts";
 import { requireUser } from "@/lib/session";
-import { svc } from "@/lib/svc";
+import { svc, SvcError } from "@/lib/svc";
 import { nowIn, zonedIso } from "@/lib/dates";
 import { getI18n } from "@/i18n/server";
 
@@ -29,7 +29,7 @@ const ItemCheck = z.object({
 
 /** Guarda la comida. Fecha y hora llegan en hora local del usuario y se convierten con su zona. */
 export async function saveMeal(input: {
-  date: string; time: string; type: string; title?: string; source: string; photo_key?: string;
+  meal_id?: string; date: string; time: string; type: string; title?: string; source: string; photo_key?: string;
   items: { name: string; grams: number; kcal: number; protein_g: number; carbs_g: number; fat_g: number; food_ref?: string; ai_confidence?: number; user_edited: boolean }[];
 }): Promise<{ error: string } | void> {
   const user = await requireUser();
@@ -43,15 +43,46 @@ export async function saveMeal(input: {
   }
   const parsed = MealCreate.safeParse({
     eaten_at: eatenAt, local_date: when.data.date, type: input.type,
-    source: input.source, title: input.title, photo_key: input.photo_key, items: input.items,
+    source: input.source, title: input.title, photo_key: user.photoRetention === "none" ? undefined : input.photo_key, items: input.items,
   });
   if (!parsed.success) return { error: tr.invalidMeal };
   const meal = parsed.data;
-  await svc(user, "meal_log", "/v1/meals", { method: "POST", json: meal });
+  // Si ya quedó registrada al analizarla, se reemplaza. Solo si ya no existe (404) se crea de nuevo:
+  // ante cualquier otro error no se crea otra (evita comidas duplicadas) y se avisa.
+  const id = input.meal_id && z.uuid().safeParse(input.meal_id).success ? input.meal_id : undefined;
+  try {
+    let replaced = false;
+    if (id) {
+      replaced = await svc(user, "meal_log", `/v1/meals/${id}`, { method: "PUT", json: meal }).then(() => true)
+        .catch((e) => { if (e instanceof SvcError && e.status === 404) return false; throw e; });
+    }
+    if (!replaced) await svc(user, "meal_log", "/v1/meals", { method: "POST", json: meal });
+  } catch (e) {
+    console.error("[K-AI] guardar comida falló:", (e as Error).message);
+    return { error: tr.saveFailed };
+  }
   // Retención "none": la foto se borra al guardar la comida.
-  if (meal.photo_key && user.photoRetention === "none") {
-    await svc(user, "vision", `/v1/photo?key=${encodeURIComponent(meal.photo_key)}`, { method: "DELETE" }).catch(() => {});
+  if (input.photo_key && user.photoRetention === "none") {
+    await svc(user, "vision", `/v1/photo?key=${encodeURIComponent(input.photo_key)}`, { method: "DELETE" }).catch(() => {});
   }
   revalidatePath("/");
   redirect(`/?d=${meal.local_date}`);
+}
+
+/** Descarta una comida registrada automáticamente (p. ej. la IA se equivocó de foto). Decisión explícita de la persona. */
+export async function discardMeal(mealId: string, photoKey?: string): Promise<{ error: string } | void> {
+  const user = await requireUser();
+  const id = z.uuid().parse(mealId);
+  // Solo se sigue si se borró o ya no existía (404); si no, la comida seguiría en el diario: se avisa.
+  try {
+    await svc(user, "meal_log", `/v1/meals/${id}`, { method: "DELETE" })
+      .catch((e) => { if (!(e instanceof SvcError && e.status === 404)) throw e; });
+  } catch (e) {
+    console.error("[K-AI] descartar comida falló:", (e as Error).message);
+    return { error: (await getI18n()).t.log.review.discardFailed };
+  }
+  // vision-svc solo borra la foto si está bajo u/{userId}/ (la del propio usuario).
+  if (photoKey) await svc(user, "vision", `/v1/photo?key=${encodeURIComponent(photoKey)}`, { method: "DELETE" }).catch(() => {});
+  revalidatePath("/");
+  redirect("/");
 }

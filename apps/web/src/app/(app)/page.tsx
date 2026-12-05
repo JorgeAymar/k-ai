@@ -11,6 +11,7 @@ import { WeekBudget, rich } from "@/components/week-budget";
 import { getBudget, weekRange } from "@/lib/budget";
 import { getI18n } from "@/i18n/server";
 import { fmt } from "@/i18n/locales";
+import { Logo } from "@/components/logo";
 
 // La tira va de lunes a domingo, igual que el presupuesto semanal.
 const DOW = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -44,18 +45,28 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="space-y-5 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <header>
-        <p className="text-sm text-ink-muted">{greeting}</p>
-        <h1 className="font-display text-2xl font-bold capitalize">{name}</h1>
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Logo size={40} wordmark={false} />
+          <div className="min-w-0">
+          <p className="text-sm text-ink-muted">{greeting}</p>
+          <h1 className="truncate font-display text-2xl font-bold capitalize">{name}</h1>
+          </div>
+        </div>
+        <Link href="/perfil" aria-label={dict.profile.title} className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-primary font-display text-lg font-bold text-on-primary ring-2 ring-primary-soft">
+          {user.avatarUpdatedAt
+            ? <img src={`/api/avatar?v=${user.avatarUpdatedAt.getTime()}`} alt="" className="size-full object-cover" />
+            : name[0]!.toUpperCase()}
+        </Link>
       </header>
 
       <nav aria-label={tt.week} className="-mt-1">
         <div className="mb-1 flex items-center justify-between">
-          <Link href={dayHref(prevWeek, today)} aria-label={tt.prevWeek} className="-ml-3 grid size-11 place-items-center text-ink-muted"><ChevronLeft size={20} /></Link>
+          <Link href={dayHref(prevWeek, today)} aria-label={tt.prevWeek} className="icon-btn"><ChevronLeft size={20} /></Link>
           <p className="text-xs font-medium text-ink-muted">{shortDate(weekStart)} – {shortDate(weekEnd)}</p>
           {nextWeek
-            ? <Link href={dayHref(nextWeek, today)} aria-label={tt.nextWeek} className="-mr-3 grid size-11 place-items-center text-ink-muted"><ChevronRight size={20} /></Link>
-            : <span className="-mr-3 size-11" aria-hidden />}
+            ? <Link href={dayHref(nextWeek, today)} aria-label={tt.nextWeek} className="icon-btn"><ChevronRight size={20} /></Link>
+            : <span className="size-11" aria-hidden />}
         </div>
         <div className="flex justify-between">
           {DOW.map((k, i) => {
@@ -66,8 +77,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
             const inner = (
               <>
                 <span className="text-xs font-medium text-ink-muted">{label}</span>
-                <span className={`grid size-10 place-items-center rounded-full text-sm font-semibold tabular ${
-                  active ? "bg-primary text-white" : d === today ? "border-2 border-primary text-primary-strong" : future ? "text-ink-muted/60" : "bg-surface border border-border"}`}>
+                <span className={`grid h-11 w-10 place-items-center rounded-full text-sm font-semibold tabular ${
+                  active ? "bg-primary text-on-primary" : d === today ? "ring-2 ring-primary text-ink" : future ? "text-ink-muted/50" : "text-ink"}`}>
                   {Number(d.slice(8))}
                 </span>
                 <span className={`size-1.5 rounded-full ${logged.dates.includes(d) ? (active ? "bg-primary" : "bg-secondary") : "bg-transparent"}`} />
@@ -80,14 +91,14 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
       </nav>
 
-      <section className="card flex items-center justify-between gap-2 p-5">
+      <section className="flex items-center justify-between gap-2 rounded-[1.5rem] bg-primary-soft p-5">
         <div className="w-20 text-center">
           <p className="font-display text-xl font-bold tabular">{fmtInt(eaten)}</p>
           <p className="text-xs text-ink-muted">{tt.consumed}</p>
         </div>
-        <Ring value={eaten} max={t.kcal} size={176} stroke={14} color={left < 0 ? "var(--color-warn)" : "var(--color-primary)"}>
+        <Ring value={eaten} max={t.kcal} size={176} stroke={14} track="var(--color-surface)" color={left < 0 ? "var(--color-warn)" : "var(--color-primary)"}>
           <div>
-            <Flame size={18} className={`mx-auto ${left < 0 ? "text-warn" : "text-primary"}`} />
+            <Flame size={18} className={`mx-auto ${left < 0 ? "text-warn" : "text-primary-strong"}`} />
             <p className="font-display text-4xl font-extrabold leading-tight tabular">{fmtInt(Math.abs(left))}</p>
             <p className="text-xs text-ink-muted">{left >= 0 ? tt.kcalLeft : tt.kcalOver}</p>
           </div>
@@ -127,9 +138,10 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
           <Link href="/agregar" className="text-sm font-semibold text-primary-strong">{tt.add}</Link>
         </div>
         {day.meals.length === 0 ? (
-          <Link href="/escanear" className="card flex items-center gap-4 border-dashed p-5">
-            <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary"><Camera /></span>
-            <span><b className="block">{tt.emptyTitle}</b><span className="text-sm text-ink-muted">{tt.emptyHint}</span></span>
+          <Link href="/escanear" className="card flex items-center gap-4 p-4">
+            <img src="/img/meal-lunch.webp" alt="" className="size-16 shrink-0 rounded-2xl object-cover" />
+            <span className="flex-1"><b className="block">{tt.emptyTitle}</b><span className="text-sm text-ink-muted">{tt.emptyHint}</span></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><Camera size={20} /></span>
           </Link>
         ) : (
           day.meals.map((m) => <MealCard key={m.id} meal={m} tz={user.timezone} />)

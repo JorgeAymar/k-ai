@@ -13,3 +13,8 @@ infra/keys/*.pub
 infra/s3/s3.json
 *.tsbuildinfo
 graphify-out
+# QA artefacts (local only: may contain sessions, traces and screenshots)
+tests/e2e/.auth
+tests/e2e/test-results
+tests/e2e/report
+coverage

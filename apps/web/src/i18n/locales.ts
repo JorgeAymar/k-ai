@@ -19,5 +19,5 @@ export function fromAcceptLanguage(h: string | null | undefined): Locale {
 
 /** Reemplaza {var} en un texto del diccionario. */
 export function fmt(s: string, vars: Record<string, string | number> = {}) {
-  return s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  return s.replace(/\{(\w+)\}/g, (_, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : `{${k}}`));
 }

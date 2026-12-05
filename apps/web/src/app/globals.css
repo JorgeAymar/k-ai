@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
-/* Tokens del sistema de diseño "K-AI Natural" (Google Stitch): colores de naturaleza y salud. */
+/* Tokens "K-AI Fresh": lima sobre gris claro, tarjetas blancas sin borde, tipografía Inter. */
 @theme {
-  --color-bg: #f6f8f2;            /* blanco herbal */
+  --color-bg: #f2f3ef;            /* gris claro neutro */
   --color-surface: #ffffff;
-  --color-border: #e3e8dc;
-  --color-ink: #24302a;           /* tinta verde bosque */
-  --color-ink-muted: #5f6b63;
-  --color-primary: #2f7d4f;       /* verde hoja */
-  --color-primary-strong: #1f5a37;
-  --color-primary-soft: #e7f3ea;
-  --color-secondary: #23766f;     /* verde agua (agua, información) */
-  --color-secondary-soft: #e3f2f0;
-  --color-success: #2f7d4f;
-  --color-success-soft: #e7f3ea;
-  --color-warn: #c0562f;          /* terracota: avisos de presupuesto */
-  --color-warn-soft: #fbede5;
-  --color-protein: #d25c4d;       /* tomate */
-  --color-carbs: #d9a21b;         /* grano */
-  --color-fat: #6e9f3c;           /* aguacate */
-  --color-danger: #b23a34;
-  --color-danger-soft: #fbe9e7;
-  --color-grain-soft: #fbf3dc;
+  --color-border: #e9ebe4;
+  --color-ink: #141714;           /* casi negro */
+  --color-ink-muted: #6b7069;
+  --color-primary: #9acd3c;       /* verde lima: rellenos, anillos, botón central */
+  --color-on-primary: #141714;    /* texto sobre lima (contraste 11:1) */
+  --color-primary-strong: #3f6b0f;/* texto e iconos verdes sobre blanco (contraste 6:1) */
+  --color-primary-soft: #e5f4c8;  /* tarjetas destacadas y barras */
+  --color-secondary: #2677bd;     /* azul agua */
+  --color-secondary-soft: #e3f0fb;
+  --color-success: #3f6b0f;
+  --color-success-soft: #e5f4c8;
+  --color-warn: #c2541c;          /* naranja: avisos de presupuesto */
+  --color-warn-soft: #fdeee3;
+  --color-protein: #ef5b4c;       /* rojo */
+  --color-carbs: #f29a38;         /* naranja */
+  --color-fat: #2fbf8d;           /* menta */
+  --color-protein-ink: #b3392c;  /* texto pequeño de macros (contraste AA) */
+  --color-carbs-ink: #95560c;
+  --color-fat-ink: #1a7656;
+  --color-danger: #d23b3b;
+  --color-danger-soft: #fdeaea;
+  --color-grain-soft: #fdf3dd;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
 }
 
 @layer base {
@@ -38,18 +42,20 @@
 }
 
 @layer components {
-  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.25rem; box-shadow: 0 1px 2px rgb(50 51 47 / 0.04); }
+  .card { background: var(--color-surface); border-radius: 1.5rem; box-shadow: 0 1px 2px rgb(20 23 20 / 0.03); }
+  .icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--color-surface); color: var(--color-ink); }
+  .hatch { background-image: repeating-linear-gradient(135deg, var(--color-border) 0 2px, transparent 2px 6px); }
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 52px; padding: 0 1.25rem; border-radius: 1rem;
-    background: var(--color-primary); color: #fff; font-weight: 600;
+    min-height: 52px; padding: 0 1.25rem; border-radius: 999px;
+    background: var(--color-primary); color: var(--color-on-primary); font-weight: 600;
     transition: transform .1s, opacity .2s;
   }
   .btn-primary:active { transform: scale(.98); }
   .btn-primary:disabled { opacity: .6; }
   .btn-secondary {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 48px; padding: 0 1rem; border-radius: 1rem;
+    min-height: 48px; padding: 0 1rem; border-radius: 999px;
     background: var(--color-surface); border: 1px solid var(--color-border); font-weight: 600;
   }
   .input {
@@ -58,13 +64,16 @@
     outline: none;
   }
   .input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+  .input { border-color: transparent; }
+  .card .input, .card .btn-secondary { background: var(--color-bg); border-color: transparent; } /* dentro de tarjetas blancas: campo gris */
+  .input:focus { border-color: var(--color-primary); }
   .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
   .section-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; }
 }
 
 /* Diseño solo móvil. En pantallas grandes se muestra como un teléfono centrado. */
 @media (min-width: 768px) {
-  body { background: #ece7e0; }
+  body { background: #e6e8e2; }
   .app-shell {
     margin-block: 24px; height: calc(100dvh - 48px); min-height: 0 !important; max-width: 430px;
     background: var(--color-bg); border-radius: 36px; overflow-y: auto; position: relative;

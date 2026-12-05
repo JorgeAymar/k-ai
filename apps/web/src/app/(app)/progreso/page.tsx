@@ -74,13 +74,14 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
           <p className="section-title">{tp.avgKcal}</p>
           <p className="text-sm text-ink-muted tabular"><b className="text-ink">{num(avg("kcal"))}</b> {tp.perDay}</p>
         </div>
-        <div className="relative mt-4 flex h-36 items-end gap-1.5">
+        <div className="relative mt-6 flex h-40 items-end gap-2">
           <div className="absolute inset-x-0 border-t border-dashed border-ink-muted/50" style={{ bottom: `${(goal / maxBar) * 100}%` }}>
             <span className="absolute -top-5 right-0 text-[10px] text-ink-muted tabular">{fmt(tp.max, { n: num(goal) })}</span>
           </div>
           {bars.map((b, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <div className={`w-full rounded-t-lg ${b.v === 0 ? "bg-border" : b.v > goal ? "bg-warn/70" : "bg-primary/80"}`} style={{ height: `${Math.max(3, (b.v / maxBar) * 128)}px` }} />
+              {b.v > 0 && <span className={`text-[10px] font-semibold tabular ${b.v > goal ? "text-warn" : "text-ink-muted"}`}>{Math.round((b.v / goal) * 100)}%</span>}
+              <div className={`w-full max-w-[22px] rounded-full ${b.v === 0 ? "hatch" : b.v > goal ? "bg-warn/80" : i === bars.length - 1 ? "bg-primary" : "bg-primary-soft"}`} style={{ height: `${b.v === 0 ? 128 * 0.5 : Math.max(6, (b.v / maxBar) * 120)}px` }} />
             </div>
           ))}
         </div>
@@ -104,7 +105,7 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
       </section>
 
       <section className="card flex items-center gap-4 p-5">
-        <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Flame size={28} /></span>
+        <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary-strong"><Flame size={28} /></span>
         <div>
           <p className="font-display text-2xl font-bold tabular">{fmt(stats.streak === 1 ? tp.streakOne : tp.streakMany, { n: num(stats.streak) })}</p>
           <p className="text-sm text-ink-muted">{tp.streakSub}</p>

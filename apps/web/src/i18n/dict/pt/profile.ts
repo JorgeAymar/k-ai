@@ -14,6 +14,7 @@ export const profile: typeof es = {
   },
   logout: "Sair",
   name: { add: "Adicione seu nome", placeholder: "Seu nome", ok: "OK" },
+  avatar: { change: "Alterar foto de perfil", take: "Escolher ou tirar foto", remove: "Remover foto", cancel: "Cancelar", saving: "Salvando foto…", invalid: "Escolha uma imagem (máx. 5 MB).", failed: "Não foi possível salvar a foto. Tente novamente.", alt: "Sua foto de perfil" },
   dailyEmail: {
     title: "E-mail diário",
     desc: "Resumo de ontem e 3 recomendações, às 8:00",
@@ -31,7 +32,7 @@ export const profile: typeof es = {
   privacy: {
     title: "Privacidade e dados",
     bannerStrong: "Sua IA é privada.",
-    bannerText: "As fotos são analisadas no nosso servidor, sem envio a terceiros. Só você pode vê-las.",
+    bannerText: "Suas fotos ficam em armazenamento privado e só você pode vê-las. Para analisá-las, a imagem (sem metadados nem dados seus) é enviada a um modelo de IA.",
     photos: "Fotos",
     retention: {
       none: "Apagar ao salvar a refeição", noneDesc: "A foto é usada apenas para a análise.",
@@ -99,6 +100,14 @@ export const profile: typeof es = {
     neverLoggedIn: "Ainda sem acesso",
     block: "Bloquear",
     unblock: "Desbloquear",
+    delete: "Excluir",
+    deleteConfirm: "Excluir a conta de {who}? Perfil, pesos, refeições e fotos serão apagados. Não é possível desfazer.",
+    deleteYes: "Sim, excluir",
+    cancel: "Cancelar",
+    deleteFailed: "Não foi possível excluir. Tente novamente.",
+    cannotDeleteSelf: "Para excluir sua própria conta, use Perfil → Privacidade.",
+    cannotDeleteAdmin: "Não é possível excluir um administrador.",
+    userNotFound: "A conta não existe mais.",
     cannotBlockSelf: "Você não pode bloquear sua própria conta",
   },
 };

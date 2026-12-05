@@ -7,6 +7,7 @@ import { logout } from "./actions";
 import { NameField } from "./name-field";
 import { DailyEmailToggle } from "./daily-email";
 import { LanguagePicker } from "./language";
+import { Avatar } from "./avatar";
 import { getI18n } from "@/i18n/server";
 
 export default async function Perfil() {
@@ -20,7 +21,7 @@ export default async function Perfil() {
     <main className="space-y-5 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.25rem)]">
       <h1 className="font-display text-2xl font-bold">{p.title}</h1>
       <section className="card flex items-center gap-4 p-5">
-        <span className="grid size-14 place-items-center rounded-full bg-primary font-display text-2xl font-bold text-white">{initial}</span>
+        <Avatar initial={initial} version={user.avatarUpdatedAt ? String(user.avatarUpdatedAt.getTime()) : null} />
         <div className="min-w-0 flex-1">
           <NameField name={user.name ?? ""} />
           <p className="truncate text-sm text-ink-muted">{user.email}</p>

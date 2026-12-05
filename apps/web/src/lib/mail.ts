@@ -1,17 +1,18 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { DEFAULT_LOCALE, getDictFor, INTL, isLocale, fmt, LOCALE_COOKIE, type Locale } from "@/i18n";
+import { IS_PROD } from "./env";
 
 /*
  * Correos de K-AI en es / en / pt. HTML con tablas y estilos en línea (Gmail, Outlook, iOS Mail),
  * paleta "K-AI Natural" (verde hoja, blanco herbal, tinta verde bosque).
  */
 const C = {
-  leaf: "#2F7D4F", strong: "#1F5A37", soft: "#E7F3EA", bg: "#F6F8F2", border: "#E3E8DC", ink: "#24302A", muted: "#5F6B63",
-  water: "#23766F", waterSoft: "#E3F2F0", grain: "#D9A21B", grainSoft: "#FBF3DC", tomato: "#D25C4D", avocado: "#6E9F3C",
-  terracotta: "#C0562F", terracottaSoft: "#FBEDE5",
+  leaf: "#9ACD3C", strong: "#3F6B0F", soft: "#E5F4C8", bg: "#F2F3EF", border: "#E9EBE4", ink: "#141714", muted: "#6B7069",
+  water: "#2677BD", waterSoft: "#E3F0FB", grain: "#F29A38", grainSoft: "#FDF3DD", tomato: "#EF5B4C", avocado: "#2FBF8D",
+  terracotta: "#C2541C", terracottaSoft: "#FDEEE3",
 };
-const FONT = "'Plus Jakarta Sans',Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+const FONT = "Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 /** Texto del diccionario escapado, con variables ya en HTML (escápalas antes si vienen del usuario). */
@@ -47,7 +48,7 @@ async function loginLocale(email: string): Promise<Locale> {
 }
 
 const button = (href: string, label: string, block = false) =>
-  `<a href="${href}" style="${block ? "display:block;text-align:center;padding:15px 20px;font-size:16px" : "display:inline-block;padding:13px 22px;font-size:15px"};background:${C.leaf};color:#FFFFFF;border-radius:14px;text-decoration:none;font-weight:700">${esc(label)}</a>`;
+  `<a href="${href}" style="${block ? "display:block;text-align:center;padding:15px 20px;font-size:16px" : "display:inline-block;padding:13px 22px;font-size:15px"};background:${C.leaf};color:${C.ink};border-radius:14px;text-decoration:none;font-weight:700">${esc(label)}</a>`;
 
 /** Marco común: fondo herbal, tarjeta blanca, marca K-AI. `body` son filas <tr> de la tabla interior. */
 function shell(l: Locale, title: string, preheader: string, body: string) {
@@ -57,7 +58,7 @@ function shell(l: Locale, title: string, preheader: string, body: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:28px 12px;font-family:${FONT};color:${C.ink}">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid ${C.border};border-radius:20px">
-<tr><td style="padding:28px 28px 0"><span style="font-size:24px;font-weight:800;color:${C.leaf};letter-spacing:-.5px">K-AI</span></td></tr>
+<tr><td style="padding:28px 28px 0"><span style="font-size:24px;font-weight:800;color:${C.ink};letter-spacing:-.5px">K-AI</span></td></tr>
 ${body}
 </table></td></tr></table></body></html>`;
 }
@@ -72,7 +73,7 @@ const footer = (html: string) =>
 export async function sendLoginLink(email: string, url: string, code: string, locale?: Locale): Promise<{ devLink?: string }> {
   if (!process.env.SMTP_URL) {
     // Solo en desarrollo: en producción nunca se escriben códigos ni enlaces en los logs.
-    if (process.env.NODE_ENV === "production") throw new Error("SMTP_URL no configurado");
+    if (IS_PROD) throw new Error("SMTP_URL no configurado");
     console.log(`
 [K-AI] Acceso para ${email}: código ${code}
 ${url}
@@ -140,7 +141,7 @@ export async function sendDailyDigest(
   tips: { headline: string; tips: string[] }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
 ): Promise<boolean> {
   if (!process.env.SMTP_URL) {
-    if (process.env.NODE_ENV !== "production") console.log(`\n[K-AI] Correo diario para ${email} (${day}, ${locale}):`, tips);
+    if (!IS_PROD) console.log(`\n[K-AI] Correo diario para ${email} (${day}, ${locale}):`, tips);
     return false;
   }
   const l = locale;
@@ -202,7 +203,7 @@ ${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}
  */
 export async function sendWelcome(email: string, name: string | null, kcal?: number, locale?: Locale): Promise<boolean> {
   if (!process.env.SMTP_URL) {
-    if (process.env.NODE_ENV !== "production") console.log(`\n[K-AI] Correo de bienvenida para ${email}`);
+    if (!IS_PROD) console.log(`\n[K-AI] Correo de bienvenida para ${email}`);
     return false;
   }
   const l = locale ?? (await userLocale(email)) ?? DEFAULT_LOCALE;
@@ -212,7 +213,7 @@ export async function sendWelcome(email: string, name: string | null, kcal?: num
   const title = name ? fmt(t.titleName, { name }) : t.title;
   const goal = kcal ? fmt(t.goalKcal, { day: num(l, kcal), week: num(l, kcal * 7) }) : t.goalGeneric;
   const step = (n: number, stepTitle: string, body: string) => `<tr>
-<td width="44" style="vertical-align:top;padding:0 14px 18px 0"><div style="width:32px;height:32px;border-radius:16px;background:${C.leaf};color:#FFFFFF;font-weight:700;font-size:15px;line-height:32px;text-align:center">${n}</div></td>
+<td width="44" style="vertical-align:top;padding:0 14px 18px 0"><div style="width:32px;height:32px;border-radius:16px;background:${C.leaf};color:${C.ink};font-weight:700;font-size:15px;line-height:32px;text-align:center">${n}</div></td>
 <td style="vertical-align:top;padding:0 0 18px;font-size:15px;line-height:1.5;color:${C.muted}"><b style="color:${C.ink}">${esc(stepTitle)}</b> — ${esc(body)}</td></tr>`;
   const circle = (bg: string, size: number, svg: string, style: string) =>
     `<div style="position:absolute;${style};width:${size}px;height:${size}px;border-radius:${size / 2}px;background:${bg};text-align:center;line-height:${size}px">${svg}</div>`;

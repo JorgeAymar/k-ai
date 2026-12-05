@@ -86,3 +86,32 @@ export async function deleteAccount(confirm: string) {
   (await cookies()).delete(COOKIE);
   redirect("/login");
 }
+
+/** Sube la foto de perfil (vision-svc la recorta a 256×256 y elimina metadatos). */
+export async function uploadAvatar(fd: FormData) {
+  const user = await requireUser();
+  const { t } = await getI18n();
+  const file = fd.get("image");
+  if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024 || !file.type.startsWith("image/"))
+    return { error: t.profile.avatar.invalid };
+  const body = new FormData();
+  body.append("image", file);
+  try {
+    await svc(user, "vision", "/v1/avatar", { method: "PUT", body });
+  } catch {
+    return { error: t.profile.avatar.failed };
+  }
+  await db.update(users).set({ avatarUpdatedAt: new Date() }).where(eq(users.id, user.id));
+  await audit(user.id, "avatar_update");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeAvatar() {
+  const user = await requireUser();
+  await svc(user, "vision", "/v1/avatar", { method: "DELETE" });
+  await db.update(users).set({ avatarUpdatedAt: null }).where(eq(users.id, user.id));
+  await audit(user.id, "avatar_remove");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

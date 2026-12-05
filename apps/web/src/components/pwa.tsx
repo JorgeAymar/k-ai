@@ -38,7 +38,7 @@ export function Pwa() {
                : <span className="text-ink-muted">{t.today.pwa.androidHint}</span>}
         </div>
         {bip && <button className="btn-primary min-h-10 px-4 text-sm" onClick={async () => { await bip.prompt(); dismiss(); }}>{t.today.pwa.install}</button>}
-        <button onClick={dismiss} aria-label={t.common.close} className="grid size-8 place-items-center text-ink-muted"><X size={18} /></button>
+        <button onClick={dismiss} aria-label={t.common.close} className="-m-1.5 grid size-11 place-items-center text-ink-muted"><X size={18} /></button>
       </div>
     </div>
   );

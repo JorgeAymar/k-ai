@@ -7,8 +7,7 @@ import { CONSENT_VERSION } from "@/lib/consent";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
-  // Sin contraseña propia (cuenta nueva o contraseña inicial del admin) → crear una.
-  if (!user.passwordHash || user.mustChangePassword) redirect("/crear-clave");
+  // Crear contraseña es opcional (se puede entrar con un código por correo): aquí no se fuerza.
   // Sin consentimiento o sin perfil → onboarding.
   if (!user.consentAt) redirect("/bienvenida");
   // La política cambió desde que la aceptó → pedir aceptación de la versión nueva.

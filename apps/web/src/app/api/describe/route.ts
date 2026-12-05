@@ -3,9 +3,10 @@ import { z } from "zod";
 import { getUser } from "@/lib/session";
 import { svc, SvcError } from "@/lib/svc";
 import { resolveItems } from "@/lib/resolve";
+import { autoSaveMeal } from "@/lib/autosave";
 import { getI18n } from "@/i18n/server";
 
-type ParseRes = { items: { name_es: string; name_en: string; grams: number; confidence: number }[]; notes?: string };
+type ParseRes = import("@kai/contracts").VisionResult;
 
 /** Texto (escrito o dictado) → alimentos + macros. */
 export async function POST(req: Request) {
@@ -17,7 +18,10 @@ export async function POST(req: Request) {
   try {
     // lang: la IA entiende la descripción y nombra los platos en el idioma del usuario.
     const p = await svc<ParseRes>(user, "vision", "/v1/parse-text", { method: "POST", json: { ...parsed.data, lang: locale } });
-    return NextResponse.json({ items: await resolveItems(user, p.items), notes: p.notes });
+    const items = await resolveItems(user, p.items);
+    // Queda registrada de inmediato; la revisión solo la ajusta.
+    const meal_id = await autoSaveMeal(user, { items, source: "text" });
+    return NextResponse.json({ items, notes: p.notes, meal_id });
   } catch (e) {
     const status = e instanceof SvcError ? e.status : 500;
     return NextResponse.json({ error: status === 429 ? t.log.api.busy : t.log.api.describeFailed }, { status });

@@ -37,3 +37,20 @@ export async function deleteUserPhotos(userId: string) {
   } while (token);
   return n;
 }
+
+/**
+ * Retención: borra las fotos del usuario subidas antes de `before` (la foto de perfil nunca).
+ * También limpia fotos huérfanas (análisis que no llegaron a guardarse).
+ */
+export async function deleteUserPhotosBefore(userId: string, before: Date, keep: (key: string) => boolean = () => false) {
+  let token: string | undefined; let n = 0;
+  do {
+    const page = await s3.send(new ListObjectsV2Command({ Bucket, Prefix: userPrefix(userId), ContinuationToken: token }));
+    const objs = (page.Contents ?? [])
+      .filter((o) => o.Key && o.LastModified && o.LastModified < before && !keep(o.Key))
+      .map((o) => ({ Key: o.Key! }));
+    if (objs.length) { await s3.send(new DeleteObjectsCommand({ Bucket, Delete: { Objects: objs } })); n += objs.length; }
+    token = page.NextContinuationToken;
+  } while (token);
+  return n;
+}

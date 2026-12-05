@@ -9,5 +9,7 @@ export const common: typeof es = {
   macros: { protein: "Protein", carbs: "Carbs", fat: "Fat" },
   nav: { today: "Today", diary: "Diary", scan: "Scan", progress: "Progress", profile: "Profile" },
   language: "Language",
+  failed: { title: "Something went wrong", body: "We couldn’t load this screen. Try again; if it keeps failing, come back later.", ref: "Reference:" },
+  updated: { title: "The app was updated", body: "Reload to use the new version. Nothing was lost.", reload: "Reload" },
   medicalDisclaimer: "K-AI is not medical advice. Consult a health professional.",
 };

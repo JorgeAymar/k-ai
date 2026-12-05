@@ -43,9 +43,9 @@ export function MealEditor({ meal, time: t0, today }: { meal: Meal; time: string
         {meal.photoKey ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`/api/photo?key=${encodeURIComponent(meal.photoKey)}`} alt="" className="h-60 w-full rounded-b-3xl object-cover" />
-        ) : <div className="grid h-36 place-items-center rounded-b-3xl bg-primary-soft text-primary"><Utensils size={36} /></div>}
+        ) : <div className="grid h-36 place-items-center rounded-b-3xl bg-primary-soft text-primary-strong"><Utensils size={36} /></div>}
         <button onClick={() => router.back()} aria-label={dict.common.back}
-          className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur"><ArrowLeft /></button>
+          className="absolute left-4 top-[max(env(safe-area-inset-top),1rem)] grid size-11 place-items-center rounded-full bg-black/35 text-white backdrop-blur"><ArrowLeft /></button>
       </div>
       <div className="space-y-5 px-5">
         <div>
@@ -62,14 +62,16 @@ export function MealEditor({ meal, time: t0, today }: { meal: Meal; time: string
         </div>
         {dateError && <p className="-mt-3 text-sm text-danger">{dateError}</p>}
         <section className="card p-5">
-          <p className="font-display text-4xl font-extrabold tabular">{fmtInt(tot.k, tag)}<span className="ml-1 text-base font-semibold text-ink-muted">kcal</span></p>
+          <p className="font-display text-4xl font-extrabold tabular">{fmtInt(tot.k, tag)}<span className="ml-1 text-base font-semibold text-ink-muted">{dict.common.kcal}</span></p>
           <div className="mt-3"><MacroPills p={tot.p} c={tot.c} f={tot.f} size="md" /></div>
         </section>
         <section className="card divide-y divide-border">
           {items.map((i) => (
             <div key={i.id} className="flex items-center justify-between p-4">
-              <span><b className="block">{i.name}</b><span className="text-sm text-ink-muted tabular">{fmtInt(i.grams, tag)} g</span></span>
-              <span className="font-semibold tabular">{fmtInt(i.kcal, tag)} kcal</span>
+              <span><b className="block">{i.name}</b><span className="text-sm text-ink-muted tabular">{fmtInt(i.grams, tag)} {dict.common.grams}</span>
+                {i.foodRef === "ai-estimate" && !i.userEdited && <span className="block text-xs text-ink-muted">{dict.log.review.estimatedShort}</span>}
+                {i.kcal === 0 && <span className="block text-xs font-medium text-warn">{dict.log.review.noKcalShort}</span>}</span>
+              <span className="font-semibold tabular">{fmtInt(i.kcal, tag)} {dict.common.kcal}</span>
             </div>
           ))}
         </section>

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { getI18n } from "@/i18n/server";
 import { logout } from "../(app)/perfil/actions";
 import { PasswordForm } from "./password-form";
+import { Logo } from "@/components/logo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -18,8 +19,8 @@ export default async function CrearClave() {
   const hasPassword = !!user.passwordHash && !user.mustChangePassword;
   return (
     <main className="flex min-h-dvh flex-col gap-5 px-6 pb-8 pt-[max(env(safe-area-inset-top),2.5rem)]">
-      <p className="font-display text-3xl font-extrabold text-primary">K-AI</p>
-      <KeyRound className="text-primary" size={32} />
+      <Logo size={44} />
+      <KeyRound className="text-primary-strong" size={32} />
       <div>
         <h1 className="font-display text-2xl font-bold">{hasPassword ? p.changeTitle : p.createTitle}</h1>
         <p className="mt-1 text-ink-muted">{hasPassword ? p.changeIntro : p.createIntro}</p>

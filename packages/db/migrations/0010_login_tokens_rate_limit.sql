@@ -1,0 +1,2 @@
+ALTER TABLE "auth"."login_tokens" ADD COLUMN "created_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+CREATE INDEX "login_tokens_email_created_idx" ON "auth"."login_tokens" USING btree ("email","created_at");

@@ -15,4 +15,8 @@ export const normalizeCode = (c: string) => c.trim().toUpperCase();
 export const loginCode = () => String(randomInt(0, 10_000)).padStart(4, "0");
 /** Hash del código con sal (id del token): así el mismo código no produce el mismo hash en otro token. */
 export const codeHash = (tokenId: string, code: string) => sha256(`${tokenId}:${code}`);
-export const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+export const safeEqual = (a: string, b: string) => {
+  // Se comparan longitudes en BYTES (UTF-8): con caracteres no ASCII, la misma longitud en texto puede dar buffers distintos y timingSafeEqual lanzaría.
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};

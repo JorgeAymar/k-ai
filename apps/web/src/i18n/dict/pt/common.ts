@@ -9,5 +9,7 @@ export const common: typeof es = {
   macros: { protein: "Proteína", carbs: "Carboidratos", fat: "Gorduras" },
   nav: { today: "Hoje", diary: "Diário", scan: "Escanear", progress: "Progresso", profile: "Perfil" },
   language: "Idioma",
+  failed: { title: "Algo deu errado", body: "Não conseguimos carregar esta tela. Tente de novo; se continuar falhando, volte mais tarde.", ref: "Referência:" },
+  updated: { title: "O app foi atualizado", body: "Recarregue para usar a nova versão. Nada foi perdido.", reload: "Recarregar" },
   medicalDisclaimer: "O K-AI não é aconselhamento médico. Consulte um profissional de saúde.",
 };

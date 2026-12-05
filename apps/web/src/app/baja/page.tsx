@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MailX } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { unsubscribe } from "./actions";
+import { Logo } from "@/components/logo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,8 +22,8 @@ export default async function Baja({ searchParams }: PageProps<"/baja">) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-6 px-6">
       <div>
-        <p className="font-display text-3xl font-extrabold text-primary">K-AI</p>
-        <MailX className="mt-6 text-primary" size={32} />
+        <Logo size={44} />
+        <MailX className="mt-6 text-primary-strong" size={32} />
         <h1 className="mt-2 font-display text-2xl font-bold">{title}</h1>
         <p className="mt-1 text-ink-muted">{body}</p>
       </div>

@@ -14,7 +14,7 @@ export default async function NotFound() {
   const n = t.auth.notFound;
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-8 text-center">
-      <span className="grid size-16 place-items-center rounded-full bg-primary-soft text-primary"><SearchX size={32} /></span>
+      <span className="grid size-16 place-items-center rounded-full bg-primary-soft text-primary-strong"><SearchX size={32} /></span>
       <p className="text-sm font-semibold tracking-wide text-ink-muted tabular">{n.code}</p>
       <h1 className="font-display text-2xl font-bold">{n.title}</h1>
       <p className="text-ink-muted">{n.body}</p>

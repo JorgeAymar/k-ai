@@ -40,7 +40,7 @@ export default function Escanear() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? t.common.errorGeneric);
       if (!data.items.length) { setError(data.notes || t.log.scan.noFoodText); return; }
-      saveDraft({ items: data.items, source: "text", text });
+      saveDraft({ meal_id: data.meal_id, items: data.items, source: "text", text });
       router.push("/revisar");
     } catch (e) {
       setError(e instanceof Error ? e.message : t.log.scan.textFailed);
@@ -60,7 +60,7 @@ export default function Escanear() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? t.common.errorGeneric);
       if (!data.items.length) { setStep(-1); setError(data.notes || t.log.scan.noFoodPhoto); return; }
-      saveDraft({ photo_key: data.photo_key, preview, items: data.items, source: "photo", notes: data.notes });
+      saveDraft({ meal_id: data.meal_id, photo_key: data.photo_key, preview, items: data.items, source: "photo", notes: data.notes });
       router.push("/revisar");
     } catch (e) {
       setStep(-1); setError(e instanceof Error ? e.message : t.log.scan.photoFailed);
@@ -70,11 +70,11 @@ export default function Escanear() {
   return (
     <main className="fixed inset-0 z-30 flex flex-col bg-ink text-white md:absolute">
       <header className="flex items-center justify-between p-4 pt-[max(env(safe-area-inset-top),1rem)]">
-        <Link href="/" aria-label={t.common.close} className="grid size-10 place-items-center rounded-full bg-white/10"><X /></Link>
+        <Link href="/" aria-label={t.common.close} className="grid size-11 place-items-center rounded-full bg-white/10"><X /></Link>
         <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium">
           <Lock size={12} />{t.log.scan.privateBadge}
         </span>
-        <span className="size-10" />
+        <span className="size-11" />
       </header>
 
       <div className="mx-auto mb-4 grid w-64 grid-cols-2 rounded-full bg-white/10 p-1 text-sm font-semibold">
@@ -93,7 +93,7 @@ export default function Escanear() {
         ) : (
           <button onClick={() => camRef.current?.click()} className="grid size-full place-items-center border-2 border-dashed border-white/25 text-center">
             <span className="space-y-3 px-8">
-              <Camera size={44} className="mx-auto text-primary" />
+              <Camera size={44} className="mx-auto text-primary-strong" />
               <span className="block font-display text-xl font-bold">{t.log.scan.frameTitle}</span>
               <span className="block text-sm text-white/60">{t.log.scan.frameHint}</span>
             </span>

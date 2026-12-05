@@ -22,11 +22,12 @@ export const users = auth.table("users", {
   photoRetention: photoRetention("photo_retention").notNull().default("30d"),
   passwordHash: text("password_hash"), // scrypt (sal + hash); null = aún no creó contraseña
   passwordUpdatedAt: timestamp("password_updated_at", { withTimezone: true }),
-  mustChangePassword: boolean("must_change_password").notNull().default(false), // contraseña inicial: cambiarla al entrar
+  mustChangePassword: boolean("must_change_password").notNull().default(false), // contraseña inicial (seed): la 1.ª entrada pide código por correo
   failedLogins: integer("failed_logins").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }), // bloqueo temporal tras intentos fallidos
   dailyEmail: boolean("daily_email").notNull().default(true), // correo diario con recomendaciones
   lastDigestOn: date("last_digest_on"), // último día (local) en que se envió el correo diario
+  avatarUpdatedAt: timestamp("avatar_updated_at", { withTimezone: true }), // foto de perfil; null = sin foto
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -72,7 +73,11 @@ export const sessions = auth.table(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-/** Enlaces mágicos de un solo uso (15 min). Solo se guarda el hash. */
+/**
+ * Enlaces mágicos / códigos de un solo uso (15 min). Solo se guarda el hash.
+ * También son el registro persistente de los límites por correo (códigos emitidos en 15 min y
+ * códigos incorrectos en 24 h), por eso el índice (email, created_at).
+ */
 export const loginTokens = auth.table("login_tokens", {
   id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
   tokenHash: text("token_hash").notNull().unique(),
@@ -82,4 +87,5 @@ export const loginTokens = auth.table("login_tokens", {
   inviteId: uuid("invite_id").references(() => invites.id, { onDelete: "set null" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
-});
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("login_tokens_email_created_idx").on(t.email, t.createdAt)]);
