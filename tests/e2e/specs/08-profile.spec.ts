@@ -6,14 +6,18 @@ import { userRow } from "../support/db";
 const AVATAR = resolve(__dirname, "../fixtures/avatar.generated.jpg");
 
 test.describe("Perfil", () => {
-  test("@smoke profile summary, targets and links", async ({ page, loginAs, run }) => {
+  test("@smoke resumen del perfil, metas y enlaces", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     await expect(page.getByRole("heading", { name: "Perfil" })).toBeVisible();
     await expect(page.getByText(run.users.prof.email)).toBeVisible();
     await expect(page.getByText("kcal/día")).toBeVisible();
-    await expect(page.locator("section.card").nth(1)).toContainText("1,800");
-    await expect(page.locator("section.card").nth(1)).toContainText("Bajar de peso");
+    // Current target and goal (another test may have changed the goal through the wizard).
+    const t = await db().query("select kcal from profile.targets where user_id=$1 order by from_date desc, id desc limit 1", [run.users.prof.id]);
+    const g = await db().query("select goal from profile.profiles where user_id=$1", [run.users.prof.id]);
+    const goals: Record<string, string> = { lose: "Bajar de peso", maintain: "Mantenerme", gain: "Ganar músculo" };
+    await expect(page.locator("section.card").nth(1)).toContainText(new Intl.NumberFormat("es-MX").format(t.rows[0].kcal));
+    await expect(page.locator("section.card").nth(1)).toContainText(goals[g.rows[0].goal]!);
     await expect(page.getByText("K-AI no es consejo médico.", { exact: false })).toBeVisible();
 
     await page.getByRole("link", { name: /Contraseña/ }).click();
@@ -26,7 +30,7 @@ test.describe("Perfil", () => {
     await expect(page).toHaveURL(/\/perfil$/);
   });
 
-  test("edit name: empty is not allowed, new name is saved", async ({ page, loginAs, run }) => {
+  test("editar nombre: vacío no se permite, el nombre nuevo se guarda", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     await page.getByRole("button", { name: "E2E prof" }).click();
@@ -44,7 +48,7 @@ test.describe("Perfil", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Perfil Editado" })).toBeVisible();
   });
 
-  test("avatar: upload, menu (cancel), remove, invalid file", async ({ page, loginAs, run }, testInfo) => {
+  test("avatar: subir, menú (cancelar), quitar, archivo inválido", async ({ page, loginAs, run }, testInfo) => {
     await loginAs("prof");
     await page.goto("/perfil");
     const btn = page.getByRole("button", { name: "Cambiar foto de perfil" });
@@ -72,7 +76,7 @@ test.describe("Perfil", () => {
     await expect(page.getByRole("alert").filter({ hasText: "Elige una imagen (máx. 5 MB)." })).toBeVisible();
   });
 
-  test("language selector ES / EN / PT changes the whole app and is saved", async ({ page, loginAs, run }) => {
+  test("el selector de idioma ES / EN / PT cambia toda la app y se guarda", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     const group = page.getByRole("radiogroup", { name: "Idioma" });
@@ -88,7 +92,7 @@ test.describe("Perfil", () => {
     expect((await userRow(run.users.prof.email))!.locale).toBe("es");
   });
 
-  test("daily e-mail switch toggles and persists", async ({ page, loginAs, run }) => {
+  test("el interruptor del correo diario cambia y se conserva", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     const sw = page.getByRole("switch", { name: "Correo diario" });
@@ -104,7 +108,7 @@ test.describe("Perfil", () => {
     await expect(page.getByRole("button", { name: "Enviar prueba" })).toHaveCount(0);
   });
 
-  test("'Objetivo y datos' re-opens the wizard with current data; cancel and save", async ({ page, loginAs, run }) => {
+  test("'Objetivo y datos' vuelve a abrir el asistente con los datos actuales; cancelar y guardar", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     await page.getByRole("link", { name: /Objetivo y datos/ }).click();
@@ -127,7 +131,7 @@ test.describe("Perfil", () => {
     expect(rows[0].goal).toBe("maintain");
   });
 
-  test("admin sees the admin badge, the admin row and the daily e-mail test button", async ({ page, loginAs }) => {
+  test("el administrador ve la insignia, la fila de administración y el botón de prueba del correo diario", async ({ page, loginAs }) => {
     await loginAs("admin");
     await page.goto("/perfil");
     await expect(page.getByText("Administrador", { exact: true })).toBeVisible();
@@ -137,7 +141,7 @@ test.describe("Perfil", () => {
     await expect(page).toHaveURL(/\/admin$/);
   });
 
-  test("logout closes the session", async ({ page, loginAs, run }) => {
+  test("cerrar sesión termina la sesión", async ({ page, loginAs, run }) => {
     await loginAs("prof");
     await page.goto("/perfil");
     const before = (await db().query("select count(*)::int n from auth.sessions where user_id=$1", [run.users.prof.id])).rows[0].n;

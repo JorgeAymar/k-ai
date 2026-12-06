@@ -1,23 +1,24 @@
 import { test, expect, db, nowIn } from "../fixtures";
 import { addDays, seedMeal } from "../support/db";
 
-test.describe("Diario and meal detail", () => {
-  test("@smoke /diario lists meals by day with daily totals", async ({ page, loginAs, run }) => {
+test.describe("Diario y detalle de comida", () => {
+  test("@smoke /diario lista las comidas por día con totales diarios", async ({ page, loginAs, run }, testInfo) => {
     await loginAs("user");
-    await seedMeal(run.users.user.id, { date: addDays(nowIn().date, -1), time: "14:00", title: "E2E almuerzo de ayer", kcal: 500 });
+    const title = `E2E almuerzo de ayer ${testInfo.project.name}`;
+    await seedMeal(run.users.user.id, { date: addDays(nowIn().date, -1), time: "14:00", title, kcal: 500 });
     await page.goto("/diario");
     await expect(page.getByRole("heading", { name: "Diario" })).toBeVisible();
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: "Hoy", exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Ayer", exact: true })).toBeVisible();
     const yesterday = main.locator("section").filter({ has: page.getByRole("link", { name: "Ayer", exact: true }) });
-    await expect(yesterday.getByText("E2E almuerzo de ayer")).toBeVisible();
+    await expect(yesterday.getByText(title)).toBeVisible();
     await expect(yesterday).toContainText("/ 1,800 kcal");
     await yesterday.getByRole("link", { name: "Ayer", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`\\?d=${addDays(nowIn().date, -1)}$`));
   });
 
-  test("/diario empty state for a user without meals", async ({ page, loginAs }) => {
+  test("/diario estado vacío para un usuario sin comidas", async ({ page, loginAs }) => {
     await loginAs("prof");
     await page.goto("/diario");
     await expect(page.getByText("Aún no hay comidas registradas")).toBeVisible();
@@ -25,7 +26,7 @@ test.describe("Diario and meal detail", () => {
     await expect(page).toHaveURL(/\/escanear$/);
   });
 
-  test("/diario?antes= paginates to older days and ignores garbage", async ({ page, loginAs, run }) => {
+  test("/diario?antes= pagina hacia días anteriores e ignora valores basura", async ({ page, loginAs, run }) => {
     await loginAs("user");
     await page.goto(`/diario?antes=${addDays(nowIn().date, -7)}`);
     await expect(page.getByText("E2E comida semana pasada")).toBeVisible();
@@ -35,7 +36,7 @@ test.describe("Diario and meal detail", () => {
     void run;
   });
 
-  test("/comida/[id]: edit title, type, date and time with validations", async ({ page, loginAs, run }) => {
+  test("/comida/[id]: editar título, tipo, fecha y hora con validaciones", async ({ page, loginAs, run }) => {
     await loginAs("user");
     const today = nowIn();
     const id = await seedMeal(run.users.user.id, { date: today.date, time: "06:30", title: "E2E para editar", type: "breakfast", kcal: 420 });
@@ -78,7 +79,7 @@ test.describe("Diario and meal detail", () => {
     expect(rows[0]).toEqual({ title: "E2E editada", type: "dinner", d: yesterday, t: "20:45" });
   });
 
-  test("/comida/[id]: delete asks for confirmation; cancel keeps it", async ({ page, loginAs, run }) => {
+  test("/comida/[id]: eliminar pide confirmación; cancelar la conserva", async ({ page, loginAs, run }) => {
     await loginAs("user");
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, time: "06:45", title: "E2E para borrar" });
     await page.goto(`/comida/${id}`);
@@ -93,7 +94,7 @@ test.describe("Diario and meal detail", () => {
     expect(rows[0].n).toBe(0);
   });
 
-  test("/comida/[id]: another user's meal is not visible (404)", async ({ page, loginAs, run, allowConsole }) => {
+  test("/comida/[id]: la comida de otro usuario no es visible (404)", async ({ page, loginAs, run, allowConsole }) => {
     allowConsole(/status of 404/);
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, title: "E2E privada" });
     await loginAs("prof");
@@ -102,7 +103,7 @@ test.describe("Diario and meal detail", () => {
     await expect(page.getByText("E2E privada")).toHaveCount(0);
   });
 
-  test("/comida/[id]: back button", async ({ page, loginAs }) => {
+  test("/comida/[id]: botón Atrás", async ({ page, loginAs }) => {
     await loginAs("user");
     await page.goto("/diario");
     await page.getByRole("link", { name: /E2E desayuno sembrado/ }).click();

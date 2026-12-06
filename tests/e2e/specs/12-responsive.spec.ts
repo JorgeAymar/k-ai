@@ -16,12 +16,12 @@ const PAGES: { name: string; path: string; as?: UserKey; ready: string }[] = [
   { name: "privacidad-datos", path: "/perfil/privacidad", as: "user", ready: "Sesiones activas" },
   { name: "admin", path: "/admin", as: "admin", ready: "Invitar a alguien" },
   { name: "privacidad", path: "/privacidad", ready: "Qué guardamos" },
-  { name: "404", path: "/no-existe-e2e", ready: "No encontramos esta página" },
+  { name: "404", path: "/no-existe-e2e", as: "user", ready: "No encontramos esta página" },
 ];
 
-test.describe("@responsive layout smoke (tablet / desktop)", () => {
+test.describe("@responsive prueba rápida de diseño (tablet / escritorio)", () => {
   for (const pg of PAGES) {
-    test(`@responsive ${pg.name}: renders, no horizontal overflow, screenshot`, async ({ page, loginAs, allowConsole }, testInfo) => {
+    test(`@responsive ${pg.name}: se renderiza, sin desbordamiento horizontal, captura de pantalla`, async ({ page, loginAs, allowConsole }, testInfo) => {
       if (pg.name === "404") allowConsole(/status of 404/);
       if (pg.as) await loginAs(pg.as);
       await page.goto(pg.path);

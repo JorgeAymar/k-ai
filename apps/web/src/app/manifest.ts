@@ -1,12 +1,21 @@
 import type { MetadataRoute } from "next";
+import { cookies, headers } from "next/headers";
 import { THEME_BG } from "@/lib/theme";
+import { fromAcceptLanguage, getDictFor, isLocale, LOCALE_COOKIE } from "@/i18n";
 
-export default function manifest(): MetadataRoute.Manifest {
+/**
+ * Un solo manifiesto por origen: el idioma sale de la cookie kai_lang si llega (los navegadores suelen
+ * pedir el manifiesto sin cookies), si no de Accept-Language, y si no del idioma por defecto.
+ */
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const c = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(c) ? c : fromAcceptLanguage((await headers()).get("accept-language"));
+  const t = getDictFor(locale);
   return {
-    name: "K-AI — Calorías con IA",
-    short_name: "K-AI",
-    description: "Saca una foto. Conoce lo que comes.",
-    lang: "es",
+    name: t.auth.meta.name,
+    short_name: t.common.appName,
+    description: t.auth.meta.description,
+    lang: locale,
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -119,13 +119,13 @@ export async function userRow(email: string) {
 
 /**
  * Deletes every row created by test accounts (all e2e-*@example.test users, this run and stale ones) in every
- * schema, by user_id. Photos/avatars in S3 are left behind (documented).
+ * schema, by user_id. Returns the deleted ids so the caller can remove their S3 objects (u/<id>/).
  */
-export async function cleanupTestUsers(): Promise<{ users: number; invites: number }> {
+export async function cleanupTestUsers(): Promise<{ users: number; invites: number; ids: string[] }> {
   const c = await db().connect();
   try {
     const { rows } = await c.query(`select id, email from auth.users where email like 'e2e-%@example.test'`);
-    const ids = rows.filter((r) => r.email !== REAL_ADMIN_EMAIL).map((r) => r.id as string);
+    const ids = rows.filter((r) => /^e2e-.*@example\.test$/.test(r.email) && r.email !== REAL_ADMIN_EMAIL).map((r) => r.id as string);
     await c.query("begin");
     let invites = 0;
     if (ids.length) {
@@ -141,6 +141,6 @@ export async function cleanupTestUsers(): Promise<{ users: number; invites: numb
     await c.query(`delete from auth.login_tokens where email like 'e2e-%@example.test'`);
     invites += (await c.query(`delete from auth.invites where email like 'e2e-%@example.test' or note like 'e2e-%'`)).rowCount ?? 0;
     await c.query("commit");
-    return { users: ids.length, invites };
+    return { users: ids.length, invites, ids };
   } catch (e) { await c.query("rollback"); throw e; } finally { c.release(); }
 }

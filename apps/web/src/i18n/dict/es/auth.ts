@@ -1,6 +1,6 @@
 /** Acceso, onboarding, consentimiento, baja, privacidad y páginas de sistema (es = idioma fuente). */
 export const auth = {
-  meta: { description: "Saca una foto. Conoce lo que comes." },
+  meta: { name: "K-AI — Calorías con IA", description: "Saca una foto. Conoce lo que comes." },
   login: {
     passwordLabel: "Contraseña",
     showPassword: "Mostrar contraseña",

@@ -1,6 +1,7 @@
 import { Download, Flame, Lock, ShieldCheck } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { LOCALES } from "@/i18n";
+import { lockedMsg } from "@/lib/login";
 import { LoginForm } from "./login-form";
 import { setLocale } from "./actions";
 import { Logo } from "@/components/logo";
@@ -11,6 +12,8 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const l = t.auth.login;
   const invite = typeof sp.invite === "string" ? sp.invite : "";
   const expired = sp.error === "expired";
+  // Enlace canjeado con la cuenta bloqueada: minutos restantes (acotados: el parámetro viene de la URL).
+  const lockedMin = sp.error === "locked" ? Math.min(24 * 60, Math.max(1, Math.trunc(Number(sp.m)) || 1)) : 0;
   const mode = sp.modo === "activar" ? "activate" : sp.modo === "recuperar" ? "reset" : "password";
   const email = typeof sp.email === "string" ? sp.email.slice(0, 254) : "";
   return (
@@ -36,6 +39,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       <Logo size={44} />
       <h1 className="mt-1 font-display text-[28px] font-bold leading-tight">{l.headline1}<br />{l.headline2}</h1>
       {expired && <p className="mt-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{l.expired}</p>}
+      {lockedMin > 0 && <p className="mt-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{lockedMsg(t.auth.errors, lockedMin * 60_000)}</p>}
       <LoginForm invite={invite} initialMode={mode} initialEmail={email} />
       <ul className="mt-8 space-y-3 text-sm text-ink-muted">
         <li className="flex items-center gap-3"><ShieldCheck size={18} className="text-secondary" />{l.bulletInvite}</li>

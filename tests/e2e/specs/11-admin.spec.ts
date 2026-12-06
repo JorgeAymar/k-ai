@@ -11,7 +11,7 @@ test.describe("/admin", () => {
     if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   });
 
-  test("@smoke admin page: people, invitations, self row has no actions", async ({ page, run }) => {
+  test("@smoke página de administración: personas, invitaciones, la fila propia no tiene acciones", async ({ page, run }) => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Administración" })).toBeVisible();
     await expect(page.getByText(/Personas con acceso \(\d+\)/)).toBeVisible();
@@ -22,7 +22,7 @@ test.describe("/admin", () => {
     await expect(page.getByRole("button", { name: `Eliminar ${run.users.admin.email}` })).toHaveCount(0);
   });
 
-  test("create invitation without e-mail; copy; create another", async ({ page, run }) => {
+  test("crear invitación sin correo; copiar; crear otra", async ({ page, run }) => {
     await page.goto("/admin");
     const send = page.getByRole("checkbox");
     await expect(send).toBeDisabled();
@@ -42,7 +42,7 @@ test.describe("/admin", () => {
     await expect(inviteRowOf(page, `e2e-noemail-${run.runId}`)).toContainText("Pendiente");
   });
 
-  test("create invitation with e-mail (send on / off) and invalid e-mail", async ({ page, run }) => {
+  test("crear invitación con correo (envío activado / desactivado) y correo inválido", async ({ page, run }) => {
     await page.goto("/admin");
     const email = page.getByPlaceholder("Correo (opcional: solo ese correo podrá usarla)");
     await email.fill("no-es-correo");
@@ -69,7 +69,7 @@ test.describe("/admin", () => {
     expect(rows[0].email).toBe(`e2e-nosend-${run.runId}@example.test`);
   });
 
-  test("resend and revoke an invitation", async ({ page, run }) => {
+  test("reenviar y revocar una invitación", async ({ page, run }) => {
     await page.goto("/admin");
     const note = `e2e-withemail-${run.runId}`;
     const row = inviteRowOf(page, note);
@@ -86,7 +86,7 @@ test.describe("/admin", () => {
     expect(rows[0].r).toBe(true);
   });
 
-  test("block and unblock a user (sessions are cut, login refused)", async ({ page, browser, run }) => {
+  test("bloquear y desbloquear a un usuario (sesiones cortadas, login rechazado)", async ({ page, browser, run }) => {
     const victim = run.users.victim;
     const vToken = await createSession(victim.id, "victim");
     await page.goto("/admin");
@@ -114,7 +114,7 @@ test.describe("/admin", () => {
     await expect.poll(async () => (await userRow(victim.email))!.status).toBe("active");
   });
 
-  test("delete a user: confirmation, cancel, then delete with all data", async ({ page, run }) => {
+  test("eliminar a un usuario: confirmación, cancelar y luego eliminar con todos sus datos", async ({ page, run }) => {
     const victim = run.users.victim;
     await page.goto("/admin");
     const del = page.getByRole("button", { name: `Eliminar ${victim.email}` });

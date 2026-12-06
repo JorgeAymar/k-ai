@@ -18,3 +18,4 @@ tests/e2e/.auth
 tests/e2e/test-results
 tests/e2e/report
 coverage
+tests/e2e/playwright-report

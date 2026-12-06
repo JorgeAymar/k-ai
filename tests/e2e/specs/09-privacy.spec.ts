@@ -5,7 +5,7 @@ import { createSession, seedMeal, userRow } from "../support/db";
 const sessionsOf = async (id: string) => (await db().query("select count(*)::int n from auth.sessions where user_id=$1", [id])).rows[0].n as number;
 
 test.describe("Perfil → Privacidad y datos", () => {
-  test("@smoke photo retention options are saved", async ({ page, loginAs, run }) => {
+  test("@smoke las opciones de retención de fotos se guardan", async ({ page, loginAs, run }) => {
     await loginAs("privacy");
     await page.goto("/perfil/privacidad");
     await expect(page.getByRole("heading", { name: "Privacidad y datos" })).toBeVisible();
@@ -21,7 +21,7 @@ test.describe("Perfil → Privacidad y datos", () => {
     await expect.poll(async () => (await userRow(run.users.privacy.email))!.photo_retention).toBe("30d");
   });
 
-  test("export my data downloads a JSON with my account", async ({ page, loginAs, run }) => {
+  test("exportar mis datos descarga un JSON con mi cuenta", async ({ page, loginAs, run }) => {
     await loginAs("privacy");
     await page.goto("/perfil/privacidad");
     const dl = page.waitForEvent("download");
@@ -34,7 +34,7 @@ test.describe("Perfil → Privacidad y datos", () => {
     expect(json).toHaveProperty("meals");
   });
 
-  test("consent row shows version and links to the policy", async ({ page, loginAs }) => {
+  test("la fila de consentimiento muestra la versión y enlaza a la política", async ({ page, loginAs }) => {
     await loginAs("privacy");
     await page.goto("/perfil/privacidad");
     await expect(page.getByText(/Versión \d+\.\d+ · aceptado el/)).toBeVisible();
@@ -42,7 +42,7 @@ test.describe("Perfil → Privacidad y datos", () => {
     await expect(page).toHaveURL(/\/privacidad$/);
   });
 
-  test("sessions: list, close the others, then close all", async ({ page, loginAs, run }) => {
+  test("sesiones: listar, cerrar las demás y luego cerrar todas", async ({ page, loginAs, run }) => {
     const me = await loginAs("privacy");
     await createSession(me.id, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1");
     await createSession(me.id, "Mozilla/5.0 (Windows NT 10.0) Chrome/120");
@@ -59,7 +59,7 @@ test.describe("Perfil → Privacidad y datos", () => {
     expect(await sessionsOf(run.users.privacy.id)).toBe(0);
   });
 
-  test("delete account: confirm word required, then everything is removed", async ({ page, loginAs, run }) => {
+  test("eliminar cuenta: se requiere la palabra de confirmación y luego se elimina todo", async ({ page, loginAs, run }) => {
     const me = await loginAs("deleter");
     await seedMeal(me.id, { date: nowIn().date, title: "E2E del deleter" });
     await page.goto("/perfil/privacidad");

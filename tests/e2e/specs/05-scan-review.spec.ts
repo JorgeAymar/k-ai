@@ -21,14 +21,14 @@ const toast = { name: "Pan e2e", name_en: "Bread e2e", grams: 50, confidence: 0.
 test.describe("Escanear + Revisar", () => {
   test.beforeEach(async ({ loginAs }) => { await loginAs("user"); });
 
-  test("/revisar without a draft goes back to Hoy", async ({ page }) => {
+  test("/revisar sin borrador vuelve a Hoy", async ({ page }) => {
     await page.goto("/diario");
     await page.evaluate(() => sessionStorage.clear());
     await page.goto("/revisar");
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("@smoke /escanear: tabs, examples, describe button state, search shortcut", async ({ page }) => {
+  test("@smoke /escanear: pestañas, ejemplos, estado del botón de describir, atajo de búsqueda", async ({ page }) => {
     await page.goto("/escanear");
     await expect(page.getByText("Encuadra todo el plato")).toBeVisible();
     await expect(page.getByRole("button", { name: "Elegir de la galería" })).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("Escanear + Revisar", () => {
     await expect(page.getByRole("heading", { name: "Agregar alimento" })).toBeVisible();
   });
 
-  test("describe with text (real AI): auto-save, grams +/-, portion, remove, add ingredient, save without duplicates", async ({ page, run }) => {
+  test("describir con texto (IA real): autoguardado, gramos +/-, porción, quitar, agregar ingrediente, guardar sin duplicados", async ({ page, run }) => {
     test.setTimeout(AI_TIMEOUT + 90_000);
     const before = await mealsOf(run.users.user.id);
     await page.goto("/escanear");
@@ -122,7 +122,7 @@ test.describe("Escanear + Revisar", () => {
     expect(saved.items).toBe(now + 1);
   });
 
-  test("photo upload (real AI): analysis steps, auto-save with photo, review and save", async ({ page, run }) => {
+  test("subida de foto (IA real): pasos del análisis, autoguardado con foto, revisar y guardar", async ({ page, run }) => {
     test.setTimeout(AI_TIMEOUT + 90_000);
     const before = await mealsOf(run.users.user.id);
     await page.goto("/escanear");
@@ -147,7 +147,7 @@ test.describe("Escanear + Revisar", () => {
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   });
 
-  test("manual entry: search sheet, custom food validations, date/time/type validation, save", async ({ page, run }) => {
+  test("registro manual: hoja de búsqueda, validaciones de alimento personalizado, validación de fecha/hora/tipo, guardar", async ({ page, run }) => {
     const before = await mealsOf(run.users.user.id);
     await page.goto("/agregar");
     await expect(page).toHaveURL(/\/revisar$/);
@@ -230,7 +230,7 @@ test.describe("Escanear + Revisar", () => {
     expect(after.at(-1)).toMatchObject({ title: "E2E cena manual", type: "dinner", local_date: yesterday, source: "search", items: 2 });
   });
 
-  test("auto-saved meal: 'Guardar cambios' replaces it (no duplicate) and keeps edits", async ({ page, run }) => {
+  test("comida autoguardada: 'Guardar cambios' la reemplaza (sin duplicado) y conserva las ediciones", async ({ page, run }) => {
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, time: "07:00", title: "E2E auto", type: "breakfast" });
     const before = (await mealsOf(run.users.user.id)).length;
     await openDraft(page, { meal_id: id, items: [egg, toast], source: "text", text: "huevo y pan" });
@@ -251,7 +251,7 @@ test.describe("Escanear + Revisar", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("auto-saved meal: 'Descartar' needs a second tap and deletes the meal", async ({ page, run }) => {
+  test("comida autoguardada: 'Descartar' necesita un segundo toque y elimina la comida", async ({ page, run }) => {
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, time: "07:30", title: "E2E a descartar", type: "snack" });
     await openDraft(page, { meal_id: id, items: [egg], source: "text" });
     const discard = page.getByRole("button", { name: "Descartar esta comida" });
@@ -265,7 +265,7 @@ test.describe("Escanear + Revisar", () => {
     expect(rows[0].n).toBe(0);
   });
 
-  test("review 'Atrás' button returns to the previous screen", async ({ page }) => {
+  test("el botón 'Atrás' de la revisión vuelve a la pantalla anterior", async ({ page }) => {
     await openDraft(page, { items: [egg], source: "search" });
     await page.getByRole("button", { name: "Atrás" }).click();
     await expect(page).toHaveURL(/\/diario$/);

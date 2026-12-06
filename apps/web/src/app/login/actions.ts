@@ -6,12 +6,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, authSchema } from "@/lib/db";
 import { codeHash, loginCode, normalizeCode, randomToken, safeEqual, sha256 } from "@/lib/crypto";
-import { LOGIN_TTL_MS, MAX_CODE_ATTEMPTS, userForToken } from "@/lib/login";
+import { LOGIN_TTL_MS, MAX_CODE_ATTEMPTS, lockedMsg, lockLeftMs, userForToken } from "@/lib/login";
 import { sendLoginLink } from "@/lib/mail";
 import { audit, createSession } from "@/lib/session";
 import { LOCK_MINUTES, MAX_FAILED_LOGINS, verifyPassword } from "@/lib/password";
 import { getI18n } from "@/i18n/server";
 import { fmt, isLocale, LOCALE_COOKIE } from "@/i18n";
+import { clientIp } from "@/lib/client-ip";
 
 const { users, invites, loginTokens } = authSchema;
 
@@ -53,8 +54,7 @@ export async function requestLink(_: LoginState, form: FormData): Promise<LoginS
     .safeParse({ email: String(form.get("email") ?? "").trim().toLowerCase(), invite: String(form.get("invite") ?? "") || undefined });
   if (!parsed.success) return { error: e.invalidEmail };
   const { email, invite } = parsed.data;
-  const h = await headers();
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip = await clientIp();
   if (limited(`ip:${ip}`, 15)) return { error: e.tooManyRequests, email };
   // Respuesta genérica ("si el correo tiene acceso, te enviamos un código") cuando no se envía nada:
   // así no se revela si la cuenta existe, está desactivada o bloqueada. Solo con invitación hay errores concretos.
@@ -112,7 +112,7 @@ export async function verifyCode(_: CodeState, form: FormData): Promise<CodeStat
   const tz = String(form.get("tz") ?? "");
   if (!/^\d{4}$/.test(code)) return { error: e.codeFormat };
   const [u] = await db.select({ id: users.id, lockedUntil: users.lockedUntil }).from(users).where(eq(users.email, email)).limit(1);
-  const lockLeft = (u?.lockedUntil?.getTime() ?? 0) - Date.now();
+  const lockLeft = lockLeftMs(u?.lockedUntil);
   if (lockLeft > 0) return { error: lockedMsg(e, lockLeft), locked: true };
   if (await codeFailures24h(email) >= MAX_CODE_FAILS_24H) return { error: e.tooManyRequests, locked: true };
   const [lt] = await db.select().from(loginTokens).where(and(
@@ -153,34 +153,37 @@ export type PasswordState = { error?: string; email?: string; needsActivation?: 
 
 /**
  * Entrada con correo y contraseña. Error genérico (no revela si la cuenta existe); tras
- * MAX_FAILED_LOGINS fallos seguidos la cuenta se bloquea LOCK_MINUTES minutos.
+ * MAX_FAILED_LOGINS fallos seguidos la cuenta se bloquea LOCK_MINUTES minutos. El bloqueo tampoco se
+ * revela: mientras dura, la respuesta es la misma que para un correo desconocido o una contraseña
+ * incorrecta (aunque la contraseña sea correcta). Se audita al bloquear.
  */
 export async function loginWithPassword(_: PasswordState, form: FormData): Promise<PasswordState> {
   const { t: { auth: { errors: e } } } = await getI18n();
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   const password = String(form.get("password") ?? "").slice(0, 256);
   if (!z.email().safeParse(email).success || !password) return { error: e.badCredentials, email, needsActivation: true };
-  const h = await headers();
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip = await clientIp();
   if (limited(`pwip:${ip}`, 30)) return { error: e.tooManyRequests, email };
 
   const [u] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   const ok = await verifyPassword(password, u?.passwordHash); // siempre calcula (mismo tiempo exista o no)
-  if (!u || u.status !== "active") return { error: e.badCredentials, email, needsActivation: true };
+  // Una sola respuesta para todo rechazo (correo desconocido, cuenta inactiva o bloqueada, sin contraseña o
+  // contraseña incorrecta): así no se puede saber qué correos tienen cuenta.
+  const denied: PasswordState = { error: e.badCredentials, email, needsActivation: true };
+  if (!u || u.status !== "active") return denied;
   const now = Date.now();
-  if (u.lockedUntil && u.lockedUntil.getTime() > now) return { error: lockedMsg(e, u.lockedUntil.getTime() - now), email };
+  if (lockLeftMs(u.lockedUntil, now) > 0) return denied;
   // Sin contraseña la verificación nunca pasa: mismo error que una contraseña incorrecta (no revela que la
   // cuenta existe sin contraseña); el texto de badCredentials ya sugiere entrar con un código.
-  if (!u.passwordHash) return { error: e.badCredentials, email, needsActivation: true };
+  if (!u.passwordHash) return denied;
   if (!ok) {
     const [r] = await db.update(users).set({ failedLogins: sql`${users.failedLogins} + 1` })
       .where(eq(users.id, u.id)).returning({ failed: users.failedLogins });
     if ((r?.failed ?? 0) >= MAX_FAILED_LOGINS) {
       await db.update(users).set({ failedLogins: 0, lockedUntil: new Date(now + LOCK_MINUTES * 60_000) }).where(eq(users.id, u.id));
       await audit(u.id, "login_locked");
-      return { error: lockedMsg(e, LOCK_MINUTES * 60_000), email };
     }
-    return { error: e.badCredentials, email, needsActivation: true };
+    return denied;
   }
   // Primera vez (nunca entró o tiene la contraseña inicial): además de la contraseña, un código de 4 dígitos
   // enviado a su correo. Confirma que el correo es suyo antes de abrir la sesión.
@@ -200,16 +203,11 @@ export async function loginWithPassword(_: PasswordState, form: FormData): Promi
   redirect("/"); // la contraseña inicial (mustChangePassword) ya pasó por el código de arriba: no se obliga a cambiarla
 }
 
-function lockedMsg(e: { lockedOne: string; lockedMany: string }, ms: number) {
-  const n = Math.max(1, Math.ceil(ms / 60_000));
-  return n === 1 ? e.lockedOne : fmt(e.lockedMany, { n });
-}
-
 /** Valida invitación al escribirla (para mostrar "Invitación válida"). */
 export async function checkInvite(code: string): Promise<boolean> {
   if (!code || code.length > 40) return false;
   // Máx. 20 comprobaciones cada 15 min por IP: evita adivinar códigos de invitación.
-  const ip = (await headers()).get("x-real-ip") ?? (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip = await clientIp();
   if (limited(`invite:${ip}`, 20)) return false;
   const [inv] = await db.select({ id: invites.id }).from(invites).where(and(
     eq(invites.codeHash, sha256(normalizeCode(code))), isNull(invites.usedAt), isNull(invites.revokedAt),

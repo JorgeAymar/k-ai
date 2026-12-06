@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Share, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 
@@ -10,6 +11,7 @@ export function Pwa() {
   const { t } = useI18n();
   const [bip, setBip] = useState<BIP | null>(null);
   const [ios, setIos] = useState(false);
+  const path = usePathname();
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -27,7 +29,8 @@ export function Pwa() {
   }, []);
 
   const dismiss = () => { localStorage.setItem("kai_install_dismissed", "1"); setBip(null); setIos(false); };
-  if (!bip && !ios) return null;
+  // No tapar los botones de acción en la cámara ni en la revisión.
+  if ((!bip && !ios) || ["/escanear", "/revisar"].some((p) => path.startsWith(p))) return null;
   return (
     <div className="fixed inset-x-3 bottom-24 z-50 md:absolute">
       <div className="card flex items-center gap-3 p-4 shadow-xl">

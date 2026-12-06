@@ -10,21 +10,26 @@ function monday(d: string) {
 test.describe("Hoy (/)", () => {
   test.beforeEach(async ({ loginAs }) => { await loginAs("user"); });
 
-  test("@smoke header, calorie ring, macros, seeded meal, weekly budget", async ({ page }) => {
+  test("@smoke encabezado, anillo de calorías, macros, comida precargada, presupuesto semanal", async ({ page, run }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "E2E user" })).toBeVisible();
     await expect(page.getByText(/Buenos días|Buenas tardes|Buenas noches/)).toBeVisible();
     await expect(page.getByText("Comidas de hoy")).toBeVisible();
     await expect(page.getByText("E2E desayuno sembrado")).toBeVisible();
-    // 1800 target - 350 eaten = 1,450 left (es-MX grouping).
-    await expect(page.getByText("kcal disponibles")).toBeVisible();
-    await expect(page.locator("section").filter({ hasText: "kcal disponibles" })).toContainText("1,450");
+    // Ring = target (1800) - kcal eaten today; computed from the DB because earlier tests may have added meals.
+    const { rows } = await db().query(`select coalesce(sum(i.kcal),0)::float k from meal_log.meal_items i join meal_log.meals m on m.id=i.meal_id
+      where m.user_id=$1 and m.local_date=$2`, [run.users.user.id, nowIn().date]);
+    const eaten = Math.round(rows[0].k);
+    const ring = page.locator("section").filter({ hasText: "Máx. diario" });
+    await expect(ring).toContainText(new Intl.NumberFormat("es-MX").format(eaten));
+    await expect(ring).toContainText(new Intl.NumberFormat("es-MX").format(Math.abs(1800 - eaten)));
+    await expect(ring).toContainText(eaten <= 1800 ? "kcal disponibles" : "kcal sobre el máximo");
     for (const m of ["Proteína", "Carbos", "Grasas"]) await expect(page.getByText(m, { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Esta semana", { exact: true })).toBeVisible();
     await expect(page.getByText("Lun a dom")).toBeVisible();
   });
 
-  test("week navigation: previous week, a day, next week, no future days", async ({ page }) => {
+  test("navegación semanal: semana anterior, un día, semana siguiente, sin días futuros", async ({ page }) => {
     const today = nowIn().date;
     const mon = monday(today);
     await page.goto("/");
@@ -52,14 +57,14 @@ test.describe("Hoy (/)", () => {
     await expect(page.getByText("Comidas de hoy")).toBeVisible();
   });
 
-  test("a future ?d= falls back to today; garbage ?d= is ignored", async ({ page }) => {
+  test("un ?d= futuro vuelve a hoy; un ?d= basura se ignora", async ({ page }) => {
     await page.goto(`/?d=${addDays(nowIn().date, 3)}`);
     await expect(page.getByText("Comidas de hoy")).toBeVisible();
     await page.goto("/?d=no-es-fecha");
     await expect(page.getByText("Comidas de hoy")).toBeVisible();
   });
 
-  test("water: tap glasses to set and unset, persisted per day", async ({ page, run }) => {
+  test("agua: tocar vasos para marcar y desmarcar, se guarda por día", async ({ page, run }) => {
     await page.goto("/");
     const card = page.locator(".card").filter({ hasText: "Agua" });
     await card.getByRole("button", { name: "3 vasos" }).click();
@@ -77,14 +82,14 @@ test.describe("Hoy (/)", () => {
     await expect(page.locator(".card").filter({ hasText: "Agua" })).toContainText("1 / 8 vasos");
   });
 
-  test("meal card opens the meal detail", async ({ page }) => {
+  test("la tarjeta de comida abre el detalle de la comida", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /E2E desayuno sembrado/ }).click();
     await expect(page).toHaveURL(/\/comida\/[0-9a-f-]{36}$/);
     await expect(page.getByLabel("Nombre de la comida")).toHaveValue("E2E desayuno sembrado");
   });
 
-  test("@smoke bottom navigation reaches every section", async ({ page }) => {
+  test("@smoke la navegación inferior llega a cada sección", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation").last();
     await nav.getByRole("link", { name: "Progreso" }).click();
@@ -102,7 +107,7 @@ test.describe("Hoy (/)", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("header avatar opens Perfil; '+ Agregar' opens the food search", async ({ page }) => {
+  test("el avatar del encabezado abre Perfil; '+ Agregar' abre la búsqueda de alimentos", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Perfil" }).first().click();
     await expect(page).toHaveURL(/\/perfil$/);
@@ -113,9 +118,9 @@ test.describe("Hoy (/)", () => {
   });
 });
 
-test.describe("PWA install hint", () => {
+test.describe("Aviso de instalación PWA", () => {
   test.use({ pwaBanner: true });
-  test("iOS shows the 'Instala K-AI' hint; closing it is remembered", async ({ page, loginAs }) => {
+  test("iOS muestra el aviso 'Instala K-AI'; el cierre se recuerda", async ({ page, loginAs }) => {
     await loginAs("user");
     await page.goto("/");
     const hint = page.getByText("Instala K-AI");

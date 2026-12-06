@@ -3,7 +3,7 @@ import { test, expect, db, nowIn } from "../fixtures";
 test.describe("Progreso", () => {
   test.beforeEach(async ({ loginAs }) => { await loginAs("user"); });
 
-  test("@smoke ranges Semana / Mes / 3 meses", async ({ page }) => {
+  test("@smoke rangos Semana / Mes / 3 meses", async ({ page }) => {
     await page.goto("/progreso");
     await expect(page.getByRole("heading", { name: "Progreso" })).toBeVisible();
     const bars = page.locator("div.relative.mt-6 > div.flex-1");
@@ -24,7 +24,7 @@ test.describe("Progreso", () => {
     await expect(page.getByText("seguidos registrando")).toBeVisible();
   });
 
-  test("add weight: invalid values are blocked, valid value is saved and charted", async ({ page, run }) => {
+  test("agregar peso: los valores inválidos se bloquean, el valor válido se guarda y se grafica", async ({ page, run }) => {
     await page.goto("/progreso");
     const weightCard = page.locator("section.card").first();
     await expect(weightCard).toContainText("68.0");

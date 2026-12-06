@@ -7,8 +7,8 @@ async function expectDisabledFor(btn: Locator, input: Locator, values: string[])
   for (const v of values) { await input.fill(v); await expect(btn, `value "${v}" must be rejected`).toBeDisabled(); }
 }
 
-test.describe("Invitation → code → onboarding → Hoy", () => {
-  test("@smoke full invited sign-up with onboarding validations", async ({ page, context, run, loginAs }, testInfo) => {
+test.describe("Invitación → código → onboarding → Hoy", () => {
+  test("@smoke registro completo por invitación con validaciones del onboarding", async ({ page, context, run, loginAs }, testInfo) => {
     test.setTimeout(180_000);
     const tag = testInfo.project.name;
     // 1. The test admin creates an invitation without e-mail.
@@ -133,7 +133,7 @@ test.describe("Invitation → code → onboarding → Hoy", () => {
     expect(inv.rows[0]).toMatchObject({ used_by: rows[0].id, used: true });
   });
 
-  test("an unknown or used invitation code is refused", async ({ page, run }) => {
+  test("un código de invitación desconocido o ya usado se rechaza", async ({ page, run }) => {
     await page.goto("/login?invite=KAI-AAAA-AAAA");
     await expect(page.getByText("Invitación no válida o vencida")).toBeVisible();
     await page.getByLabel("Correo", { exact: true }).fill(`e2e-inv2-${run.runId}@example.test`);

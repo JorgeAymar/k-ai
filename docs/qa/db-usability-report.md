@@ -1,83 +1,83 @@
-# QA phases 4–5: database, bug fixes, usability, hardcoded values, responsive
+# Fases de QA 4–5: base de datos, corrección de errores, usabilidad, valores fijos en el código, responsive
 
-Date: 2026-12-05 · Scope: `packages/db`, `apps/*-svc`, `apps/web` · Checks: `apps/web: npx tsc --noEmit -p .` OK, `pnpm typecheck` OK (7/7), `pnpm test` OK (5/5 tasks), `apps/web: npx jest` 277/277 OK.
+Fecha: 2026-12-05 · Alcance: `packages/db`, `apps/*-svc`, `apps/web` · Verificaciones: `apps/web: npx tsc --noEmit -p .` OK, `pnpm typecheck` OK (7/7), `pnpm test` OK (5/5 tareas), `apps/web: npx jest` 277/277 OK.
 
-## Part A — Database audit
+## Parte A — Auditoría de la base de datos
 
-### Indexes found (already correct)
-| Table | Query pattern | Index |
+### Índices encontrados (ya correctos)
+| Tabla | Patrón de consulta | Índice |
 |---|---|---|
 | meal_log.meals | `user_id` (RLS) + `local_date` (=, BETWEEN, <=) | `meals_user_day (user_id, local_date)` |
 | meal_log.meal_items | `meal_id IN (…)` / `= ?` | `items_meal (meal_id)` |
-| meal_log.water | `user_id + local_date` | unique `water_user_day` |
-| profile.weights | `user_id + date` (ORDER BY date DESC, range) | unique `weights_user_date` |
+| meal_log.water | `user_id + local_date` | único `water_user_day` |
+| profile.weights | `user_id + date` (ORDER BY date DESC, rango) | único `weights_user_date` |
 | profile.targets | `user_id`, ORDER BY `from_date` DESC | `targets_user_from` |
 | vision.jobs | `user_id`, `created_at` | `jobs_user_created` |
-| auth.sessions | `token_hash` / `user_id` | unique `token_hash`, `sessions_user_idx` |
+| auth.sessions | `token_hash` / `user_id` | único `token_hash`, `sessions_user_idx` |
 | auth.audit_log | `actor_id, at` | `audit_actor_idx` |
-| auth.invites | `code_hash` | unique `code_hash` (table holds a few dozen rows; `ORDER BY created_at LIMIT 50` needs no index) |
-| auth.users | `email` | unique |
+| auth.invites | `code_hash` | único `code_hash` (la tabla tiene unas pocas docenas de filas; `ORDER BY created_at LIMIT 50` no necesita índice) |
+| auth.users | `email` | único |
 
-### Added
-- **`auth.login_tokens.created_at`** (`timestamptz NOT NULL DEFAULT now()`) and index **`login_tokens_email_created_idx (email, created_at)`**.
-  Why: `login_tokens` is filtered by `email` in every code flow (`issueCode` invalidation, `verifyCode` lookup), and it is now the persistent store for per-email rate limits (codes issued in 15 min, failed codes in 24 h; see H-01/H-02). Without the index these were sequential scans over a table that only grows. `EXPLAIN` confirms an Index Scan on both conditions.
-  Migration: `packages/db/migrations/0010_login_tokens_rate_limit.sql`, generated with `drizzle-kit generate --name login_tokens_rate_limit` and applied locally with `src/migrate.ts`. The diff has only the column and the index, and no RLS policy changed.
-- **Cleanup of expired rows**: `purgeExpiredAuthRows()` in `apps/web/src/lib/retention.ts` deletes expired `sessions` and `login_tokens` older than 2 days. It runs from the photo-retention cron route. Before this, both tables grew without limit.
+### Agregados
+- **`auth.login_tokens.created_at`** (`timestamptz NOT NULL DEFAULT now()`) e índice **`login_tokens_email_created_idx (email, created_at)`**.
+  Por qué: `login_tokens` se filtra por `email` en cada flujo de código (invalidación en `issueCode`, búsqueda en `verifyCode`), y ahora es el almacenamiento persistente de los límites de frecuencia por correo (códigos emitidos en 15 min, códigos fallidos en 24 h; ver H-01/H-02). Sin el índice, eran escaneos secuenciales sobre una tabla que solo crece. `EXPLAIN` confirma un Index Scan con ambas condiciones.
+  Migración: `packages/db/migrations/0010_login_tokens_rate_limit.sql`, generada con `drizzle-kit generate --name login_tokens_rate_limit` y aplicada localmente con `src/migrate.ts`. El diff contiene solo la columna y el índice, y no cambió ninguna política RLS.
+- **Limpieza de filas vencidas**: `purgeExpiredAuthRows()` en `apps/web/src/lib/retention.ts` elimina las `sessions` vencidas y los `login_tokens` con más de 2 días. Se ejecuta desde la ruta cron de retención de fotos. Antes de esto, ambas tablas crecían sin límite.
 
-### Other findings (no change needed or deliberately not changed)
-- **Foreign keys**: in `auth`, FKs exist (`invites.created_by/used_by`, `sessions.user_id` cascade, `login_tokens.invite_id`). There are no FKs from service schemas to `auth.users`, on purpose: each service has its own schema and role, and on account deletion every service gets a `DELETE /v1/me`. `audit_log.actor_id` has no FK so the log survives deletion. That is intended.
-- **N+1 queries**: none in services. `/v1/days/:date` fetches items in one `IN (…)`, and `/v1/history` uses a grouped JOIN. The per-user loops in `runDailyDigest` and `runPhotoRetention` call services once per user. That is required by design (each call uses that user's internal JWT and RLS), so it is not an N+1 query.
-- **Unbounded queries** (left as they are and documented): admin user list (`admin/page.tsx`, small family app); `/v1/export` (the user's own complete data, by definition); `/v1/stats` has no maximum range (callers ask for ≤ 7–30 days; a cap of about 400 days is a possible future hardening); `runDailyDigest` loads all candidate users every 15 min (fine for tens of users).
-- **Normalization**: `meals` has no stored totals; totals are computed from `meal_items`. `water` is one row per user per day. No issues found.
+### Otros hallazgos (no requieren cambio o no se cambiaron a propósito)
+- **Claves foráneas**: en `auth` existen FKs (`invites.created_by/used_by`, `sessions.user_id` en cascada, `login_tokens.invite_id`). No hay FKs desde los esquemas de los servicios hacia `auth.users`, a propósito: cada servicio tiene su propio esquema y rol, y al eliminar una cuenta cada servicio recibe un `DELETE /v1/me`. `audit_log.actor_id` no tiene FK para que el registro sobreviva a la eliminación. Es intencional.
+- **Consultas N+1**: ninguna en los servicios. `/v1/days/:date` obtiene los elementos con un solo `IN (…)`, y `/v1/history` usa un JOIN agrupado. Los ciclos por usuario en `runDailyDigest` y `runPhotoRetention` llaman a los servicios una vez por usuario. Eso es necesario por diseño (cada llamada usa el JWT interno de ese usuario y RLS), así que no es una consulta N+1.
+- **Consultas sin límite** (se dejan como están y se documentan): lista de usuarios del administrador (`admin/page.tsx`, app familiar pequeña); `/v1/export` (los datos completos del propio usuario, por definición); `/v1/stats` no tiene rango máximo (quienes lo llaman piden ≤ 7–30 días; un límite de unos 400 días es un posible refuerzo futuro); `runDailyDigest` carga a todos los usuarios candidatos cada 15 min (adecuado para decenas de usuarios).
+- **Normalización**: `meals` no guarda totales; los totales se calculan a partir de `meal_items`. `water` es una fila por usuario por día. No se encontraron problemas.
 
-## Part B — Reported bugs
+## Parte B — Errores reportados
 
-| # | Status | Root cause | Fix |
+| # | Estado | Causa raíz | Corrección |
 |---|---|---|---|
-| 1 Photo retention 30d never enforced | **Fixed** | `photo_retention='30d'` was stored but nothing acted on it. | New `POST /v1/photos/expire` in **meal-log-svc** (`apps/meal-log-svc/src/index.ts:200`, clears `photo_key` on that user's meals with `created_at < before`, under RLS) and in **vision-svc** (`apps/vision-svc/src/index.ts:148` plus `deleteUserPhotosBefore` in `storage.ts`: deletes objects under `u/{userId}/` older than `before`, never the avatar, and refuses `before` values newer than 24 h as a safety guard). Orchestrated by `apps/web/src/lib/retention.ts` (`runPhotoRetention`): for every user whose retention is not `forever`, it calls both services **with that user's own internal JWT**, so services still take the userId only from the token. The `none` users are included to sweep orphaned photos. Exposed at `apps/web/src/app/api/cron/photo-retention/route.ts` (CRON_SECRET bearer; shared check in `src/lib/cron-auth.ts`, also used by `daily-digest`). The cron container (`infra/docker-compose.prod.yml:59-65`) now also calls it every 6 h. Verified locally: 200 with `{users:12,…,failed:0}`; a wrong secret gets 401. |
-| 2 Budget warning double-counts the auto-saved meal | **Fixed** | The meal is auto-saved before review, so `dayConsumed` and `weekConsumed` already include it, and `BudgetCheck` added `meal` again. | `getBudget(user, date, excludeMealId)` subtracts that meal's kcal from its day (`apps/web/src/lib/budget.ts:29-42`). `/api/budget?exclude=<uuid>` (`api/budget/route.ts:10-13`). The review page sends `draft.meal_id` (`revisar/page.tsx`, budget `useEffect`). |
-| 3 Privacy texts inaccurate with cloud models / AI estimates | **Fixed** | Texts said "processed on your server / not sent to third parties", but production uses Ollama cloud (`ALLOW_CLOUD_MODELS=true`). The policy also said the AI never invents calories, but AI estimates are now used, marked "estimated". | es/en/pt `log.ts:4,58` (`privateBadge`, `privacyNote`), `profile.ts:35` (`bannerText`), `auth.ts` privacy `ai` section and consent `aiBody` (mention AI estimates marked "estimated"), policy version text changed to 1.3. **`CONSENT_VERSION` bumped 1.2 → 1.3** (`apps/web/src/lib/consent.ts`), so **all users will see `/consentimiento` and must accept again**. |
-| 4 verify.sh calls `/v1/whoami` | **Fixed** | The endpoint was removed. | `scripts/verify.sh:22-33` now uses `/v1/profile`: no token gives 401; a valid token for a user with no data gives 200 with `profile:null` (`?userId=otro` is ignored); a tampered token gives 401. |
-| 5 `.env.example` out of date | **Fixed** | Unused `TEXT_MODEL`, `AUTH_SECRET`, `INTERNAL_JWT_*_PATH`; missing web variables. | `.env.example` rewritten with names and placeholders only. `APP_ENV` stays at the top. Added `APP_URL`, `SMTP_URL`, `MAIL_FROM`, `CRON_SECRET`, `DIGEST_HOUR`, `ALLOW_CLOUD_MODELS`, `S3_*`. Optional `TEXT_MODEL_LOCAL`, `TIPS_MODEL`, `OLLAMA_MODEL_FALLBACK` and `OLLAMA_API_KEY` are **commented out**, because an empty value would override the `??` fallback in `ollama.ts`/`tips.ts`. |
-| 6 Code sign-in ignores password lockout | **Fixed** | `requestLink`, `verifyCode` and `issueCode` never read `users.locked_until`. | `apps/web/src/app/login/actions.ts`: `requestLink` does not issue a code while locked (generic response, see H-03); `verifyCode` returns the lock message while locked (≈line 114). Remaining gap: a magic link issued **before** the lock can still be redeemed in `auth/verify/actions.ts` (15-min TTL). Left as is. |
-| 7 error.tsx always says "the app was updated" | **Fixed** | One generic screen for every error. | `apps/web/src/app/error.tsx`: "updated / reload" only for `UnrecognizedActionError`, `ChunkLoadError` or a "Server Action … was not found" message. Otherwise it shows a generic localized error with a **Reintentar** button and a digest reference. It uses Next 16.5's `retry()` prop, the documented successor of `reset()` (see `node_modules/next/dist/docs/.../error.md`). New keys `common.failed.{title,body,ref}` in es/en/pt. |
-| 8 Stale comments | **Fixed** | Comments claimed a forced password change and Redis rate limiting. | `packages/db/src/seed-admin.ts:1-5`, `scripts/prod-setup.sh:78`, `apps/web/src/app/(app)/layout.tsx:10`, `packages/db/src/schema/auth.ts` (`mustChangePassword` comment), `login/actions.ts` rate-limit comment. The unreachable `redirect(u.mustChangePassword ? "/crear-clave" : "/")` became `redirect("/")`. |
-| 9 Failed analyses leave the photo in storage | **Fixed** | The `catch` branch in `/v1/analyze` only logged. | `apps/vision-svc/src/index.ts:56`: `deletePhoto(photoKey)` on failure (best effort, logged). The retention sweep also removes any leftovers. |
+| 1 La retención de fotos de 30d nunca se aplicaba | **Corregido** | `photo_retention='30d'` se guardaba pero nada actuaba sobre ese valor. | Nuevo `POST /v1/photos/expire` en **meal-log-svc** (`apps/meal-log-svc/src/index.ts:200`, limpia `photo_key` en las comidas de ese usuario con `created_at < before`, bajo RLS) y en **vision-svc** (`apps/vision-svc/src/index.ts:148` más `deleteUserPhotosBefore` en `storage.ts`: elimina los objetos bajo `u/{userId}/` anteriores a `before`, nunca el avatar, y rechaza valores de `before` de menos de 24 h como medida de seguridad). Lo orquesta `apps/web/src/lib/retention.ts` (`runPhotoRetention`): para cada usuario cuya retención no es `forever`, llama a ambos servicios **con el propio JWT interno de ese usuario**, de modo que los servicios siguen tomando el userId solo del token. Los usuarios con `none` se incluyen para barrer fotos huérfanas. Se expone en `apps/web/src/app/api/cron/photo-retention/route.ts` (bearer CRON_SECRET; verificación compartida en `src/lib/cron-auth.ts`, usada también por `daily-digest`). El contenedor cron (`infra/docker-compose.prod.yml:59-65`) ahora también lo llama cada 6 h. Verificado localmente: 200 con `{users:12,…,failed:0}`; un secreto incorrecto recibe 401. |
+| 2 La alerta de presupuesto contaba dos veces la comida autoguardada | **Corregido** | La comida se autoguarda antes de la revisión, así que `dayConsumed` y `weekConsumed` ya la incluyen, y `BudgetCheck` volvía a sumar `meal`. | `getBudget(user, date, excludeMealId)` resta las kcal de esa comida de su día (`apps/web/src/lib/budget.ts:29-42`). `/api/budget?exclude=<uuid>` (`api/budget/route.ts:10-13`). La página de revisión envía `draft.meal_id` (`revisar/page.tsx`, `useEffect` del presupuesto). |
+| 3 Textos de privacidad inexactos con modelos en la nube / estimaciones de IA | **Corregido** | Los textos decían "procesado en tu servidor / no se envía a terceros", pero producción usa Ollama en la nube (`ALLOW_CLOUD_MODELS=true`). La política también decía que la IA nunca inventa calorías, pero ahora se usan estimaciones de la IA, marcadas como "estimado". | es/en/pt `log.ts:4,58` (`privateBadge`, `privacyNote`), `profile.ts:35` (`bannerText`), sección `ai` de privacidad en `auth.ts` y `aiBody` del consentimiento (mencionan las estimaciones de IA marcadas como "estimado"), texto de versión de la política cambiado a 1.3. **`CONSENT_VERSION` subió de 1.2 a 1.3** (`apps/web/src/lib/consent.ts`), así que **todos los usuarios verán `/consentimiento` y deberán aceptar de nuevo**. |
+| 4 verify.sh llama a `/v1/whoami` | **Corregido** | El endpoint se eliminó. | `scripts/verify.sh:22-33` ahora usa `/v1/profile`: sin token da 401; un token válido de un usuario sin datos da 200 con `profile:null` (`?userId=otro` se ignora); un token alterado da 401. |
+| 5 `.env.example` desactualizado | **Corregido** | `TEXT_MODEL`, `AUTH_SECRET`, `INTERNAL_JWT_*_PATH` sin uso; faltaban variables de web. | `.env.example` reescrito solo con nombres y valores de ejemplo. `APP_ENV` se mantiene al inicio. Se agregaron `APP_URL`, `SMTP_URL`, `MAIL_FROM`, `CRON_SECRET`, `DIGEST_HOUR`, `ALLOW_CLOUD_MODELS`, `S3_*`. Las opcionales `TEXT_MODEL_LOCAL`, `TIPS_MODEL`, `OLLAMA_MODEL_FALLBACK` y `OLLAMA_API_KEY` están **comentadas**, porque un valor vacío anularía el respaldo `??` en `ollama.ts`/`tips.ts`. |
+| 6 El inicio de sesión con código ignoraba el bloqueo por contraseña | **Corregido** | `requestLink`, `verifyCode` e `issueCode` nunca leían `users.locked_until`. | `apps/web/src/app/login/actions.ts`: `requestLink` no emite código mientras la cuenta está bloqueada (respuesta genérica, ver H-03); `verifyCode` devuelve el mensaje de bloqueo mientras dure (≈línea 114). Brecha restante: un enlace mágico emitido **antes** del bloqueo todavía se puede canjear en `auth/verify/actions.ts` (TTL de 15 min). Se deja así. |
+| 7 error.tsx siempre decía "la app se actualizó" | **Corregido** | Una sola pantalla genérica para todos los errores. | `apps/web/src/app/error.tsx`: "actualizada / recargar" solo para `UnrecognizedActionError`, `ChunkLoadError` o un mensaje "Server Action … was not found". En otro caso muestra un error genérico localizado con un botón **Reintentar** y una referencia digest. Usa la prop `retry()` de Next 16.5, el sucesor documentado de `reset()` (ver `node_modules/next/dist/docs/.../error.md`). Claves nuevas `common.failed.{title,body,ref}` en es/en/pt. |
+| 8 Comentarios desactualizados | **Corregido** | Los comentarios afirmaban un cambio de contraseña forzado y limitación de frecuencia con Redis. | `packages/db/src/seed-admin.ts:1-5`, `scripts/prod-setup.sh:78`, `apps/web/src/app/(app)/layout.tsx:10`, `packages/db/src/schema/auth.ts` (comentario de `mustChangePassword`), comentario de límite de frecuencia en `login/actions.ts`. El inalcanzable `redirect(u.mustChangePassword ? "/crear-clave" : "/")` pasó a ser `redirect("/")`. |
+| 9 Los análisis fallidos dejaban la foto en el almacenamiento | **Corregido** | La rama `catch` de `/v1/analyze` solo registraba en el log. | `apps/vision-svc/src/index.ts:56`: `deletePhoto(photoKey)` en caso de fallo (mejor esfuerzo, registrado). El barrido de retención también elimina cualquier resto. |
 
-### Extra scope (coordinator): login security and autosave
-| ID | Status | Fix |
+### Alcance adicional (coordinador): seguridad del login y autoguardado
+| ID | Estado | Corrección |
 |---|---|---|
-| H-01 brute force on the 4-digit code across tokens | **Fixed** | `codeFailures24h(email)` = `SUM(attempts)` over that email's `login_tokens` in the last 24 h (persistent, indexed). After a wrong code, if the total is ≥ 10: all open tokens are invalidated, `users.locked_until = now + 60 min` (`CODE_LOCK_MINUTES`), and `audit(…, "login_code_locked")` is written. While the total is ≥ 10, `requestLink`, `verifyCode` and the first-login code path refuse (`login/actions.ts` ≈ lines 67, 117, 128, 190). |
-| H-02 in-memory limiter | **Fixed** | Per-email limits now live in the DB: at most 5 codes issued per email per 15 min (`codesIssuedRecently`, counts `login_tokens.created_at`). Refused requests create no row, so the block always ends 15 min after the 5th code. The per-IP limits stay in memory, but `limited()` no longer records rejected hits, so retries cannot extend a block indefinitely (`login/actions.ts:27`). The separate in-memory `first:` and `pw:` per-email limits were removed: the DB limits and the persistent password lockout (10 failures → 15 min) cover them. |
-| H-03 account enumeration | **Fixed** | `requestLink` returns the same `{ok:true}` ("If this email has access to K-AI, we sent a 4-digit code to …", new `codeSentPrefix` es/en/pt) for unknown, blocked or locked emails, for rate-limited emails, and when no invite was given. Specific errors remain only when an invite code was supplied. In `loginWithPassword`, an account with no password returns the same `badCredentials` as a wrong password. Every bad-credentials response carries the same shape, and the text now suggests signing in with a code. scrypt still runs on every attempt, so timing stays constant. **Residual**: after 10 wrong passwords an existing account shows the lock message and a non-existent one does not. This oracle is rate-limited per IP; not changed. |
-| H-04 autosave fallback | **Fixed** | `revisar/actions.ts:50-63`: PUT → POST only on **404**; any other error returns `saveFailed` (no duplicate meals). `discardMeal` (`:73-83`) only redirects when the DELETE succeeds or returns 404; otherwise it returns the new `log.review.discardFailed` (es/en/pt), which the review page shows. |
+| H-01 fuerza bruta sobre el código de 4 dígitos a través de varios tokens | **Corregido** | `codeFailures24h(email)` = `SUM(attempts)` sobre los `login_tokens` de ese correo en las últimas 24 h (persistente, indexado). Después de un código incorrecto, si el total es ≥ 10: se invalidan todos los tokens abiertos, `users.locked_until = now + 60 min` (`CODE_LOCK_MINUTES`), y se escribe `audit(…, "login_code_locked")`. Mientras el total sea ≥ 10, `requestLink`, `verifyCode` y la ruta de código del primer inicio de sesión rechazan (`login/actions.ts` ≈ líneas 67, 117, 128, 190). |
+| H-02 limitador en memoria | **Corregido** | Los límites por correo ahora viven en la BD: como máximo 5 códigos emitidos por correo cada 15 min (`codesIssuedRecently`, cuenta `login_tokens.created_at`). Las solicitudes rechazadas no crean filas, así que el bloqueo siempre termina 15 min después del 5.º código. Los límites por IP siguen en memoria, pero `limited()` ya no registra los intentos rechazados, así que los reintentos no pueden extender un bloqueo indefinidamente (`login/actions.ts:27`). Se eliminaron los límites separados en memoria por correo `first:` y `pw:`: los cubren los límites en la BD y el bloqueo persistente por contraseña (10 fallos → 15 min). |
+| H-03 enumeración de cuentas | **Corregido** | `requestLink` devuelve el mismo `{ok:true}` ("Si el correo tiene acceso a K-AI, enviamos un código de 4 dígitos a …", nuevo `codeSentPrefix` en es/en/pt) para correos desconocidos, bloqueados o con bloqueo temporal, para correos con límite de frecuencia y cuando no se dio invitación. Los errores específicos solo se mantienen cuando se proporcionó un código de invitación. En `loginWithPassword`, una cuenta sin contraseña devuelve el mismo `badCredentials` que una contraseña incorrecta. Todas las respuestas de credenciales incorrectas tienen la misma forma, y el texto ahora sugiere entrar con un código. scrypt sigue ejecutándose en cada intento, así que el tiempo de respuesta se mantiene constante. **Residual**: después de 10 contraseñas incorrectas, una cuenta existente muestra el mensaje de bloqueo y una inexistente no. Este oráculo tiene límite de frecuencia por IP; no se cambió. |
+| H-04 respaldo del autoguardado | **Corregido** | `revisar/actions.ts:50-63`: PUT → POST solo ante **404**; cualquier otro error devuelve `saveFailed` (sin comidas duplicadas). `discardMeal` (`:73-83`) solo redirige cuando el DELETE tiene éxito o devuelve 404; en otro caso devuelve el nuevo `log.review.discardFailed` (es/en/pt), que la página de revisión muestra. |
 
-## Part C — Usability, hardcoded values, responsive
+## Parte C — Usabilidad, valores fijos en el código, responsive
 
-### Fixed
-- Pinch zoom was disabled (`maximumScale: 1`), which fails WCAG 1.4.4. It is removed (`app/layout.tsx`). Inputs are 16px, so iOS still does not auto-zoom on focus.
-- Touch targets: login language buttons went from 36px to 44px high (`login/page.tsx:22`). The privacy-policy link was 15px high and now has a ≥ 39px tap area (`:45`). The PWA banner close button went from 32px to 44px (`components/pwa.tsx:41`).
-- Error screen: `role="alert"`, decorative icons `aria-hidden`, and real retry (item 7).
-- Login code step: wording is accurate for anti-enumeration (H-03). Failed discards now show feedback instead of failing silently (H-04).
+### Corregido
+- El zoom con pellizco estaba deshabilitado (`maximumScale: 1`), lo que incumple WCAG 1.4.4. Se eliminó (`app/layout.tsx`). Los inputs tienen 16px, así que iOS sigue sin hacer zoom automático al enfocar.
+- Áreas táctiles: los botones de idioma del login pasaron de 36px a 44px de alto (`login/page.tsx:22`). El enlace a la política de privacidad medía 15px de alto y ahora tiene un área táctil de ≥ 39px (`:45`). El botón de cerrar del banner PWA pasó de 32px a 44px (`components/pwa.tsx:41`).
+- Pantalla de error: `role="alert"`, íconos decorativos con `aria-hidden` y reintento real (punto 7).
+- Paso de código del login: la redacción es precisa para la anti-enumeración (H-03). Los descartes fallidos ahora muestran un aviso en lugar de fallar en silencio (H-04).
 
-### Hardcoded values
-- Theme color `#F2F3EF` was duplicated in `layout.tsx` and `manifest.ts`. It is now `THEME_BG` in `src/lib/theme.ts`, documented as mirroring `--color-bg` (metadata cannot use CSS variables).
-- Literal `kcal` and `g` units are now `t.common.kcal` / `t.common.grams` (`comida/[id]/editor.tsx:65,71,74`, `components/meal-card.tsx:37`).
-- The CRON auth check was duplicated and is now shared (`lib/cron-auth.ts`).
-- Reviewed and left as is: the USDA API URL (public constant), the Ollama default `127.0.0.1:11434` (env override exists), the default timezone `America/Mexico_City` (DB default plus `lib/login.ts`), and the invite placeholder `KAI-XXXX-XXXX` (format, not language).
-- **Pending**: `manifest.ts` name and description are hardcoded in Spanish (could come from `getDictFor(DEFAULT_LOCALE)`). `password-form.tsx` duplicates `MIN_PASSWORD = 8` because `lib/password.ts` is `server-only` (a small shared constants module would fix it). Service error messages (`HTTPException` texts in vision-svc) are in Spanish, but web maps them to i18n texts.
+### Valores fijos en el código
+- El color de tema `#F2F3EF` estaba duplicado en `layout.tsx` y `manifest.ts`. Ahora es `THEME_BG` en `src/lib/theme.ts`, documentado como reflejo de `--color-bg` (los metadatos no pueden usar variables CSS).
+- Las unidades literales `kcal` y `g` ahora son `t.common.kcal` / `t.common.grams` (`comida/[id]/editor.tsx:65,71,74`, `components/meal-card.tsx:37`).
+- La verificación de autenticación del CRON estaba duplicada y ahora es compartida (`lib/cron-auth.ts`).
+- Revisados y dejados como están: la URL de la API de USDA (constante pública), el valor por defecto de Ollama `127.0.0.1:11434` (existe sobrescritura por variable de entorno), la zona horaria por defecto `America/Mexico_City` (valor por defecto en la BD más `lib/login.ts`) y el placeholder de invitación `KAI-XXXX-XXXX` (formato, no idioma).
+- **Pendiente**: el nombre y la descripción de `manifest.ts` están fijos en español (podrían venir de `getDictFor(DEFAULT_LOCALE)`). `password-form.tsx` duplica `MIN_PASSWORD = 8` porque `lib/password.ts` es `server-only` (un pequeño módulo compartido de constantes lo resolvería). Los mensajes de error de los servicios (textos de `HTTPException` en vision-svc) están en español, pero web los asigna a textos de i18n.
 
-### Pending (larger, not done here)
-- Back buttons on several screens are 40×40 (`size-10`, 9 places). That passes WCAG 2.5.8 (24px) but not the 44px Apple HIG / WCAG AAA target.
-- Magic links issued before an account lock can still be redeemed (item 6 residual).
-- The lock-message enumeration oracle in password sign-in (H-03 residual).
-- `/v1/stats` could cap the date range.
+### Pendiente (más grande, no se hizo aquí)
+- Los botones de regresar de varias pantallas miden 40×40 (`size-10`, 9 lugares). Eso cumple WCAG 2.5.8 (24px) pero no el objetivo de 44px de Apple HIG / WCAG AAA.
+- Los enlaces mágicos emitidos antes de un bloqueo de cuenta todavía se pueden canjear (residual del punto 6).
+- El oráculo de enumeración por el mensaje de bloqueo en el login con contraseña (residual de H-03).
+- `/v1/stats` podría limitar el rango de fechas.
 
 ### Responsive (Playwright, Chromium, `/login`)
-| Viewport | Result |
+| Viewport | Resultado |
 |---|---|
-| 390×844 | Full-width mobile layout, no horizontal overflow. |
-| 820×1180 (tablet) | `.app-shell` phone frame 430px wide, centered (x = 195), rounded with shadow; content fits; footer at the bottom of the frame. |
-| 1440×900 (desktop) | Frame 430×852, centered (x = 505); content scrolls inside the frame as designed; no overflow. |
+| 390×844 | Diseño móvil a todo lo ancho, sin desbordamiento horizontal. |
+| 820×1180 (tablet) | Marco de teléfono `.app-shell` de 430px de ancho, centrado (x = 195), con bordes redondeados y sombra; el contenido cabe; pie de página en la parte inferior del marco. |
+| 1440×900 (escritorio) | Marco de 430×852, centrado (x = 505); el contenido se desplaza dentro del marco como está diseñado; sin desbordamiento. |
 
-Functional check: requesting a code for `nobody-qa@example.com` shows the generic "If this email has access to K-AI…" code screen, and no email is sent. Screenshots are in `/private/tmp/claude-501/s/986692553742/scratchpad/qa/shots/`.
+Verificación funcional: solicitar un código para `nobody-qa@example.com` muestra la pantalla genérica de código "Si el correo tiene acceso a K-AI…", y no se envía ningún correo.

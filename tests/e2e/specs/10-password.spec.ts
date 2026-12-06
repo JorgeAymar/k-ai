@@ -7,8 +7,8 @@ const rule = (p: Page, name: string) => p.getByRole("listitem").filter({ hasText
 const ruleOk = async (p: Page, name: string, ok: boolean) =>
   expect(rule(p, name)).toHaveClass(ok ? /text-success/ : /text-ink-muted/);
 
-test.describe("/crear-clave (change password)", () => {
-  test("live rules, mismatch, same password, success closes other sessions, new password works", async ({ page, context, loginAs, run }) => {
+test.describe("/crear-clave (cambiar contraseña)", () => {
+  test("reglas en vivo, no coinciden, misma contraseña, el éxito cierra las otras sesiones, la contraseña nueva funciona", async ({ page, context, loginAs, run }) => {
     const me = await loginAs("pw");
     await createSession(me.id, "other-device");
     await page.goto("/crear-clave");
@@ -57,7 +57,7 @@ test.describe("/crear-clave (change password)", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/, { timeout: 30_000 });
   });
 
-  test("sign out from /crear-clave", async ({ page, loginAs }) => {
+  test("cerrar sesión desde /crear-clave", async ({ page, loginAs }) => {
     await loginAs("pw");
     await page.goto("/crear-clave");
     await page.getByRole("button", { name: "Cerrar sesión" }).click();

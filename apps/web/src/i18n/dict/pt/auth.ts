@@ -1,7 +1,7 @@
 import type { auth as es } from "../es/auth";
 
 export const auth: typeof es = {
-  meta: { description: "Tire uma foto. Saiba o que você come." },
+  meta: { name: "K-AI — Calorias com IA", description: "Tire uma foto. Saiba o que você come." },
   login: {
     passwordLabel: "Senha",
     showPassword: "Mostrar senha",

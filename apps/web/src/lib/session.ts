@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { db, authSchema } from "./db";
 import { randomToken, sha256 } from "./crypto";
+import { clientIp } from "./client-ip";
 
 const { sessions, users, auditLog } = authSchema;
 export const COOKIE = "kai_session";
@@ -64,6 +65,6 @@ export async function destroySession() {
 }
 
 export async function audit(actorId: string | null, action: string, target?: string) {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
-  await db.insert(auditLog).values({ actorId, action, target: target ?? null, ipHash: ip ? sha256(ip).slice(0, 16) : null });
+  const ip = await clientIp();
+  await db.insert(auditLog).values({ actorId, action, target: target ?? null, ipHash: ip !== "local" ? sha256(ip).slice(0, 16) : null });
 }

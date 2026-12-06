@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { db, authSchema } from "./db";
-import { fromAcceptLanguage, isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/locales";
+import { fmt, fromAcceptLanguage, isLocale, LOCALE_COOKIE, type Locale } from "@/i18n/locales";
 
 const { users, invites, loginTokens } = authSchema;
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -12,14 +12,23 @@ export const LOGIN_TTL_MS = 15 * 60_000;
 export const MAX_CODE_ATTEMPTS = 5;
 const DEFAULT_TZ = "America/Mexico_City";
 
+/** Milisegundos que le quedan al bloqueo de la cuenta (users.locked_until); 0 si no está bloqueada. */
+export const lockLeftMs = (lockedUntil: Date | null | undefined, now = Date.now()) => Math.max(0, (lockedUntil?.getTime() ?? 0) - now);
+
+/** Texto de cuenta bloqueada ("Intenta en N minutos"), común a contraseña, código y enlace. */
+export function lockedMsg(e: { lockedOne: string; lockedMany: string }, ms: number) {
+  const n = Math.max(1, Math.ceil(ms / 60_000));
+  return n === 1 ? e.lockedOne : fmt(e.lockedMany, { n });
+}
+
 /**
- * Convierte un token de acceso ya marcado como usado en un usuario: entra si existe y está activo;
- * si no existe lo crea (admin por ADMIN_EMAIL o con invitación, que se consume de forma atómica).
+ * Convierte un token de acceso ya marcado como usado en un usuario: entra si existe, está activo y no
+ * está bloqueado en este momento (un token emitido antes del bloqueo no sirve durante el bloqueo); si no existe lo crea (admin por ADMIN_EMAIL o con invitación, que se consume de forma atómica).
  */
 export async function userForToken(tx: Tx, lt: LoginToken, tz: string): Promise<string | null> {
   const [u] = await tx.select().from(users).where(eq(users.email, lt.email)).limit(1);
   if (u) {
-    if (u.status !== "active") return null;
+    if (u.status !== "active" || lockLeftMs(u.lockedUntil) > 0) return null;
     await tx.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, u.id));
     return u.id;
   }
