@@ -1,5 +1,6 @@
 import type { DaySummary } from "@kai/contracts";
-import { DEFAULT_LOCALE, fmt, getDictFor } from "@/i18n";
+import { DEFAULT_LOCALE, fmt, getDictFor, INTL } from "@/i18n";
+import { fmtInt } from "./format";
 
 /**
  * Lógica pura de las notificaciones push (sin base de datos ni red), para poder probarla.
@@ -39,20 +40,21 @@ export const slotColumn = { morning: "lastPushMorningOn", evening: "lastPushEven
 export function buildPushMessage(slot: PushSlot, s: DaySummary, name?: string | null): PushMessage {
   const first = name?.trim().split(/\s+/)[0] || null;
   const d = getDictFor(s.lang ?? DEFAULT_LOCALE).email;
+  const n = (x: number) => fmtInt(x, INTL[s.lang ?? DEFAULT_LOCALE]);
   if (slot === "morning") {
     return {
       title: first ? fmt(d.push.morningTitleName, { name: first }) : d.push.morningTitle,
       body: s.streak > 1
-        ? fmt(d.push.morningBodyStreak, { recipe: d.recipes[s.goal].title, kcal: s.kcalTarget, n: s.streak })
-        : fmt(d.push.morningBody, { recipe: d.recipes[s.goal].title, kcal: s.kcalTarget }),
+        ? fmt(d.push.morningBodyStreak, { recipe: d.recipes[s.goal].title, kcal: n(s.kcalTarget), n: s.streak })
+        : fmt(d.push.morningBody, { recipe: d.recipes[s.goal].title, kcal: n(s.kcalTarget) }),
       url: "/", tag: "kai-morning",
     };
   }
   return {
     title: first ? fmt(d.push.eveningTitleName, { name: first }) : d.push.eveningTitle,
     body: s.meals === 0
-      ? fmt(d.push.eveningNone, { target: s.kcalTarget })
-      : fmt(d.push.eveningBody, { kcal: s.kcal, target: s.kcalTarget, water: s.waterGlasses, waterTarget: s.waterTarget }),
+      ? fmt(d.push.eveningNone, { target: n(s.kcalTarget) })
+      : fmt(d.push.eveningBody, { kcal: n(s.kcal), target: n(s.kcalTarget), water: s.waterGlasses, waterTarget: s.waterTarget }),
     url: "/", tag: "kai-evening",
   };
 }

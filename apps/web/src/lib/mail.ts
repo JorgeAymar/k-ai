@@ -173,12 +173,76 @@ ${footer(h(t.ignore))}`);
 }
 
 /** Correo diario: resumen de ayer + 3 recomendaciones. Lanza error si el envío falla (el cron reintenta). */
-type DigestSummary = { kcal: number; kcalTarget: number; proteinG: number; proteinTarget: number; carbsG: number; carbsTarget: number; fatG: number; fatTarget: number; waterGlasses: number; waterTarget: number; meals: number; weekKcal: number; weekLimit: number; streak: number; goal?: "lose" | "maintain" | "gain"; habits?: { windowDays: number; daysWithData: number; avgKcal: number; avgProteinG: number } };
+type DigestSummary = Recent & { kcal: number; kcalTarget: number; proteinG: number; proteinTarget: number; carbsG: number; carbsTarget: number; fatG: number; fatTarget: number; waterGlasses: number; waterTarget: number; meals: number; weekKcal: number; weekLimit: number; streak: number; goal?: "lose" | "maintain" | "gain"; habits?: { windowDays: number; daysWithData: number; avgKcal: number; avgProteinG: number } };
+
+const numbered = (tips: string[]) => tips.map((tip, i) => `<tr><td width="34" style="vertical-align:top;padding:8px 10px 8px 0"><div style="width:24px;height:24px;border-radius:12px;background:${C.soft};color:${C.strong};text-align:center;font-weight:700;font-size:12px;line-height:24px">${i + 1}</div></td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:${C.ink}">${esc(tip)}</td></tr>`).join("");
+
+type Extras = { foods?: string[]; exercise?: string[] };
+/** Secciones "Ideas de comida" y "Movimiento" (HTML y texto), en ambos correos. */
+function extrasBlock(l: Locale, x: Extras) {
+  const t = getDictFor(l).email.extras;
+  const parts = [{ title: t.foodTitle, items: x.foods ?? [], note: "" }, { title: t.exerciseTitle, items: x.exercise ?? [], note: t.exerciseNote }].filter((p) => p.items.length);
+  const extrasHtml = parts.map((p) => `<tr><td style="padding:20px 28px 0">
+  <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:${C.ink}">${esc(p.title)}</h2>
+  <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.6;color:${C.ink}">${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>${p.note ? `
+  <p style="margin:6px 0 0;font-size:12px;color:${C.muted}">${esc(p.note)}</p>` : ""}
+</td></tr>`).join("");
+  const extrasText = parts.map((p) => `\n\n${p.title}:\n${p.items.map((i) => `- ${i}`).join("\n")}${p.note ? `\n${p.note}` : ""}`).join("");
+  return { extrasHtml, extrasText };
+}
+
+type Recent = {
+  recent?: { date: string; partial: boolean; logged: boolean; kcal: number; proteinG: number; carbsG: number; fatG: number; water: number; meals: number }[];
+  recentAvg?: { daysWithData: number; completeDays: number; kcal: number; proteinG: number; carbsG: number; fatG: number; water: number };
+};
+/** Sección "Últimos 3 días" (HTML y texto): cada día y el promedio de los días completos con registro. */
+function recentBlock(l: Locale, s: Recent & { kcalTarget: number }) {
+  if (!s.recent?.length) return { recentHtml: "", recentText: "" };
+  const t = getDictFor(l).email.recent;
+  const n = (x: number) => num(l, x);
+  const values = (d: { kcal: number; proteinG: number; carbsG: number; fatG: number; water: number }) => ({ kcal: n(d.kcal), p: n(d.proteinG), c: n(d.carbsG), f: n(d.fatG), w: n(d.water) });
+  const day = new Intl.DateTimeFormat(INTL[l], { weekday: "long", day: "numeric", timeZone: "UTC" });
+  const rows = s.recent.map((d) => [
+    `${day.format(new Date(`${d.date}T12:00:00Z`))}${d.partial ? ` (${t.today})` : ""}`,
+    d.logged ? fmt(t.line, { ...values(d), target: n(s.kcalTarget), m: d.meals }) : t.none,
+  ] as const);
+  const a = s.recentAvg;
+  const avg = a?.daysWithData ? fmt(t.avg, { ...values(a), n: a.daysWithData, total: a.completeDays }) : t.noAvg;
+  const recentHtml = `<tr><td style="padding:20px 28px 0">
+  <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:${C.ink}">${esc(t.title)}</h2>
+  ${rows.map(([d, v]) => `<p style="margin:0;padding:8px 0;border-top:1px solid ${C.border};font-size:13px;line-height:1.5;color:${C.muted}"><b style="color:${C.ink}">${esc(d)}</b><br>${esc(v)}</p>`).join("")}
+  <p style="margin:0;background:${C.soft};border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:${C.strong}">${esc(avg)}</p>
+</td></tr>`;
+  return { recentHtml, recentText: `\n\n${t.title}:\n${rows.map(([d, v]) => `- ${d}: ${v}`).join("\n")}\n${avg}` };
+}
+
+/** Bloque de receta (HTML y texto), igual en los correos de la mañana y de la noche. */
+function recipeBlock(l: Locale, r: Recipe | undefined, heading: string, goal?: "lose" | "maintain" | "gain") {
+  if (!r) return { recipeHtml: "", recipeText: "" };
+  const t = getDictFor(l).email.digest;
+  const kcal = num(l, r.kcal);
+  const goalName = goal ? getDictFor(l).profile.goals[goal] : null;
+  const recipeHtml = `
+<tr><td style="padding:22px 28px 0">
+  <div style="background:${C.soft};border-radius:18px;padding:18px 18px 8px">
+    <p style="margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.strong}">${h(heading)}</p>
+    <h2 style="margin:0;font-size:19px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(r.title)}</h2>
+    <p style="margin:4px 0 12px;font-size:13px;color:${C.muted}">${h(t.recipeMeta, { min: r.minutes, kcal })}${goalName ? ` · ${h(t.recipeFor, { goal: esc(goalName) })}` : ""}</p>
+    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.ingredients)}</p>
+    <ul style="margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.steps)}</p>
+    <ol style="margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+  </div>
+</td></tr>`;
+  const recipeText = `\n\n${heading}: ${r.title} (${fmt(t.recipeMeta, { min: r.minutes, kcal })})\n`
+    + `${t.ingredients}:\n${r.ingredients.map((x) => `- ${x}`).join("\n")}\n${t.steps}:\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}`;
+  return { recipeHtml, recipeText };
+}
 
 /** Arma asunto, HTML y texto del correo diario sin enviarlo (también sirve de vista previa para el admin). */
 export function renderDailyDigest(
   name: string | null, day: string, s: DigestSummary,
-  tips: { headline: string; tips: string[]; recipe?: Recipe }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+  tips: { headline: string; tips: string[]; recipe?: Recipe } & Extras, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
 ): { subject: string; html: string; text: string } {
   const l = locale;
   const t = getDictFor(l).email.digest;
@@ -188,15 +252,15 @@ export function renderDailyDigest(
   const pct = s.kcalTarget ? Math.round((s.kcal / s.kcalTarget) * 100) : 0;
   const over = s.kcal > s.kcalTarget;
   const glasses = (g: number) => `${g} ${g === 1 ? t.glassOne : t.glassMany}`;
-  const row = (dot: string, label: string, v: string, target: string) =>
+  const row = (dot: string, label: string, v: string, target: string, caption: string = t.target) =>
     `<tr><td style="padding:8px 0;border-top:1px solid ${C.border};color:${C.muted}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${dot};margin-right:8px"></span>${esc(label)}</td>`
     + `<td style="padding:8px 0;border-top:1px solid ${C.border};text-align:right;font-weight:700;color:${C.ink}">${esc(v)}</td>`
-    + `<td style="padding:8px 0 8px 12px;border-top:1px solid ${C.border};text-align:right;color:${C.muted}">${h(t.target, { v: esc(target) })}</td></tr>`;
+    + `<td style="padding:8px 0 8px 12px;border-top:1px solid ${C.border};text-align:right;color:${C.muted}">${h(caption, { v: esc(target) })}</td></tr>`;
   const first = name?.trim().split(/\s+/)[0] || null;
   const hello = first ? fmt(t.helloName, { name: first }) : t.hello;
   const meals = s.meals === 0 ? t.noMeals : s.meals === 1 ? t.mealOne : fmt(t.mealMany, { n: s.meals });
   const meta = [meals, fmt(t.week, { kcal: n(s.weekKcal), limit: n(s.weekLimit) }), ...(s.streak > 1 ? [fmt(t.streak, { n: s.streak })] : [])].join(" · ");
-  const tipsHtml = tips.tips.map((tip, i) => `<tr><td width="34" style="vertical-align:top;padding:8px 10px 8px 0"><div style="width:24px;height:24px;border-radius:12px;background:${C.soft};color:${C.strong};text-align:center;font-weight:700;font-size:12px;line-height:24px">${i + 1}</div></td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:${C.ink}">${esc(tip)}</td></tr>`).join("");
+  const tipsHtml = numbered(tips.tips);
   const hb = s.habits;
   const week = hb && hb.daysWithData >= 3 ? [[n(hb.avgKcal), t.weekKcal], [`${hb.daysWithData}/${hb.windowDays}`, t.weekDays], [n(hb.avgProteinG), t.weekProtein]] : null;
   const weekHtml = week ? `<tr><td style="padding:16px 28px 0">
@@ -205,22 +269,9 @@ export function renderDailyDigest(
 </td></tr>` : "";
   const weekText = week ? `${t.weekTitle}: ${week.map(([v, lab]) => `${v} ${lab}`).join(" · ")}\n\n` : "";
   const subject = s.meals === 0 ? t.subjectNoData : s.streak > 1 ? fmt(t.subjectStreak, { kcal: n(s.kcal), target: n(s.kcalTarget), n: s.streak }) : fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) });
-  const r = tips.recipe;
-  const goalName = s.goal ? getDictFor(l).profile.goals[s.goal] : null;
-  const recipeHtml = r ? `
-<tr><td style="padding:22px 28px 0">
-  <div style="background:${C.soft};border-radius:18px;padding:18px 18px 8px">
-    <p style="margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.strong}">${h(t.recipeTitle)}</p>
-    <h2 style="margin:0;font-size:19px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(r.title)}</h2>
-    <p style="margin:4px 0 12px;font-size:13px;color:${C.muted}">${h(t.recipeMeta, { min: r.minutes, kcal: n(r.kcal) })}${goalName ? ` · ${h(t.recipeFor, { goal: esc(goalName) })}` : ""}</p>
-    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.ingredients)}</p>
-    <ul style="margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.steps)}</p>
-    <ol style="margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-  </div>
-</td></tr>` : "";
-  const recipeText = r ? `\n\n${t.recipeTitle}: ${r.title} (${fmt(t.recipeMeta, { min: r.minutes, kcal: n(r.kcal) })})\n`
-    + `${t.ingredients}:\n${r.ingredients.map((x) => `- ${x}`).join("\n")}\n${t.steps}:\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : "";
+  const { recipeHtml, recipeText } = recipeBlock(l, tips.recipe, t.recipeTitle, s.goal);
+  const { extrasHtml, extrasText } = extrasBlock(l, tips);
+  const { recentHtml, recentText } = recentBlock(l, s);
   // Sin comidas registradas, una tabla de ceros no aporta nada: se muestra la meta de hoy.
   const targets = fmt(t.targetsToday, { kcal: n(s.kcalTarget), protein: n(s.proteinTarget), water: s.waterTarget });
   const statsHtml = s.meals === 0 ? `<tr><td style="padding:16px 28px 0">
@@ -237,7 +288,7 @@ export function renderDailyDigest(
   ${row(C.tomato, t.protein, `${n(s.proteinG)} g`, `${n(s.proteinTarget)} g`)}
   ${row(C.grain, t.carbs, `${n(s.carbsG)} g`, `${n(s.carbsTarget)} g`)}
   ${row(C.avocado, t.fat, `${n(s.fatG)} g`, `${n(s.fatTarget)} g`)}
-  ${row(C.water, t.water, glasses(s.waterGlasses), String(s.waterTarget))}
+  ${row(C.water, t.water, glasses(s.waterGlasses), String(s.waterTarget), t.of)}
   </table>
 </td></tr>`;
   const html = shell(l, fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) }), tips.headline, `
@@ -248,10 +299,12 @@ ${photo("daily", 200)}
 </td></tr>
 ${statsHtml}
 ${weekHtml}
+${recentHtml}
 <tr><td style="padding:20px 28px 0">
   <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:${C.ink}">${h(t.tipsTitle)}</h2>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${tipsHtml}</table>
 </td></tr>
+${extrasHtml}
 ${recipeHtml}
 <tr><td style="padding:20px 28px 0">${button(`${app}/`, t.open, true)}</td></tr>
 ${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}" style="color:${C.strong}">${h(t.unsubLink)}</a> ${h(t.unsubOr)}`)}`);
@@ -259,19 +312,94 @@ ${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}
     : `${n(s.kcal)} ${fmt(t.ofTarget, { target: n(s.kcalTarget), pct })}. ${meta}\n`
     + `${t.protein} ${n(s.proteinG)}/${n(s.proteinTarget)} g · ${t.carbs} ${n(s.carbsG)}/${n(s.carbsTarget)} g · ${t.fat} ${n(s.fatG)}/${n(s.fatTarget)} g · ${t.water} ${s.waterGlasses}/${s.waterTarget}\n\n`;
   const text = `${hello} · ${fmt(t.summaryOf, { date: dateLabel })}\n${tips.headline}\n\n` + statsText
-    + `${weekText}${t.tipsTitle}:\n${tips.tips.map((x, i) => `${i + 1}. ${x}`).join("\n")}${recipeText}\n\n${t.open}: ${app}/\n\n${t.disclaimerShort}\n${t.unsubLink}: ${unsubscribeUrl}`;
+    + `${weekText}${recentText.trimStart()}${recentText ? "\n\n" : ""}${t.tipsTitle}:\n${tips.tips.map((x, i) => `${i + 1}. ${x}`).join("\n")}${extrasText}${recipeText}\n\n${t.open}: ${app}/\n\n${t.disclaimerShort}\n${t.unsubLink}: ${unsubscribeUrl}`;
   return { subject, html, text };
 }
 
 export async function sendDailyDigest(
   email: string, name: string | null, day: string, s: DigestSummary,
-  tips: { headline: string; tips: string[]; recipe?: Recipe }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+  tips: { headline: string; tips: string[]; recipe?: Recipe } & Extras, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
 ): Promise<boolean> {
   if (!smtpConfigured()) {
     if (APP_ENV === "dev") console.log(`\n[K-AI] Correo diario para ${email} (${day}, ${locale}):`, tips);
     return false;
   }
   const { subject, html, text } = renderDailyDigest(name, day, s, tips, unsubscribeUrl, locale);
+  await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+    from: smtpFrom(), to: email, subject, text, html, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
+  });
+  return true;
+}
+
+type EveningSummary = DigestSummary & { mealsByType?: Record<"breakfast" | "lunch" | "once" | "dinner" | "snack", number> };
+
+/** Correo de la noche: avance de HOY, comidas por tipo, nota y sugerencias. Mismo marco, pie y baja que el diario. */
+export function renderEveningEmail(
+  name: string | null, day: string, s: EveningSummary,
+  tips: { headline: string; tips: string[]; recipe?: Recipe } & Extras, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+): { subject: string; html: string; text: string } {
+  const d = getDictFor(locale).email;
+  const t = d.digest, e = d.evening;
+  const n = (x: number) => num(locale, x);
+  const app = process.env.APP_URL ?? "";
+  const date = new Intl.DateTimeFormat(INTL[locale], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+  const first = name?.trim().split(/\s+/)[0] || null;
+  const hello = first ? fmt(t.helloName, { name: first }) : t.hello;
+  const subject = s.meals === 0 ? e.subjectNoData : fmt(e.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) });
+  const pct = s.kcalTarget ? Math.round((s.kcal / s.kcalTarget) * 100) : 0;
+  const kcalLine = `${fmt(t.ofTarget, { target: n(s.kcalTarget), pct })}`;
+  const water = fmt(t.of, { v: n(s.waterTarget) });
+  const macros: [string, string, string][] = [
+    [t.protein, `${n(s.proteinG)} g`, fmt(t.target, { v: `${n(s.proteinTarget)} g` })],
+    [t.carbs, `${n(s.carbsG)} g`, fmt(t.target, { v: `${n(s.carbsTarget)} g` })],
+    [t.fat, `${n(s.fatG)} g`, fmt(t.target, { v: `${n(s.fatTarget)} g` })],
+    [t.water, `${n(s.waterGlasses)} ${s.waterGlasses === 1 ? t.glassOne : t.glassMany}`, water],
+  ];
+  const types = (Object.keys(e.types) as (keyof typeof e.types)[]).filter((k) => (s.mealsByType?.[k] ?? 0) > 0)
+    .map((k): [string, string, string] => [e.types[k], n(s.mealsByType![k]), ""]);
+  const meals = s.meals === 0 ? t.noMeals : s.meals === 1 ? t.mealOne : fmt(t.mealMany, { n: s.meals });
+  const meta = `${meals} · ${fmt(t.week, { kcal: n(s.weekKcal), limit: n(s.weekLimit) })}${s.streak > 1 ? ` · ${fmt(t.streak, { n: s.streak })}` : ""}`;
+  const over = s.kcal > s.kcalTarget;
+  const metaHtml = `<p style="margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.5;color:${C.muted}">${esc(meta)}</p>`;
+  const { recipeHtml, recipeText } = recipeBlock(locale, tips.recipe, e.recipeTitle, s.goal);
+  const { extrasHtml, extrasText } = extrasBlock(locale, tips);
+  const { recentHtml, recentText } = recentBlock(locale, s);
+  const table = (rows: [string, string, string][]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">${rows.map(([a, b, c]) =>
+    `<tr><td style="padding:8px 0;border-top:1px solid ${C.border};color:${C.muted}">${esc(a)}</td><td style="padding:8px 0;border-top:1px solid ${C.border};text-align:right;font-weight:700;color:${C.ink}">${esc(b)}</td><td style="padding:8px 0 8px 12px;border-top:1px solid ${C.border};text-align:right;color:${C.muted}">${esc(c)}</td></tr>`).join("")}</table>`;
+  const title = (x: string) => `<h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:${C.ink}">${esc(x)}</h2>`;
+  const section = (x: string) => `<tr><td style="padding:20px 28px 0">${x}</td></tr>`;
+  const stats = s.meals === 0
+    ? section(`<div style="background:${C.soft};border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.5;color:${C.strong}">${esc(e.noData)}${metaHtml}</div>`)
+    : section(`<div style="background:${over ? C.terracottaSoft : C.soft};border-radius:16px;padding:16px 18px;font-size:30px;font-weight:800;color:${over ? C.terracotta : C.strong}">${over ? `<p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase">${h(t.overBudget)}</p>` : ""}${n(s.kcal)} <span style="font-size:14px;font-weight:600;color:${C.muted}">${esc(kcalLine)}</span>${metaHtml}</div>`)
+      + section(table(macros)) + section(title(e.mealsTitle) + table(types));
+  const html = shell(locale, subject, tips.headline, `
+${photo("daily", 200)}
+<tr><td style="padding:18px 28px 0">
+  <p style="margin:0 0 4px;color:${C.muted};font-size:13px">${esc(hello)} · ${h(e.summaryOf, { date: esc(date) })}</p>
+  <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(tips.headline)}</h1>
+</td></tr>
+${stats}
+${recentHtml}
+${section(title(e.tipsTitle) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${numbered(tips.tips)}</table>`)}
+${extrasHtml}
+${recipeHtml}
+${section(button(`${app}/`, t.open, true))}
+${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}" style="color:${C.strong}">${h(t.unsubLink)}</a> ${h(t.unsubOr)}`)}`);
+  const list = (rows: [string, string, string][]) => rows.map(([a, b, c]) => `${a}: ${b}${c ? ` (${c})` : ""}`).join("\n");
+  const statsText = s.meals === 0 ? `${e.noData}\n${meta}` : `${n(s.kcal)} ${kcalLine}. ${meta}\n${list(macros)}\n\n${e.mealsTitle}:\n${list(types)}`;
+  const text = `${hello} · ${fmt(e.summaryOf, { date })}\n${tips.headline}\n\n${statsText}${recentText}\n\n${e.tipsTitle}:\n${tips.tips.map((x, i) => `${i + 1}. ${x}`).join("\n")}${extrasText}${recipeText}\n\n${t.open}: ${app}/\n\n${t.disclaimerShort}\n${t.unsubLink}: ${unsubscribeUrl}`;
+  return { subject, html, text };
+}
+
+export async function sendEveningEmail(
+  email: string, name: string | null, day: string, s: EveningSummary,
+  tips: { headline: string; tips: string[]; recipe?: Recipe } & Extras, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+): Promise<boolean> {
+  if (!smtpConfigured()) {
+    if (APP_ENV === "dev") console.log(`\n[K-AI] Correo de la noche para ${email} (${day}, ${locale}):`, tips);
+    return false;
+  }
+  const { subject, html, text } = renderEveningEmail(name, day, s, tips, unsubscribeUrl, locale);
   await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
     from: smtpFrom(), to: email, subject, text, html, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
   });

@@ -1,0 +1,1 @@
+ALTER TABLE "auth"."users" ADD COLUMN "last_evening_email_on" date;

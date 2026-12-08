@@ -93,7 +93,7 @@ describe("push personalizado", () => {
     expect(m.title).toContain("Ana");
     expect(m.title).not.toContain("Pérez");
     expect(m.body).toContain("5 días de racha");
-    expect(buildPushMessage("evening", s, "Ana").body).toContain("1500");
+    expect(buildPushMessage("evening", s, "Ana").body).toContain("1.500");
   });
   it("sin nombre usa saludo neutro", () => {
     expect(buildPushMessage("morning", s, null).title).toBe(getDictFor("es").email.push.morningTitle);

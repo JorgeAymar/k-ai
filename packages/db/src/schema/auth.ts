@@ -27,6 +27,7 @@ export const users = auth.table("users", {
   lockedUntil: timestamp("locked_until", { withTimezone: true }), // bloqueo temporal tras intentos fallidos
   dailyEmail: boolean("daily_email").notNull().default(true), // correo diario con recomendaciones
   lastDigestOn: date("last_digest_on"), // último día (local) en que se envió el correo diario
+  lastEveningEmailOn: date("last_evening_email_on"), // último día (local) en que se envió el correo de la noche
   lastPushMorningOn: date("last_push_morning_on"), // último día (local) con notificación push de la mañana
   lastPushEveningOn: date("last_push_evening_on"), // último día (local) con notificación push de la noche
   avatarUpdatedAt: timestamp("avatar_updated_at", { withTimezone: true }), // foto de perfil; null = sin foto

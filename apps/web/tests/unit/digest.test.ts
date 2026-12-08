@@ -1,6 +1,6 @@
 // Isolate the pure parts of digest.ts from DB / mail / services.
 jest.mock("@/lib/db", () => ({ db: {}, authSchema: { users: {} } }));
-jest.mock("@/lib/mail", () => ({ sendDailyDigest: jest.fn() }));
+jest.mock("@/lib/mail", () => ({ sendDailyDigest: jest.fn(), sendEveningEmail: jest.fn() }));
 jest.mock("@/lib/svc", () => ({ svc: jest.fn() }));
 jest.mock("@/lib/budget", () => ({ getBudget: jest.fn() }));
 

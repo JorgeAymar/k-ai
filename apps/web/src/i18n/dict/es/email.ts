@@ -47,8 +47,8 @@ export const email = {
     installLabel: "Instala la app:",
     installBody: "en tu teléfono abre {host} y elige «Agregar a pantalla de inicio».",
     open: "Abrir K-AI",
-    morningTitle: "Cada mañana",
-    morningBody: "Cada mañana te enviaremos un resumen de ayer, 3 recomendaciones y una receta saludable pensada para tu objetivo. Puedes desactivarlo en Perfil.",
+    morningTitle: "Cada mañana y cada noche",
+    morningBody: "Por la mañana te enviaremos un resumen de ayer, 3 recomendaciones y una receta saludable pensada para tu objetivo; por la noche, tu avance de hoy. Puedes desactivarlos en Perfil.",
     footer: "Recibiste este correo porque creaste tu cuenta en K-AI. Tus datos son privados y solo tú los ves. K-AI no sustituye el consejo de un profesional de la salud.",
     disclaimer: "K-AI no sustituye el consejo de un profesional de la salud.",
   },
@@ -70,14 +70,15 @@ export const email = {
     water: "Agua",
     glassOne: "vaso",
     glassMany: "vasos",
-    target: "meta {v}",
+    target: "máximo {v}",
+    of: "de {v}",
     subjectNoData: "Tu plan y receta saludable para hoy",
     subjectStreak: "Tu resumen de ayer: {kcal} de {target} kcal · racha de {n} días",
     weekTitle: "Tu semana en números",
     weekKcal: "kcal al día",
     weekDays: "días con registro",
     weekProtein: "g de proteína al día",
-    targetsToday: "Hoy: máximo {kcal} kcal · meta de {protein} g de proteína · {water} vasos de agua",
+    targetsToday: "Hoy: máximo {kcal} kcal · máximo {protein} g de proteína · {water} vasos de agua",
     tipsTitle: "Recomendaciones para hoy",
     recipeTitle: "Receta saludable del día",
     recipeFor: "Pensada para tu objetivo: {goal}",
@@ -91,8 +92,12 @@ export const email = {
     unsubLink: "Darme de baja",
     unsubOr: "o cámbialo en Perfil.",
   },
+  /** Correo de la noche (avance de hoy); pie y baja se comparten con `digest`. */
+  evening: {"subject": "Tu día hasta ahora: {kcal} kcal (máximo {target})", "subjectNoData": "¿Registramos tu día?", "summaryOf": "tu avance del {date}", "mealsTitle": "Comidas registradas", "types": {"breakfast": "Desayuno", "lunch": "Almuerzo", "once": "Once", "dinner": "Cena", "snack": "Colación"}, "tipsTitle": "Para lo que queda del día", "noData": "Aún no hay comidas registradas hoy. Cuando quieras, anótalas: con una foto basta.", "recipeTitle": "Receta saludable para la cena"},
   /** Recomendaciones de respaldo (sin IA) del resumen diario. */
   rules: {
+    headlineLow: "Así quedó tu registro",
+    evening: {"headlineDefault": "Así va tu día hasta ahora", "headlineNoMeals": "Aún puedes registrar tu día", "headlineOver": "Un día no define tu semana", "noMeals": "Registra lo que comiste hoy cuando puedas: con una foto basta, sin apuro.", "low": "Hoy llevas {kcal} kcal registradas (máximo {target}). Si falta algo, complétalo, e intenta no saltarte comidas.", "over": "Hoy llevas {kcal} kcal, sobre tu máximo de {target}. No hace falta compensar ni saltarte comidas: mañana retomas tu plan.", "protein": "Llevas {g} g de proteína (máximo {target} g). Si aún te falta la cena, puedes incluir huevo, pescado, pollo o legumbres.", "dinner": "Llevas {kcal} de {target} kcal. Si aún te falta la cena, combina verduras, proteína y una porción de carbohidratos.", "water": "Llevas {n} de {target} vasos de agua: ten uno a mano en lo que queda del día.", "carbsOver": "Ya pasaste el máximo de carbohidratos ({g} de {target} g): en la cena deja fuera pan, arroz, pasta y papas, y prefiere verduras y proteína magra.", "fatOver": "Ya pasaste el máximo de grasas ({g} de {target} g): cocina a la plancha o al vapor, con poco aceite.", "light": "Para la cena, un plato de verduras con una porción de proteína magra es una buena opción.", "calm": "Cena con calma y deja un rato antes de acostarte."},
     plate: {
       lose: "En el almuerzo y la cena llena medio plato con verduras, un cuarto con proteína y un cuarto con carbohidratos.",
       maintain: "Arma platos con verduras, proteína y carbohidratos integrales, y deja la fruta a mano para la colación.",
@@ -100,7 +105,7 @@ export const email = {
     },
     noMeals: "Ayer no registraste comidas. Hoy intenta registrar al menos el desayuno y el almuerzo: con una foto basta.",
     over: "Ayer quedaste {kcal} kcal sobre tu máximo. Hoy puedes darle prioridad a verduras y proteína magra.",
-    under: "Ayer comiste bastante por debajo de tu máximo. Comer muy poco cuesta sostenerlo: incluye una colación con proteína a media tarde.",
+    under: "Ayer el registro quedó muy por debajo de tu máximo. Si faltó anotar algo, complétalo, e intenta no saltarte comidas.",
     onTarget: "Ayer te mantuviste cerca de tu máximo. Repite lo que funcionó: horarios regulares y porciones medidas.",
     protein: "Te faltaron {g} g de proteína. Suma huevo, yogur griego, pollo, pescado o legumbres en cada comida.",
     water: "Tomaste {n} de {target} vasos de agua. Deja un vaso a la vista y toma uno con cada comida.",
@@ -136,6 +141,12 @@ export const email = {
     morningBodyStreak: "{recipe}. Tu máximo de hoy: {kcal} kcal y llevas {n} días de racha.",
     eveningTitleName: "{name}, tu día en K-AI",
   },
+  /** Cenas de respaldo del correo de la noche. `light`: baja en carbohidratos y grasas. */
+  /** Comida y movimiento: títulos y respaldo sin IA. */
+  extras: {"foodTitle": "Ideas de comida", "exerciseTitle": "Movimiento", "exerciseNote": "Adáptalo a tu salud; si tienes alguna limitación, consulta a un profesional.", "protein": "150 g de pescado o pollo a la plancha con 2 tazas de ensalada.", "veg": "Un bol de crema de verduras casera y 1 huevo duro.", "dairy": "1 yogur natural sin azúcar con 1/2 taza de frutillas.", "legumes": "1 taza de lentejas guisadas con verduras.", "grains": "3/4 taza de arroz integral con 1 huevo y verduras salteadas.", "snack": "1 fruta y un puñado pequeño (20 g) de nueces.", "walkDay": "Caminata a paso cómodo de 20 a 30 minutos en algún momento del día.", "walkNight": "Caminata suave de 15 a 20 minutos después de cenar.", "stretch": "10 minutos de estiramientos suaves antes de dormir.", "strength": "15 a 20 minutos de fuerza suave: sentadillas a una silla y flexiones contra la pared, 2 series de 10.", "mobility": "10 minutos de movilidad de cadera, hombros y espalda."},
+  /** Sección de los últimos 3 días y su lectura sin IA. */
+  recent: {"title": "Últimos 3 días", "today": "hoy, parcial", "none": "sin registro", "line": "{kcal} de {target} kcal · proteína {p} g · carbohidratos {c} g · grasas {f} g · agua {w} · comidas {m}", "avg": "Promedio de {n} de {total} días completos con registro: {kcal} kcal · proteína {p} g · carbohidratos {c} g · grasas {f} g · agua {w}", "noAvg": "Sin días completos con registro: no hay promedio.", "few": "Con pocos días registrados todavía no veo un patrón; cada registro ayuda.", "protein": "En los últimos días con registro tu proteína promedió {avg} g (máximo {target} g): reparte una porción en cada comida.", "carbs": "En los últimos días con registro los carbohidratos promediaron {avg} g (máximo {target} g): da más espacio a las verduras.", "fat": "En los últimos días con registro las grasas promediaron {avg} g (máximo {target} g): prefiere preparaciones al horno o a la plancha.", "water": "En los últimos días con registro promediaste {avg} vasos de agua de {target}: deja una botella a la vista.", "steady": "Tus últimos días con registro se ven parejos: mantén lo que te acomoda."},
+  dinners: { light: {"title": "Pollo a la plancha con ensalada verde", "minutes": 20, "kcal": 320, "ingredients": ["120 g de pechuga de pollo", "2 tazas de hojas verdes", "1/2 pepino", "1 tomate", "1 cdta de aceite de oliva y limón"], "steps": ["Cocina el pollo a la plancha con sal y pimienta.", "Corta las verduras y mézclalas en un plato.", "Agrega el pollo y aliña con aceite y limón."]}, full: {"title": "Merluza con lentejas y verduras", "minutes": 25, "kcal": 520, "ingredients": ["150 g de merluza", "3/4 taza de lentejas cocidas", "1 taza de zapallo italiano", "1 zanahoria", "1 cda de aceite de oliva"], "steps": ["Saltea la zanahoria y el zapallo italiano.", "Agrega las lentejas y calienta.", "Cocina la merluza a la plancha y sírvela encima."]} },
   recipes: {
     lose: {"title": "Bowl de pollo, quinoa y verduras", "minutes": 20, "kcal": 420, "ingredients": ["120 g de pechuga de pollo", "1/2 taza de quinoa cocida", "1 taza de espinaca", "1/2 pepino", "6 tomates cherry", "1 cdta de aceite de oliva y limón"], "steps": ["Cocina el pollo a la plancha con sal y pimienta y córtalo en tiras.", "Pon la espinaca, la quinoa, el pepino y los tomates en un bowl.", "Agrega el pollo y aliña con aceite de oliva y limón."]},
     maintain: {"title": "Tostadas integrales con huevo y palta", "minutes": 10, "kcal": 480, "ingredients": ["2 rebanadas de pan integral", "2 huevos", "1/2 palta", "Tomate en rodajas", "1 fruta de temporada"], "steps": ["Tuesta el pan.", "Cocina los huevos revueltos o a la plancha.", "Arma las tostadas con palta, tomate y huevo; acompaña con la fruta."]},

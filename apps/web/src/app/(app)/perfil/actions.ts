@@ -55,15 +55,17 @@ export async function setDailyEmail(on: boolean) {
   revalidatePath("/perfil");
 }
 
-/** Solo admin: envía ahora el correo diario (resumen de ayer) a su propio correo, para probarlo. */
+/** Solo admin: se envía ahora los dos correos (resumen de ayer y avance de hoy), para probarlos. */
 export async function sendDigestNow(): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
   const e = (await getI18n()).t.profile.errors;
   if (user.role !== "admin") return { ok: false, error: e.adminOnly };
-  const { sendDigestTo } = await import("@/lib/digest");
+  const { sendDigestTo, sendEveningTo } = await import("@/lib/digest");
   const { addDays, todayIn } = await import("@/lib/dates");
   try {
-    const ok = await sendDigestTo(user, addDays(todayIn(user.timezone), -1));
+    const today = todayIn(user.timezone);
+    const morning = await sendDigestTo(user, addDays(today, -1));
+    const ok = (await sendEveningTo(user, today)) && morning;
     return ok ? { ok } : { ok, error: e.digestMissing };
   } catch { return { ok: false, error: e.digestFailed }; }
 }
@@ -73,11 +75,12 @@ export async function previewDigestNow(): Promise<{ ok: boolean; text?: string; 
   const user = await requireUser();
   const e = (await getI18n()).t.profile.errors;
   if (user.role !== "admin") return { ok: false, error: e.adminOnly };
-  const { previewDigestFor } = await import("@/lib/digest");
+  const { previewDigestFor, previewEveningFor } = await import("@/lib/digest");
   const { addDays, todayIn } = await import("@/lib/dates");
   try {
-    const p = await previewDigestFor(user, addDays(todayIn(user.timezone), -1));
-    return p ? { ok: true, ai: p.ai, text: `${p.subject}\n\n${p.text}` } : { ok: false, error: e.digestMissing };
+    const today = todayIn(user.timezone);
+    const [p, ev] = [await previewDigestFor(user, addDays(today, -1)), await previewEveningFor(user, today)];
+    return p && ev ? { ok: true, ai: p.ai && ev.ai, text: `${p.subject}\n\n${p.text}\n\n----------\n\n${ev.subject}\n\n${ev.text}` } : { ok: false, error: e.digestMissing };
   } catch { return { ok: false, error: e.digestFailed }; }
 }
 

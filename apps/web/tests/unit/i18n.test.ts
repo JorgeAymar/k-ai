@@ -29,7 +29,7 @@ describe("dictionaries", () => {
   it.each(["es", "en", "pt"] as const)("%s: every leaf is a non-empty string", (l) => {
     // leaves() marks non-string leaves as "<type>"; strings must be non-blank.
     // Excepción: las recetas de respaldo (email.recipes.*) llevan minutos y kcal numéricos.
-    const isRecipeNumber = (k: string, v: string) => /^email\.recipes\.\w+\.(minutes|kcal)$/.test(k) && v === "<number>";
+    const isRecipeNumber = (k: string, v: string) => /^email\.(recipes|dinners)\.\w+\.(minutes|kcal)$/.test(k) && v === "<number>";
     const bad = [...leaves(getDictFor(l))].filter(([k, v]) => !isRecipeNumber(k, v) && (!v.trim() || /^<(number|boolean|undefined|function|object|bigint|symbol)>$/.test(v))).map(([k]) => k);
     expect(bad).toEqual([]);
   });

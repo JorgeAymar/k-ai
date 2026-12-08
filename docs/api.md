@@ -155,7 +155,7 @@ Los mensajes de error están localizados.
 | GET | `/api/photo` | query `key` | Hace de proxy a vision `/v1/photo` (webp, privada, 5 min). `404` ante cualquier falla. |
 | GET | `/api/avatar` | ninguna (la UI agrega `?v=<avatarUpdatedAt>` para invalidar la caché) | Hace de proxy a vision `/v1/avatar`. `cache-control: private, max-age=86400`. |
 | GET | `/api/export` | ninguna | Descarga de un archivo JSON `{ exported_at, account: { email, name, timezone, created_at, consent_version, photo_retention }, profile, meals }`. Escribe el evento de auditoría `export`. |
-| POST | `/api/cron/daily-digest` | cabecera `Authorization: Bearer <CRON_SECRET>` | `{ candidates, sent, skipped, failed }`. Devuelve `401` si `CRON_SECRET` tiene menos de 32 caracteres o no coincide (comparación en tiempo constante). Ruta pública (sin sesión). |
+| POST | `/api/cron/daily-digest` | cabecera `Authorization: Bearer <CRON_SECRET>` | `{ candidates, sent, skipped, failed, eveningSent, eveningFailed }`. Devuelve `401` si `CRON_SECRET` tiene menos de 32 caracteres o no coincide (comparación en tiempo constante). Ruta pública (sin sesión). |
 | POST | `/api/cron/photo-retention` | igual | `{ photos: { users, cleared, deleted, failed }, purged: { sessions, loginTokens, audit } }`. Retención de fotos de 30 días y limpieza de filas vencidas (ver [architecture.md](architecture.md#contenedor-cron)). Mismas reglas de autenticación. |
 | GET | `/api/admin/activity` | filtros de la vista de actividad | CSV del registro de actividad (máximo 10 000 filas). Solo administradores; responde `404` al resto. Ver [traceability.md](traceability.md). |
 
@@ -196,7 +196,7 @@ Las server actions se ejecutan con la cookie de sesión. Cada una llama a `requi
 | `setRetention(v)` | `none \| 30d \| forever` → `auth.users.photo_retention` |
 | `setLocale(l)` | Actualiza `auth.users.locale` y la cookie `kai_lang`. |
 | `setDailyEmail(on)` | Activa o desactiva `daily_email`. Evento de auditoría `daily_email_on` o `daily_email_off`. |
-| `sendDigestNow()` | Solo administradores. Envía el correo diario de ayer a la dirección del propio administrador. |
+| `sendDigestNow()` | Solo administradores. Envía los correos de la mañana (ayer) y de la noche (hoy) a la dirección del propio administrador. |
 | `savePushSubscription(sub)` / `removePushSubscription(endpoint)` | (en `perfil/push-actions.ts`) Guardan o quitan la suscripción push del dispositivo en `auth.push_subscriptions` (máximo 10 por persona, solo `https`). Auditoría `push_on` / `push_off`. |
 | `updateName(name)` | De 1 a 40 caracteres. |
 | `closeSessions(all)` | Borra las demás sesiones del usuario, o todas (y luego cierra la sesión). |

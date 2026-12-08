@@ -47,8 +47,8 @@ export const email: typeof es = {
     installLabel: "Install the app:",
     installBody: "on your phone, open {host} and choose “Add to Home Screen”.",
     open: "Open K-AI",
-    morningTitle: "Every morning",
-    morningBody: "Every morning we'll send you yesterday's summary, 3 tips and a healthy recipe made for your goal. You can turn it off in Profile.",
+    morningTitle: "Every morning and evening",
+    morningBody: "In the morning we'll send you yesterday's summary, 3 tips and a healthy recipe made for your goal; in the evening, today's progress. You can turn them off in Profile.",
     footer: "You received this email because you created a K-AI account. Your data is private and only you can see it. K-AI is not a substitute for advice from a health professional.",
     disclaimer: "K-AI is not a substitute for advice from a health professional.",
   },
@@ -70,14 +70,15 @@ export const email: typeof es = {
     water: "Water",
     glassOne: "glass",
     glassMany: "glasses",
-    target: "target {v}",
+    target: "max {v}",
+    of: "of {v}",
     subjectNoData: "Your healthy plan and recipe for today",
     subjectStreak: "Your summary for yesterday: {kcal} of {target} kcal · {n}-day streak",
     weekTitle: "Your week in numbers",
     weekKcal: "kcal per day",
     weekDays: "days logged",
     weekProtein: "g of protein per day",
-    targetsToday: "Today: max {kcal} kcal · {protein} g protein goal · {water} glasses of water",
+    targetsToday: "Today: max {kcal} kcal · {protein} g protein max · {water} glasses of water",
     tipsTitle: "Tips for today",
     recipeTitle: "Healthy recipe of the day",
     recipeFor: "Made for your goal: {goal}",
@@ -91,7 +92,11 @@ export const email: typeof es = {
     unsubLink: "Unsubscribe",
     unsubOr: "or change it in Profile.",
   },
+  /** Correo de la noche (avance de hoy); pie y baja se comparten con `digest`. */
+  evening: {"subject": "Your day so far: {kcal} kcal (max {target})", "subjectNoData": "Shall we log your day?", "summaryOf": "your progress for {date}", "mealsTitle": "Meals logged", "types": {"breakfast": "Breakfast", "lunch": "Lunch", "once": "Afternoon meal", "dinner": "Dinner", "snack": "Snack"}, "tipsTitle": "For the rest of the day", "noData": "No meals logged yet today. Add them whenever you like: a photo is enough.", "recipeTitle": "Healthy dinner recipe"},
   rules: {
+    headlineLow: "Here is what you logged",
+    evening: {"headlineDefault": "Here is your day so far", "headlineNoMeals": "You can still log your day", "headlineOver": "One day doesn't define your week", "noMeals": "Log what you ate today when you can: a photo is enough, no rush.", "low": "You have {kcal} kcal logged today (max {target}). If something is missing, add it, and try not to skip meals.", "over": "You are at {kcal} kcal today, over your max of {target}. No need to compensate or skip meals: pick your plan back up tomorrow.", "protein": "You are at {g} g of protein (max {target} g). If dinner is still ahead, you could include eggs, fish, chicken or legumes.", "dinner": "You are at {kcal} of {target} kcal. If dinner is still ahead, combine vegetables, protein and a portion of carbs.", "water": "You are at {n} of {target} glasses of water: keep one nearby for the rest of the day.", "carbsOver": "You are over your carbs max ({g} of {target} g): leave bread, rice, pasta and potatoes out of dinner, and favor vegetables and lean protein.", "fatOver": "You are over your fat max ({g} of {target} g): grill or steam, with little oil.", "light": "For dinner, a plate of vegetables with a portion of lean protein is a good option.", "calm": "Have dinner calmly and leave some time before going to bed."},
     plate: {
       lose: "At lunch and dinner, fill half the plate with vegetables, a quarter with protein and a quarter with carbs.",
       maintain: "Build plates with vegetables, protein and whole grains, and keep fruit handy for snacks.",
@@ -99,7 +104,7 @@ export const email: typeof es = {
     },
     noMeals: "You did not log any meals yesterday. Today, try to log at least breakfast and lunch: a photo is enough.",
     over: "Yesterday you ended {kcal} kcal above your max. Today, vegetables and lean protein can help.",
-    under: "Yesterday you ate well below your maximum. Eating too little is hard to sustain: add a protein snack mid-afternoon.",
+    under: "Yesterday's log ended well below your max. If something is missing, add it, and try not to skip meals.",
     onTarget: "Yesterday you stayed close to your maximum. Repeat what worked: regular times and measured portions.",
     protein: "You were {g} g short on protein. Add eggs, Greek yogurt, chicken, fish or legumes to each meal.",
     water: "You drank {n} of {target} glasses of water. Keep a glass in sight and drink one with each meal.",
@@ -135,6 +140,12 @@ export const email: typeof es = {
     morningBodyStreak: "{recipe}. Your max today: {kcal} kcal, and you are on a {n}-day streak.",
     eveningTitleName: "{name}, your day in K-AI",
   },
+  /** Cenas de respaldo del correo de la noche. `light`: baja en carbohidratos y grasas. */
+  /** Comida y movimiento: títulos y respaldo sin IA. */
+  extras: {"foodTitle": "Food ideas", "exerciseTitle": "Movement", "exerciseNote": "Adapt it to your health; if you have any limitation, ask a professional.", "protein": "150 g of grilled fish or chicken with 2 cups of salad.", "veg": "A bowl of homemade vegetable soup and 1 boiled egg.", "dairy": "1 plain unsweetened yogurt with 1/2 cup of strawberries.", "legumes": "1 cup of stewed lentils with vegetables.", "grains": "3/4 cup of brown rice with 1 egg and sauteed vegetables.", "snack": "1 piece of fruit and a small handful (20 g) of walnuts.", "walkDay": "A comfortable-pace walk of 20 to 30 minutes at some point in the day.", "walkNight": "An easy 15 to 20 minute walk after dinner.", "stretch": "10 minutes of gentle stretching before bed.", "strength": "15 to 20 minutes of gentle strength: chair squats and wall push-ups, 2 sets of 10.", "mobility": "10 minutes of hip, shoulder and back mobility."},
+  /** Sección de los últimos 3 días y su lectura sin IA. */
+  recent: {"title": "Last 3 days", "today": "today, partial", "none": "no record", "line": "{kcal} of {target} kcal · protein {p} g · carbs {c} g · fat {f} g · water {w} · meals {m}", "avg": "Average of {n} of {total} complete days with records: {kcal} kcal · protein {p} g · carbs {c} g · fat {f} g · water {w}", "noAvg": "No complete days with records: no average.", "few": "With few days logged I cannot see a pattern yet; every entry helps.", "protein": "On recent logged days your protein averaged {avg} g (max {target} g): spread a portion across each meal.", "carbs": "On recent logged days carbs averaged {avg} g (max {target} g): give vegetables more room.", "fat": "On recent logged days fat averaged {avg} g (max {target} g): prefer baked or grilled dishes.", "water": "On recent logged days you averaged {avg} glasses of water out of {target}: keep a bottle in sight.", "steady": "Your recent logged days look steady: keep what works for you."},
+  dinners: { light: {"title": "Grilled chicken with green salad", "minutes": 20, "kcal": 320, "ingredients": ["120 g chicken breast", "2 cups leafy greens", "1/2 cucumber", "1 tomato", "1 tsp olive oil and lemon"], "steps": ["Grill the chicken with salt and pepper.", "Chop the vegetables and toss them on a plate.", "Add the chicken and dress with oil and lemon."]}, full: {"title": "Hake with lentils and vegetables", "minutes": 25, "kcal": 520, "ingredients": ["150 g hake", "3/4 cup cooked lentils", "1 cup zucchini", "1 carrot", "1 tbsp olive oil"], "steps": ["Saute the carrot and zucchini.", "Add the lentils and heat through.", "Grill the hake and serve it on top."]} },
   recipes: {
     lose: {"title": "Chicken, quinoa and veggie bowl", "minutes": 20, "kcal": 420, "ingredients": ["4 oz (120 g) chicken breast", "1/2 cup cooked quinoa", "1 cup spinach", "1/2 cucumber", "6 cherry tomatoes", "1 tsp olive oil and lemon"], "steps": ["Grill the chicken with salt and pepper and slice it.", "Add spinach, quinoa, cucumber and tomatoes to a bowl.", "Top with the chicken and dress with olive oil and lemon."]},
     maintain: {"title": "Whole-grain toast with egg and avocado", "minutes": 10, "kcal": 480, "ingredients": ["2 slices whole-grain bread", "2 eggs", "1/2 avocado", "Sliced tomato", "1 piece of seasonal fruit"], "steps": ["Toast the bread.", "Scramble or fry the eggs.", "Top the toast with avocado, tomato and egg; serve with the fruit."]},

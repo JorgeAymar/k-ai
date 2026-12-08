@@ -1,5 +1,5 @@
 import { cronAuthorized } from "@/lib/cron-auth";
-import { runDailyDigest } from "@/lib/digest";
+import { runDailyDigest, runEveningEmail } from "@/lib/digest";
 import { audit, errorCode } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -10,13 +10,15 @@ export async function POST(req: Request) {
     await audit(null, "cron_denied", undefined, { outcome: "denied", meta: { path: "/api/cron/daily-digest" } });
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
-  let r: Awaited<ReturnType<typeof runDailyDigest>>;
+  let r: Awaited<ReturnType<typeof runDailyDigest>> & { eveningSent: number; eveningFailed: number };
   try {
-    r = await runDailyDigest();
+    const morning = await runDailyDigest();
+    const evening = await runEveningEmail();
+    r = { ...morning, eveningSent: evening.sent, eveningFailed: evening.failed };
   } catch (e) {
     await audit(null, "cron_digest", undefined, { outcome: "error", meta: { error: errorCode(e) } });
     throw e;
   }
-  await audit(null, "cron_digest", undefined, { outcome: r.failed ? "error" : "ok", meta: r });
+  await audit(null, "cron_digest", undefined, { outcome: r.failed || r.eveningFailed ? "error" : "ok", meta: r });
   return Response.json(r);
 }

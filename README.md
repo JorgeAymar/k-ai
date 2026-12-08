@@ -121,7 +121,7 @@ Start from [.env.example](.env.example). Locally, the setup scripts copy only th
 | `CHAT_HISTORY_ENABLED`, `CHAT_HISTORY_RETENTION_DAYS`, `CHAT_HISTORY_MAX_CONVERSATIONS` | `true`, 180, 100 | Chat history |
 | `WEB_SEARCH_ENABLED`, `SEARXNG_BASE_URL` | `false`, none | Assistant web search (SearXNG if set, else Ollama) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | | Push notifications |
-| `DIGEST_HOUR`, `PUSH_MORNING_HOUR`, `PUSH_EVENING_HOUR` | 8, 8, 20 | Local send hours |
+| `DIGEST_HOUR`, `EVENING_EMAIL_HOUR`, `PUSH_MORNING_HOUR`, `PUSH_EVENING_HOUR` | 8, 20, 8, 20 | Local send hours (morning and evening email, push) |
 | `BACKUP_CODE_ENABLED`, `BACKUP_CODE_TTL_MINUTES` | `true`, 15 | Admin backup codes |
 | `AUDIT_RETENTION_DAYS` | 365 | Activity log retention |
 

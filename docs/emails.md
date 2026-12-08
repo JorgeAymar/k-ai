@@ -16,6 +16,7 @@ Las plantillas están en `apps/web/src/lib/mail.ts`:
 | `sendAccessGranted(email, link, from, locale)` | `authorizePerson` del administrador (si se indica "avisarle por correo") | "te dieron acceso", quién autorizó, "entra con tu correo" y un botón a `$APP_URL/login`; **sin código**; foto de cabecera `invite.jpg` | el idioma del administrador que autoriza | devuelve `false`; el administrador avisa a mano |
 | `sendWelcome(email, name, kcal)` | primera vez que se completa el onboarding (`saveOnboarding`, cuando `consent_at` estaba vacío) | 3 pasos (escanear, revisar, objetivo con las kcal diarias y semanales), sugerencia de instalación, nota sobre el correo de la mañana | idioma guardado del usuario | devuelve `false` (con `APP_ENV=dev` registra una línea). Nunca bloquea el onboarding. |
 | `sendDailyDigest(...)` | cron diario, o "Enviar prueba" del administrador | kcal de ayer frente al objetivo (resaltadas si se excede), número de comidas, kcal de la semana frente al límite semanal, racha, proteínas, carbohidratos, grasas y agua frente a los objetivos, 3 consejos, botón "abrir app", aviso legal, enlace para darse de baja, encabezado `List-Unsubscribe` | idioma guardado del usuario | devuelve `false` (con `APP_ENV=dev` registra los consejos) |
+| `sendEveningEmail(...)` | cron (20:00 locales), o "Enviar prueba" del administrador | kcal de hoy frente al máximo, proteína, carbohidratos, grasas, agua, comidas por tipo, total de comidas, semana frente al máximo, nota, exactamente 3 recomendaciones, receta de cena, mismo pie y baja | idioma guardado del usuario | devuelve `false` |
 
 Fallos de envío:
 
@@ -29,7 +30,7 @@ La lógica está en `apps/web/src/lib/digest.ts`.
 ### Programación
 
 1. El contenedor `cron` llama a `POST /api/cron/daily-digest` cada `CRON_DIGEST_EVERY_MIN` minutos (por defecto 5) con `Authorization: Bearer $CRON_SECRET`. La ruta rechaza secretos de menos de 32 caracteres y compara en tiempo constante.
-2. `runDailyDigest()` selecciona a los usuarios candidatos: `status = active`, `daily_email = true`, `consent_at IS NOT NULL`.
+2. `runDailyDigest()` selecciona a los usuarios candidatos: `status = active`, `daily_email = true`, `consent_at IS NOT NULL`, `last_login_at IS NOT NULL`.
 3. Para cada usuario, en **su propia zona horaria**:
    - solo se envía entre las `DIGEST_HOUR`:00 y las `DIGEST_HOUR`:59 hora local (env, por defecto **8**; el cron revisa cada 5 min). Si ese día no sale dentro de esa hora, no se envía;
    - se omite si `last_digest_on >= today`.
@@ -41,7 +42,14 @@ La lógica está en `apps/web/src/lib/digest.ts`.
    - La zona horaria de la cuenta se actualiza sola con la del teléfono al abrir la app (`TzSync`), para que las 8:00 sean las de la persona.
    - La URL para darse de baja es `$APP_URL/baja?t=<token>`.
 6. Si el envío lanza un error, `last_digest_on` vuelve a su valor anterior, así que la siguiente ejecución (5 minutos después) lo reintenta, siempre dentro de la hora de envío. Si `sendDigestTo` devuelve `false` (sin perfil o sin SMTP), el día queda reclamado.
-7. La respuesta es `{ candidates, sent, skipped, failed }`, que el contenedor cron registra.
+7. La respuesta es `{ candidates, sent, skipped, failed, eveningSent, eveningFailed }`, que el contenedor cron registra.
+
+### Correo de la noche
+
+- La misma ruta del cron llama después a `runEveningEmail()`: misma elegibilidad y preferencia (`daily_email` controla los dos), ventana `EVENING_EMAIL_HOUR`:00-59 local (por defecto 20), una vez por día local (`last_evening_email_on`, migración `0019`), reclamo atómico y liberación si falla.
+- `summaryFor(user, today, "evening")` agrega `moment` y `mealsByType` (los hábitos y el peso se calculan hasta ayer, porque hoy está a medias; todo con el JWT de cada persona, sin texto compartido ni en caché entre usuarios). vision-svc usa `EVENING_PROMPTS`; respaldo: `eveningRuleTips` (3 recomendaciones y una cena de `email.dinners`). Si un macro ya superó su máximo, el prompt prohíbe alimentos ricos en él; además `dinnerFits` descarta la receta de la IA que no calce con las kcal restantes o los use, y se usa la cena ligera.
+- Con muy poco registrado (menos del 70 % del máximo) el titular es fijo y neutro, en ambos correos. Los miles se formatean según el idioma (`groupNumbers`), también en el texto de la IA.
+- Auditoría: `email_evening`.
 
 ### Qué recibe la IA
 
@@ -64,13 +72,21 @@ Nunca recibe un nombre, correo ni foto (`DaySummary` en `packages/contracts/src/
 
 ### Pruebas
 
-- Un administrador puede enviarse a sí mismo el correo diario de ayer con Perfil → Correo diario → "Enviar prueba" (`sendDigestNow`).
+- Un administrador puede enviarse a sí mismo los dos correos (ayer y hoy) con Perfil → Correo diario → "Enviar prueba" (`sendDigestNow`).
 - En producción también puedes lanzar una ejecución a mano (solo envía a los usuarios cuya ventana local está abierta y que no han recibido el correo de hoy):
 
   ```bash
   docker compose -p k-ai -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env \
     exec cron node -e "fetch('http://web:3000/api/cron/daily-digest',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(console.log)"
   ```
+
+## Últimos 3 días (mañana y noche)
+
+Cada correo muestra kcal frente al máximo, macros, agua y comidas por día (mañana: los 3 que terminan ayer; noche: los 2 previos y hoy marcado como parcial). Un día sin comidas dice "sin registro"; el promedio usa solo días completos con registro e indica cuántos. La IA y el respaldo analizan ese patrón (`recent`, `recentAvg`) sin concluir nada de días sin datos. De noche no se envían las horas típicas de los hábitos, para que no se atribuyan a hoy.
+
+## Comida y movimiento (mañana y noche)
+
+Ambos correos tienen la sección "Ideas de comida" (platos y porciones, aparte de la receta) y "Movimiento" (1 o 2 actividades suaves con duración y una nota para adaptarlo a su salud). La IA las devuelve en `foods` y `exercise`; si faltan, hablan de quemar o compensar, o (de noche) usan un macro ya superado, se usa `fallbackExtras`.
 
 ## Notas sobre SMTP
 

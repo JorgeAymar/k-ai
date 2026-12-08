@@ -45,19 +45,19 @@ describe("buildPushMessage", () => {
     const m = buildPushMessage("morning", { ...base, lang });
     expect(m.title).toBe(d.push.morningTitle);
     expect(m.body).toContain(d.recipes.lose.title);
-    expect(m.body).toContain("2000");
+    expect(m.body).toContain(lang === "en" ? "2,000" : "2.000");
     expect(m.tag).toBe("kai-morning");
     expect(m.url).toBe("/");
   });
   it("noche: kcal y agua de hoy frente a la meta", () => {
     const m = buildPushMessage("evening", { ...base, lang: "es" });
-    expect(m.body).toContain("1500 de 2000 kcal");
+    expect(m.body).toContain("1.500 de 2.000 kcal");
     expect(m.body).toContain("5 de 8 vasos");
     expect(m.tag).toBe("kai-evening");
   });
   it("noche sin comidas: texto propio que invita a registrar", () => {
     const m = buildPushMessage("evening", { ...base, meals: 0, kcal: 0, lang: "en" });
-    expect(m.body).toBe(getDictFor("en").email.push.eveningNone.replace("{target}", "2000"));
+    expect(m.body).toBe(getDictFor("en").email.push.eveningNone.replace("{target}", "2,000"));
   });
   it("sin lang usa el idioma por defecto y no deja marcadores sin reemplazar", () => {
     for (const slot of ["morning", "evening"] as const) expect(buildPushMessage(slot, base).body).not.toMatch(/[{}]/);

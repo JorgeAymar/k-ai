@@ -47,8 +47,8 @@ export const email: typeof es = {
     installLabel: "Instale o app:",
     installBody: "no seu celular, abra {host} e escolha «Adicionar à Tela de Início».",
     open: "Abrir o K-AI",
-    morningTitle: "Toda manhã",
-    morningBody: "Toda manhã enviaremos um resumo de ontem, 3 recomendações e uma receita saudável pensada para o seu objetivo. Você pode desativar em Perfil.",
+    morningTitle: "Toda manhã e toda noite",
+    morningBody: "De manhã enviaremos o resumo de ontem, 3 recomendações e uma receita saudável pensada para o seu objetivo; à noite, o progresso de hoje. Você pode desativar em Perfil.",
     footer: "Você recebeu este e-mail porque criou sua conta no K-AI. Seus dados são privados e só você os vê. O K-AI não substitui a orientação de um profissional de saúde.",
     disclaimer: "O K-AI não substitui a orientação de um profissional de saúde.",
   },
@@ -70,14 +70,15 @@ export const email: typeof es = {
     water: "Água",
     glassOne: "copo",
     glassMany: "copos",
-    target: "meta {v}",
+    target: "máximo {v}",
+    of: "de {v}",
     subjectNoData: "Seu plano e receita saudável de hoje",
     subjectStreak: "Seu resumo de ontem: {kcal} de {target} kcal · sequência de {n} dias",
     weekTitle: "Sua semana em números",
     weekKcal: "kcal por dia",
     weekDays: "dias com registro",
     weekProtein: "g de proteína por dia",
-    targetsToday: "Hoje: máximo de {kcal} kcal · meta de {protein} g de proteína · {water} copos de água",
+    targetsToday: "Hoje: máximo de {kcal} kcal · máximo de {protein} g de proteína · {water} copos de água",
     tipsTitle: "Recomendações para hoje",
     recipeTitle: "Receita saudável do dia",
     recipeFor: "Pensada para o seu objetivo: {goal}",
@@ -91,7 +92,11 @@ export const email: typeof es = {
     unsubLink: "Cancelar inscrição",
     unsubOr: "ou altere no Perfil.",
   },
+  /** Correo de la noche (avance de hoy); pie y baja se comparten con `digest`. */
+  evening: {"subject": "Seu dia até agora: {kcal} kcal (máximo {target})", "subjectNoData": "Vamos registrar o seu dia?", "summaryOf": "seu progresso de {date}", "mealsTitle": "Refeições registradas", "types": {"breakfast": "Café da manhã", "lunch": "Almoço", "once": "Lanche da tarde", "dinner": "Jantar", "snack": "Lanche"}, "tipsTitle": "Para o resto do dia", "noData": "Ainda não há refeições registradas hoje. Anote quando quiser: uma foto basta.", "recipeTitle": "Receita saudável para o jantar"},
   rules: {
+    headlineLow: "Veja o que você registrou",
+    evening: {"headlineDefault": "Veja o seu dia até agora", "headlineNoMeals": "Você ainda pode registrar o seu dia", "headlineOver": "Um dia não define sua semana", "noMeals": "Registre o que comeu hoje quando puder: uma foto basta, sem pressa.", "low": "Hoje você registrou {kcal} kcal (máximo {target}). Se falta algo, complete, e tente não pular refeições.", "over": "Hoje você está com {kcal} kcal, acima do máximo de {target}. Não precisa compensar nem pular refeições: amanhã retoma o plano.", "protein": "Você está com {g} g de proteína (máximo {target} g). Se ainda falta o jantar, pode incluir ovo, peixe, frango ou leguminosas.", "dinner": "Você está com {kcal} de {target} kcal. Se ainda falta o jantar, combine verduras, proteína e uma porção de carboidratos.", "water": "Você está com {n} de {target} copos de água: deixe um por perto no resto do dia.", "carbsOver": "Você passou do máximo de carboidratos ({g} de {target} g): deixe pão, arroz, massa e batata fora do jantar e prefira verduras e proteína magra.", "fatOver": "Você passou do máximo de gorduras ({g} de {target} g): grelhe ou cozinhe no vapor, com pouco óleo.", "light": "No jantar, um prato de verduras com uma porção de proteína magra é uma boa opção.", "calm": "Jante com calma e deixe um tempo antes de dormir."},
     plate: {
       lose: "No almoço e no jantar, encha metade do prato com verduras, um quarto com proteína e um quarto com carboidratos.",
       maintain: "Monte pratos com verduras, proteína e carboidratos integrais, e deixe frutas à mão para o lanche.",
@@ -99,7 +104,7 @@ export const email: typeof es = {
     },
     noMeals: "Ontem você não registrou refeições. Hoje, tente registrar pelo menos o café da manhã e o almoço: uma foto basta.",
     over: "Ontem você ficou {kcal} kcal acima do máximo. Hoje, verduras e proteína magra ajudam.",
-    under: "Ontem você comeu bem abaixo do seu máximo. Comer muito pouco é difícil de manter: inclua um lanche com proteína no meio da tarde.",
+    under: "Ontem o registro ficou bem abaixo do seu máximo. Se faltou anotar algo, complete, e tente não pular refeições.",
     onTarget: "Ontem você ficou perto do seu máximo. Repita o que funcionou: horários regulares e porções medidas.",
     protein: "Faltaram {g} g de proteína. Inclua ovo, iogurte grego, frango, peixe ou leguminosas em cada refeição.",
     water: "Você tomou {n} de {target} copos de água. Deixe um copo à vista e tome um a cada refeição.",
@@ -135,6 +140,12 @@ export const email: typeof es = {
     morningBodyStreak: "{recipe}. Seu máximo de hoje: {kcal} kcal e você está com {n} dias de sequência.",
     eveningTitleName: "{name}, seu dia no K-AI",
   },
+  /** Cenas de respaldo del correo de la noche. `light`: baja en carbohidratos y grasas. */
+  /** Comida y movimiento: títulos y respaldo sin IA. */
+  extras: {"foodTitle": "Ideias de comida", "exerciseTitle": "Movimento", "exerciseNote": "Adapte à sua saúde; se tiver alguma limitação, consulte um profissional.", "protein": "150 g de peixe ou frango grelhado com 2 xícaras de salada.", "veg": "Uma tigela de creme de legumes caseiro e 1 ovo cozido.", "dairy": "1 iogurte natural sem açúcar com 1/2 xícara de morangos.", "legumes": "1 xícara de lentilhas ensopadas com legumes.", "grains": "3/4 xícara de arroz integral com 1 ovo e legumes salteados.", "snack": "1 fruta e um punhado pequeno (20 g) de nozes.", "walkDay": "Caminhada em ritmo confortável de 20 a 30 minutos em algum momento do dia.", "walkNight": "Caminhada leve de 15 a 20 minutos depois do jantar.", "stretch": "10 minutos de alongamento suave antes de dormir.", "strength": "15 a 20 minutos de força leve: agachamento na cadeira e flexão na parede, 2 séries de 10.", "mobility": "10 minutos de mobilidade de quadril, ombros e costas."},
+  /** Sección de los últimos 3 días y su lectura sin IA. */
+  recent: {"title": "Últimos 3 dias", "today": "hoje, parcial", "none": "sem registro", "line": "{kcal} de {target} kcal · proteína {p} g · carboidratos {c} g · gorduras {f} g · água {w} · refeições {m}", "avg": "Média de {n} de {total} dias completos com registro: {kcal} kcal · proteína {p} g · carboidratos {c} g · gorduras {f} g · água {w}", "noAvg": "Sem dias completos com registro: não há média.", "few": "Com poucos dias registrados ainda não vejo um padrão; cada registro ajuda.", "protein": "Nos últimos dias com registro sua proteína ficou em média {avg} g (máximo {target} g): distribua uma porção em cada refeição.", "carbs": "Nos últimos dias com registro os carboidratos ficaram em média {avg} g (máximo {target} g): dê mais espaço às verduras.", "fat": "Nos últimos dias com registro as gorduras ficaram em média {avg} g (máximo {target} g): prefira assados ou grelhados.", "water": "Nos últimos dias com registro você tomou em média {avg} copos de água de {target}: deixe uma garrafa à vista.", "steady": "Seus últimos dias com registro estão equilibrados: mantenha o que funciona."},
+  dinners: { light: {"title": "Frango grelhado com salada verde", "minutes": 20, "kcal": 320, "ingredients": ["120 g de peito de frango", "2 xícaras de folhas verdes", "1/2 pepino", "1 tomate", "1 colher de chá de azeite e limão"], "steps": ["Grelhe o frango com sal e pimenta.", "Corte as verduras e misture num prato.", "Junte o frango e tempere com azeite e limão."]}, full: {"title": "Merluza com lentilhas e legumes", "minutes": 25, "kcal": 520, "ingredients": ["150 g de merluza", "3/4 xícara de lentilhas cozidas", "1 xícara de abobrinha", "1 cenoura", "1 colher de sopa de azeite"], "steps": ["Refogue a cenoura e a abobrinha.", "Junte as lentilhas e aqueça.", "Grelhe a merluza e sirva por cima."]} },
   recipes: {
     lose: {"title": "Bowl de frango, quinoa e legumes", "minutes": 20, "kcal": 420, "ingredients": ["120 g de peito de frango", "1/2 xícara de quinoa cozida", "1 xícara de espinafre", "1/2 pepino", "6 tomates-cereja", "1 col. chá de azeite e limão"], "steps": ["Grelhe o frango com sal e pimenta e corte em tiras.", "Coloque o espinafre, a quinoa, o pepino e os tomates num bowl.", "Junte o frango e tempere com azeite e limão."]},
     maintain: {"title": "Torradas integrais com ovo e abacate", "minutes": 10, "kcal": 480, "ingredients": ["2 fatias de pão integral", "2 ovos", "1/2 abacate", "Tomate em rodelas", "1 fruta da estação"], "steps": ["Torre o pão.", "Faça os ovos mexidos ou na frigideira.", "Monte as torradas com abacate, tomate e ovo; acompanhe com a fruta."]},

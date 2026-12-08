@@ -33,6 +33,17 @@ export const DaySummary = z.object({
   lang: z.enum(["es", "en", "pt"]).optional(),
   /** Hábitos de los últimos 7 días (opcional: los llamadores antiguos siguen siendo válidos). */
   habits: Habits.optional(),
+  /** "evening": correo de la noche (avance de HOY). Sin valor: resumen de AYER por la mañana. */
+  moment: z.enum(["morning", "evening"]).optional(),
+  /** Últimos 3 días, del más antiguo al más reciente; `partial` = hoy aún en curso. */
+  recent: z.array(z.object({
+    date: z.string().max(10), partial: z.boolean(), logged: z.boolean(),
+    kcal: z.number().min(0), proteinG: z.number().min(0), carbsG: z.number().min(0), fatG: z.number().min(0), water: z.number().min(0), meals: z.number().int().min(0),
+  })).max(3).optional(),
+  /** Promedios solo de días completos con registro. */
+  recentAvg: z.object({ daysWithData: z.number().int().min(0).max(3), completeDays: z.number().int().min(0).max(3), kcal: z.number(), proteinG: z.number(), carbsG: z.number(), fatG: z.number(), water: z.number() }).optional(),
+  /** Comidas registradas en el día, por tipo (solo conteos). */
+  mealsByType: z.object({ breakfast: z.number().int().min(0), lunch: z.number().int().min(0), once: z.number().int().min(0), dinner: z.number().int().min(0), snack: z.number().int().min(0) }).optional(),
 });
 export type DaySummary = z.infer<typeof DaySummary>;
 
@@ -50,6 +61,10 @@ export const DailyTips = z.object({
   headline: z.string().min(3).max(120),
   tips: z.array(z.string().min(5).max(280)).min(1).max(4),
   recipe: Recipe.optional(),
+  /** Sugerencias de comida (platos y porciones), además de la receta. */
+  foods: z.array(z.string().min(5).max(280)).max(4).optional(),
+  /** Actividades suaves con duración; nunca como compensación por lo comido. */
+  exercise: z.array(z.string().min(5).max(280)).max(3).optional(),
   /** true si los consejos los escribió la IA; false si son el respaldo por reglas (lo agrega el servicio/web). */
   ai: z.boolean().optional(),
 });
