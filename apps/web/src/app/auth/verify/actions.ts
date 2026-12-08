@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { db, authSchema } from "@/lib/db";
 import { sha256 } from "@/lib/crypto";
 import { lockLeftMs, userForToken } from "@/lib/login";
-import { audit, createSession } from "@/lib/session";
+import { createSession } from "@/lib/session";
+import { audit } from "@/lib/audit";
 
 const { loginTokens, users } = authSchema;
 
@@ -18,19 +19,21 @@ export async function verifyLogin(form: FormData) {
     )).returning();
     if (!lt) return null;
     // Cuenta bloqueada al canjear (aunque el enlace se emitiera antes del bloqueo): el enlace queda gastado
-    // y no abre sesión. Mismo texto que el bloqueo por contraseña o código.
+    // y no abre sesión. Mismo texto que el bloqueo por código.
     const [u] = await tx.select({ lockedUntil: users.lockedUntil }).from(users).where(eq(users.email, lt.email)).limit(1);
     const lockLeft = lockLeftMs(u?.lockedUntil);
     if (lockLeft > 0) return { lockLeft };
     const userId = await userForToken(tx, lt, tz);
     return userId ? { userId } : null;
   });
+  if (!r || "lockLeft" in r) {
+    await audit(null, "login_failed", undefined, { outcome: "denied", meta: { method: "link", reason: r ? "locked" : "expired" } });
+  }
   if (r && "lockLeft" in r) redirect(`/login?error=locked&m=${Math.ceil(r.lockLeft / 60_000)}`);
   if (!r) redirect("/login?error=expired");
   const { userId } = r;
   await createSession(userId);
   await audit(userId, "login");
-  // El enlace confirma el correo: entra directo (solo "¿Olvidaste tu contraseña?" lleva a crear una).
-  await db.update(users).set({ lastLoginAt: new Date(), mustChangePassword: false }).where(eq(users.id, userId));
-  redirect(form.get("p") === "reset" ? "/crear-clave" : "/");
+  await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, userId));
+  redirect("/");
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { HistoryBack } from "@/components/history-back";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,8 +13,8 @@ export default async function Politica() {
   return (
     <main className="space-y-5 px-6 pb-10 pt-[max(env(safe-area-inset-top),1.25rem)] text-[15px] leading-relaxed">
       <header className="flex items-center gap-2">
-        <Link href="/" aria-label={t.common.back} className="-ml-2 grid size-11 place-items-center"><ArrowLeft /></Link>
-        <h1 className="font-display text-xl font-bold">{p.title}</h1>
+        <HistoryBack label={t.common.back} />
+        <h1 className="min-w-0 title">{p.title}</h1>
       </header>
       <p className="text-sm text-ink-muted">{p.version}</p>
       {Object.entries(p.sections).map(([k, s]) => <Sec key={k} t={s.t}>{s.b}</Sec>)}

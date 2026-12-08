@@ -1,64 +1,39 @@
 "use server";
-import { and, eq, isNull } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, authSchema } from "@/lib/db";
-import { inviteCode, sha256 } from "@/lib/crypto";
-import { audit, requireAdmin } from "@/lib/session";
-import { sendInvite } from "@/lib/mail";
+import { requireAdmin } from "@/lib/session";
+import { audit, errorCode } from "@/lib/audit";
+import { anonymizeAudit } from "@/lib/audit-db";
+import { createLoginCode, backupCodeEnabled, backupCodeTtlMinutes } from "@/lib/login-code";
 import { svc } from "@/lib/svc";
 import { getI18n } from "@/i18n/server";
 import { isLocale } from "@/i18n/locales";
 
-const { invites, users, sessions } = authSchema;
-
-/** Crea una invitación. El código solo se muestra UNA vez; en la BD queda su hash. */
-export async function createInvite(input: { note?: string; email?: string; days?: number; sendEmail?: boolean }) {
-  const admin = await requireAdmin();
-  const parsed = z.object({
-    note: z.string().trim().max(60).optional(), email: z.email().optional().or(z.literal("")),
-    days: z.number().int().min(1).max(30).default(7), sendEmail: z.boolean().default(true),
-  }).safeParse(input);
-  // Datos no válidos (p. ej. correo mal escrito): respuesta normal con error, no una excepción (HTTP 500).
-  if (!parsed.success) return { error: (await getI18n()).t.profile.admin.checkEmail };
-  const v = parsed.data;
-  const code = inviteCode();
-  await db.insert(invites).values({
-    codeHash: sha256(code), note: v.note || null, email: v.email ? v.email.toLowerCase() : null,
-    createdBy: admin.id, expiresAt: new Date(Date.now() + v.days * 86400_000),
-  });
-  await audit(admin.id, "invite_create");
-  const link = `${process.env.APP_URL}/login?invite=${code}`;
-  // Opción del admin: enviar la invitación por correo (solo si la invitación tiene correo).
-  const emailed = v.email && v.sendEmail ? await sendInvite(v.email.toLowerCase(), link, code, admin.name || admin.email, isLocale(admin.locale) ? admin.locale : undefined) : undefined;
-  if (emailed) await audit(admin.id, "invite_email");
-  revalidatePath("/admin");
-  return { code, link, emailed, email: v.email || undefined };
-}
+const { users, sessions } = authSchema;
 
 /**
- * Reenvía por correo una invitación pendiente o vencida. Como en la BD solo está el hash del código,
- * se genera un código NUEVO (el anterior deja de servir) y se renueva el vencimiento a 7 días.
+ * Autoriza a una persona: crea su fila en users (activa, sin consentimiento: su primer acceso pasa por el onboarding).
+ * Desde ese momento puede pedir el código de 4 dígitos con ese correo; sin fila, el login responde igual pero no envía nada.
+ * Ya no se envía aviso por correo: la persona entra con el código que pide en el login.
  */
-export async function resendInvite(id: string): Promise<boolean> {
+export async function authorizePerson(input: { name?: string; email: string }) {
   const admin = await requireAdmin();
-  const iid = z.uuid().parse(id);
-  const [inv] = await db.select().from(invites).where(and(eq(invites.id, iid), isNull(invites.usedAt), isNull(invites.revokedAt)));
-  if (!inv?.email) return false;
-  const code = inviteCode();
-  await db.update(invites).set({ codeHash: sha256(code), expiresAt: new Date(Date.now() + 7 * 86400_000) })
-    .where(and(eq(invites.id, iid), isNull(invites.usedAt)));
-  const ok = await sendInvite(inv.email, `${process.env.APP_URL}/login?invite=${code}`, code, admin.name || admin.email, isLocale(admin.locale) ? admin.locale : undefined);
-  await audit(admin.id, "invite_resend", iid);
+  const { t } = await getI18n();
+  const parsed = z.object({
+    name: z.string().trim().max(60).optional(), email: z.email().max(254),
+  }).safeParse({ ...input, email: String(input.email ?? "").trim().toLowerCase() });
+  if (!parsed.success) return { error: t.profile.admin.checkEmail };
+  const v = parsed.data;
+  const [row] = await db.insert(users).values({
+    email: v.email, name: v.name || null, role: "user", status: "active", locale: isLocale(admin.locale) ? admin.locale : "es",
+  }).onConflictDoNothing({ target: users.email }).returning({ id: users.id });
+  if (!row) return { error: t.profile.admin.alreadyAuthorized };
+  await audit(admin.id, "user_authorize", row.id);
   revalidatePath("/admin");
-  return ok;
-}
-
-export async function revokeInvite(id: string) {
-  const admin = await requireAdmin();
-  await db.update(invites).set({ revokedAt: new Date() }).where(and(eq(invites.id, z.uuid().parse(id)), isNull(invites.usedAt)));
-  await audit(admin.id, "invite_revoke", id);
-  revalidatePath("/admin");
+  return { ok: true as const, email: v.email };
 }
 
 /** Bloquear corta el acceso al instante: borra todas sus sesiones. */
@@ -81,20 +56,56 @@ export async function deleteUser(id: string) {
   const admin = await requireAdmin();
   const uid = z.uuid().parse(id);
   const { t } = await getI18n();
-  if (uid === admin.id) return { error: t.profile.admin.cannotDeleteSelf };
-  const [target] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, uid)).limit(1);
-  if (!target) return { error: t.profile.admin.userNotFound };
-  if (target.role === "admin") return { error: t.profile.admin.cannotDeleteAdmin };
+  const refuse = (reason: string) => audit(admin.id, "user_delete", uid, { outcome: "denied", meta: { reason } });
+  if (uid === admin.id) { await refuse("self"); return { error: t.profile.admin.cannotDeleteSelf }; }
+  const [target] = await db.select({ id: users.id, role: users.role, email: users.email }).from(users).where(eq(users.id, uid)).limit(1);
+  if (!target) { await refuse("not_found"); return { error: t.profile.admin.userNotFound }; }
+  if (target.role === "admin") { await refuse("is_admin"); return { error: t.profile.admin.cannotDeleteAdmin }; }
   const who = { id: target.id, role: target.role };
   try {
     await svc(who, "vision", "/v1/me", { method: "DELETE" });
     await svc(who, "meal_log", "/v1/me", { method: "DELETE" });
     await svc(who, "profile", "/v1/me", { method: "DELETE" });
-  } catch {
+  } catch (e) {
+    await audit(admin.id, "user_delete", uid, { outcome: "error", meta: { error: errorCode(e) } });
     return { error: t.profile.admin.deleteFailed };
   }
-  await db.delete(users).where(eq(users.id, uid)); // sesiones en cascada; invitaciones quedan con used_by = null
-  await audit(admin.id, "user_delete", uid.slice(0, 8)); // no guardamos email ni id completo
+  await db.delete(users).where(eq(users.id, uid)); // sesiones en cascada; las invitaciones históricas quedan con used_by = null
+  const pseudonym = randomUUID();
+  await anonymizeAudit(uid, target.email, pseudonym);
+  await audit(admin.id, "user_delete", uid.slice(0, 8), { meta: { id: pseudonym } }); // no guardamos email ni id completo
   revalidatePath("/admin");
   return { ok: true };
+}
+
+/** Máx. códigos de respaldo por persona y hora (en memoria del proceso, como los límites por IP del login). */
+const BACKUP_MAX_PER_HOUR = 5;
+const backupHits = new Map<string, number[]>();
+
+/**
+ * Código de respaldo para quien no recibe el correo: un token de acceso normal para ese correo (mismos límites
+ * de intentos y bloqueo que el código enviado), sin enviar correo. El código en claro se devuelve una sola vez
+ * y NO se guarda en la auditoría. La persona entra con su correo y este código en el login.
+ */
+export async function generateBackupCode(userId: string) {
+  const admin = await requireAdmin();
+  const { t } = await getI18n();
+  const a = t.profile.admin;
+  const parsed = z.uuid().safeParse(userId);
+  if (!parsed.success) return { error: a.userNotFound };
+  const uid = parsed.data;
+  const refuse = (reason: string) => audit(admin.id, "backup_code_issue", uid, { outcome: "denied", meta: { reason } });
+  if (!backupCodeEnabled()) { await refuse("disabled"); return { error: a.backupOff }; }
+  if (uid === admin.id) { await refuse("self"); return { error: a.backupFailed }; }
+  const [target] = await db.select({ id: users.id, email: users.email, status: users.status }).from(users).where(eq(users.id, uid)).limit(1);
+  if (!target) { await refuse("not_found"); return { error: a.userNotFound }; }
+  if (target.status !== "active") { await refuse("inactive"); return { error: a.backupInactive }; }
+  const now = Date.now();
+  const recent = (backupHits.get(uid) ?? []).filter((x) => now - x < 3_600_000);
+  if (recent.length >= BACKUP_MAX_PER_HOUR) { backupHits.set(uid, recent); await refuse("rate_limited"); return { error: a.backupLimit }; }
+  backupHits.set(uid, [...recent, now]);
+  const minutes = backupCodeTtlMinutes();
+  const { code, expiresAt } = await createLoginCode(target.email, minutes * 60_000);
+  await audit(admin.id, "backup_code_issue", uid, { meta: { minutes } });
+  return { ok: true as const, code, email: target.email, expiresAt: expiresAt.toISOString(), minutes };
 }

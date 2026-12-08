@@ -1,49 +1,44 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
-import { ArrowLeft } from "lucide-react";
+import { Activity, ChevronRight } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { db, authSchema } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { getI18n } from "@/i18n/server";
 import { fmt } from "@/i18n/locales";
-import { InviteCreator, InviteRow, UserRow } from "./client";
+import { backupCodeEnabled } from "@/lib/login-code";
+import { PersonAuthorizer, UserRow } from "./client";
+
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: `${t.profile.admin.title} · K-AI` };
+}
 
 export default async function Admin() {
   const admin = await requireAdmin();
   const { t } = await getI18n();
   const a = t.profile.admin;
-  const [us, inv] = await Promise.all([
+  const us = await (
     db.select({ id: authSchema.users.id, email: authSchema.users.email, name: authSchema.users.name, role: authSchema.users.role,
       status: authSchema.users.status, lastLoginAt: authSchema.users.lastLoginAt, createdAt: authSchema.users.createdAt })
-      .from(authSchema.users).orderBy(desc(authSchema.users.createdAt)),
-    db.select().from(authSchema.invites).orderBy(desc(authSchema.invites.createdAt)).limit(50),
-  ]);
-  const now = Date.now();
-  const state = (i: typeof inv[number]) => i.usedAt ? "used" : i.revokedAt ? "revoked" : i.expiresAt.getTime() < now ? "expired" : "pending";
-  const emailOf = new Map(us.map((u) => [u.id, u.email]));
+      .from(authSchema.users).orderBy(desc(authSchema.users.createdAt)));
   return (
     <main className="space-y-6 px-5 pb-8 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <header className="flex items-center gap-2">
-        <Link href="/perfil" aria-label={t.common.back} className="-ml-2 grid size-11 place-items-center"><ArrowLeft /></Link>
-        <h1 className="font-display text-xl font-bold">{a.title}</h1>
-      </header>
+      <PageHeader back="/perfil" backLabel={t.common.back} title={a.title} />
 
-      <InviteCreator />
+      <Link href="/admin/actividad" className="card flex min-h-16 items-center gap-4 p-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bg text-ink"><Activity size={20} /></span>
+        <span className="min-w-0 flex-1"><b className="block text-sm">{t.profile.activity.title}</b><span className="text-xs text-ink-muted">{t.profile.activity.desc}</span></span>
+        <ChevronRight size={18} className="text-ink-muted" />
+      </Link>
+
+      <PersonAuthorizer />
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-ink-muted">{fmt(a.people, { n: us.filter((u) => u.status === "active").length })}</h2>
-        <div className="card divide-y divide-border">
-          {us.map((u) => <UserRow key={u.id} u={{ ...u, lastLoginAt: u.lastLoginAt?.toISOString() ?? null }} self={u.id === admin.id} />)}
+        <h2 className="section-title">{fmt(a.people, { n: us.filter((u) => u.status === "active").length })}</h2>
+        <div className="space-y-2">
+          {us.map((u) => <UserRow key={u.id} u={{ ...u, lastLoginAt: u.lastLoginAt?.toISOString() ?? null }} self={u.id === admin.id} backup={backupCodeEnabled()} />)}
         </div>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-ink-muted">{a.invites}</h2>
-        {inv.length === 0 ? <p className="text-sm text-ink-muted">{a.noInvites}</p> : (
-          <div className="card divide-y divide-border">
-            {inv.map((i) => <InviteRow key={i.id} i={{ id: i.id, note: i.note, email: i.email, state: state(i),
-              expiresAt: i.expiresAt.toISOString(), usedBy: i.usedBy ? emailOf.get(i.usedBy) ?? null : null }} />)}
-          </div>
-        )}
       </section>
     </main>
   );

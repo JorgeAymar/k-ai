@@ -29,7 +29,7 @@ const config = {
     "^@kai/contracts$": "<rootDir>/packages/contracts/src/index.ts",
   },
   collectCoverageFrom: [
-    "apps/web/src/lib/{password,crypto,resolve,dates,budget,digest}.ts",
+    "apps/web/src/lib/{crypto,resolve,dates,budget,digest}.ts",
     "apps/web/src/i18n/{index,locales}.ts",
     "apps/web/src/app/(app)/revisar/actions.ts",
     "packages/contracts/src/**/*.ts",

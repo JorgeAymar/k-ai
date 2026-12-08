@@ -11,7 +11,7 @@ export function rich(s: string, vars: Record<string, React.ReactNode>) {
 }
 
 /** Presupuesto semanal: límite, consumido, restante y kcal/día para no pasarse. */
-export async function WeekBudget({ b }: { b: Budget }) {
+export async function WeekBudget({ b, pastRange }: { b: Budget; pastRange?: string }) {
   const { t: { today: t }, num } = await getI18n();
   const pct = Math.min(100, (b.weekConsumed / b.weekLimit) * 100);
   const left = b.weekLimit - b.weekConsumed;
@@ -23,19 +23,22 @@ export async function WeekBudget({ b }: { b: Budget }) {
   const perDay = (n: number) => fill(t.budget.kcalPerDay, { n: num(n) });
   return (
     <section className="card p-5">
-      <div className="flex items-center justify-between">
-        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary-strong" />{t.budget.title}</p>
-        <p className="text-xs text-ink-muted">{t.budget.range}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <p className="section-title flex items-center gap-2"><CalendarRange size={18} className="text-primary-strong" />{pastRange ? fill(t.budget.pastTitle, { range: pastRange }) : t.budget.title}</p>
+        <p className="shrink-0 text-xs text-ink-muted">{t.budget.range}</p>
       </div>
-      <div className="mt-3 flex items-end justify-between">
-        <p className="font-display text-3xl font-extrabold tabular">{num(Math.round(b.weekConsumed))}</p>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-3">
+        <p className="font-display text-4xl font-semibold tracking-tighter tabular">{num(Math.round(b.weekConsumed))}</p>
         <p className="pb-1 text-sm text-ink-muted tabular">{rich(t.budget.ofMax, { max: <span className="text-ink">{num(b.weekLimit)}</span> })}</p>
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-border">
-        <div className={`h-full rounded-full transition-all ${over ? "bg-warn" : pct > 90 ? "bg-carbs" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-bg">
+        <div className={`h-full rounded-full transition-all ${over ? "bg-warn" : pct > 90 ? "bg-carbs" : "bg-primary-line"}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className={`mt-3 rounded-xl p-3 text-sm ${over ? "bg-warn-soft text-warn" : tight ? "bg-grain-soft text-ink" : "bg-secondary-soft text-secondary"}`}>
-        {over
+      <p className={`mt-3 rounded-xl p-4 text-sm ${over ? "bg-warn-soft text-warn" : tight && !pastRange ? "bg-grain-soft text-ink" : "bg-secondary-soft text-secondary"}`}>
+        {pastRange
+          // Viendo un día pasado: solo el total de esa semana, sin consejos para "hoy" o "mañana".
+          ? rich(over ? t.budget.pastOver : t.budget.pastLeft, { kcal: kcal(Math.abs(left)) })
+          : over
           ? rich(t.budget.over, { kcal: kcal(-left) })
           : under
             // Vas por debajo del plan: el máximo diario sigue siendo el tope; no se recomienda "recuperar" kcal.

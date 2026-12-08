@@ -1,37 +1,49 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Camera, Home, LineChart, NotebookText, User } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ChartColumn, House, NotebookText, ScanLine, Sparkles, User } from "lucide-react";
 import { useI18n } from "@/i18n/client";
+import { LinkPending } from "@/components/link-pending";
 
-const items = [
-  { href: "/", key: "today", icon: Home },
-  { href: "/progreso", key: "progress", icon: LineChart },
+const base = [
+  { href: "/", key: "today", icon: House },
+  { href: "/progreso", key: "progress", icon: ChartColumn },
   null,
   { href: "/diario", key: "diary", icon: NotebookText },
   { href: "/perfil", key: "profile", icon: User },
 ] as const;
 
-export function BottomNav() {
+/** Con el asistente activo (CHAT_ENABLED) se suma la pestaña "Asistente" después de Diario; apagado, la barra queda exactamente igual. */
+const withChat = [...base.slice(0, 4), { href: "/chat", key: "assistant", icon: Sparkles } as const, base[4]] as const;
+
+export function BottomNav({ chat = false }: { chat?: boolean }) {
+  const items = chat ? withChat : base;
   const path = usePathname();
   const { t } = useI18n();
+  // Viendo un día pasado en Hoy, la cámara registra para ese día.
+  const d = useSearchParams().get("d");
+  const scan = path === "/" && d ? `/escanear?d=${encodeURIComponent(d)}` : "/escanear";
+  // El asistente (/chat) ocupa toda la pantalla con su propio compositor.
+  if (path.startsWith("/chat")) return null;
+  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
-    <nav className="sticky bottom-0 z-20 rounded-t-[1.75rem] bg-surface/95 shadow-[0_-4px_20px_rgb(20_23_20/0.05)] pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="grid grid-cols-5 items-end">
+    <nav aria-label={t.common.mainNav} className="sticky bottom-0 z-20 rounded-t-[2rem] bg-surface/95 shadow-[0_-4px_20px_rgb(20_23_20/0.05)] pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <ul className={`grid items-end ${chat ? "grid-cols-6" : "grid-cols-5"}`}>
         {items.map((it, i) =>
           it ? (
-            <li key={it.href}>
-              <Link href={it.href} className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${
-                (it.href === "/" ? path === "/" : path.startsWith(it.href)) ? "text-primary-strong" : "text-ink-muted"}`}>
-                <it.icon size={22} strokeWidth={2} />
-                {t.common.nav[it.key]}
+            <li key={it.href} className="min-w-0">
+              <Link href={it.href} aria-current={isActive(it.href) ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-center ${chat ? "text-[10px] min-[360px]:text-[11px]" : "text-xs"} ${isActive(it.href) ? "font-semibold text-ink" : "font-medium text-ink-muted"}`}>
+                <span className={`grid h-7 w-11 max-w-full place-items-center rounded-full ${isActive(it.href) ? "bg-primary-soft" : ""}`}><it.icon size={21} strokeWidth={isActive(it.href) ? 2.4 : 1.8} /></span>
+                <span>{it.key === "assistant" ? t.chat.navLabel : t.common.nav[it.key]}<LinkPending /></span>
               </Link>
             </li>
           ) : (
-            <li key={i} className="flex justify-center">
-              <Link href="/escanear" aria-label={t.today.scanMeal}
-                className="-mt-6 grid size-16 place-items-center rounded-full bg-primary text-on-primary shadow-lg shadow-primary/40 ring-4 ring-bg active:scale-95">
-                <Camera size={28} />
+            <li key={i} className="flex min-w-0 justify-center">
+              {/* Rótulo visible: "Registrar" (foto, texto, voz o búsqueda), no solo "escanear". */}
+              <Link href={scan} className={`-mt-7 flex min-h-14 w-full flex-col items-center gap-1 ${chat ? "text-[10px] min-[360px]:text-[11px]" : "text-xs"} pb-2 text-center font-semibold text-ink active:scale-95`}>
+                <span aria-hidden className="grid aspect-square w-[min(4rem,70%)] place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_24px_rgb(122_170_20/0.55)] ring-4 ring-surface"><ScanLine size={28} /></span>
+                <span>{t.common.nav.scan}<LinkPending /></span>
               </Link>
             </li>
           ),

@@ -24,7 +24,7 @@ export default async function Baja({ searchParams }: PageProps<"/baja">) {
       <div>
         <Logo size={44} />
         <MailX className="mt-6 text-primary-strong" size={32} />
-        <h1 className="mt-2 font-display text-2xl font-bold">{title}</h1>
+        <h1 className="mt-2 title">{title}</h1>
         <p className="mt-1 text-ink-muted">{body}</p>
       </div>
       {estado !== "ok" && estado !== "invalido" && t && (

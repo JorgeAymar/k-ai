@@ -7,14 +7,14 @@ export function addDays(iso: string, n: number) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-export function timeIn(tz: string, d: Date | string, tag = "es-MX") {
+export function timeIn(tz: string, d: Date | string, tag = "es-CL") {
   return new Intl.DateTimeFormat(tag, { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(d));
 }
 /**
  * "Hoy", "Ayer" o la fecha larga. Pasa `l` con los textos del idioma (t.common.today / t.common.yesterday)
  * y su etiqueta Intl; sin `l` usa español.
  */
-export function dayLabel(iso: string, today: string, l: { tag: string; today: string; yesterday: string } = { tag: "es-MX", today: "Hoy", yesterday: "Ayer" }) {
+export function dayLabel(iso: string, today: string, l: { tag: string; today: string; yesterday: string } = { tag: "es-CL", today: "Hoy", yesterday: "Ayer" }) {
   if (iso === today) return l.today;
   if (iso === addDays(today, -1)) return l.yesterday;
   const s = new Intl.DateTimeFormat(l.tag, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
@@ -49,8 +49,10 @@ export function nowIn(tz: string, d = new Date()) {
   }).formatToParts(d).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 }
-/** @deprecated Solo español. Usa t.common.meal[type]. */
-export const MEAL_LABEL = { breakfast: "Desayuno", lunch: "Almuerzo", dinner: "Cena", snack: "Snack" } as const;
-export function mealTypeFor(hour: number) {
-  return hour < 11 ? "breakfast" : hour < 16 ? "lunch" : hour < 22 ? "dinner" : "snack";
+/** Inicio (minutos desde 00:00, hora local) de cada tipo de comida; única fuente de la deducción por hora. */
+export const MEAL_START_MIN = { lunch: 11 * 60, once: 16 * 60 + 30, dinner: 19 * 60 + 30, snack: 22 * 60 } as const;
+export function mealTypeFor(hour: number, minute = 0) {
+  const m = hour * 60 + minute;
+  return m < MEAL_START_MIN.lunch ? "breakfast" : m < MEAL_START_MIN.once ? "lunch"
+    : m < MEAL_START_MIN.dinner ? "once" : m < MEAL_START_MIN.snack ? "dinner" : "snack";
 }

@@ -33,7 +33,7 @@ export const VisionResult = z.object({
 });
 export type VisionResult = z.infer<typeof VisionResult>;
 
-export const MealType = z.enum(["breakfast", "lunch", "dinner", "snack"]);
+export const MealType = z.enum(["breakfast", "lunch", "once", "dinner", "snack"]);
 export const MealSource = z.enum(["photo", "barcode", "search", "text", "manual"]);
 
 export const MealItemInput = Macros.extend({
@@ -43,6 +43,9 @@ export const MealItemInput = Macros.extend({
   ai_confidence: z.number().min(0).max(1).optional(),
   user_edited: z.boolean().default(false),
 });
+
+/** Una foto solo puede asociarse a una comida si está en la carpeta del propio usuario (u/{userId}/). */
+export const isOwnPhotoKey = (userId: string, key: string) => key.startsWith(`u/${userId}/`) && !key.includes("..");
 
 export const MealInput = z.object({
   eaten_at: z.iso.datetime({ offset: true }),

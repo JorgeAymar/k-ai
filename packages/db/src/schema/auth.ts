@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgSchema, uuid, text, timestamp, index, inet, boolean, date, integer } from "drizzle-orm/pg-core";
+import { pgSchema, uuid, text, timestamp, index, inet, boolean, date, integer, jsonb, check } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 
 /** Schema de `web`: identidad, invitaciones y auditoría. Solo `web` accede. */
@@ -27,6 +27,8 @@ export const users = auth.table("users", {
   lockedUntil: timestamp("locked_until", { withTimezone: true }), // bloqueo temporal tras intentos fallidos
   dailyEmail: boolean("daily_email").notNull().default(true), // correo diario con recomendaciones
   lastDigestOn: date("last_digest_on"), // último día (local) en que se envió el correo diario
+  lastPushMorningOn: date("last_push_morning_on"), // último día (local) con notificación push de la mañana
+  lastPushEveningOn: date("last_push_evening_on"), // último día (local) con notificación push de la noche
   avatarUpdatedAt: timestamp("avatar_updated_at", { withTimezone: true }), // foto de perfil; null = sin foto
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -53,9 +55,20 @@ export const auditLog = auth.table(
     action: text("action").notNull(), // login, export, delete_account, invite_create...
     target: text("target"),
     ipHash: text("ip_hash"),
+    requestId: text("request_id"), // correlación web → servicios (cabecera x-request-id)
+    outcome: text("outcome", { enum: ["ok", "error", "denied"] }).notNull().default("ok"),
+    source: text("source", { enum: ["web", "cron", "system"] }).notNull().default("web"),
+    meta: jsonb("meta").$type<Record<string, string | number | boolean>>(), // pequeño y sin datos sensibles
     at: timestamp("at", { withTimezone: true }).notNull().default(sql`now()`),
   },
-  (t) => [index("audit_actor_idx").on(t.actorId, t.at)],
+  (t) => [
+    index("audit_actor_idx").on(t.actorId, t.at),
+    index("audit_at_idx").on(t.at.desc()),
+    index("audit_action_idx").on(t.action, t.at),
+    index("audit_request_idx").on(t.requestId),
+    check("audit_outcome_chk", sql`${t.outcome} in ('ok', 'error', 'denied')`),
+    check("audit_source_chk", sql`${t.source} in ('web', 'cron', 'system')`),
+  ],
 );
 
 /** Sesiones de navegador. Solo se guarda el hash del token de la cookie. */
@@ -70,7 +83,7 @@ export const sessions = auth.table(
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
-  (t) => [index("sessions_user_idx").on(t.userId)],
+  (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
 );
 
 /**
@@ -88,4 +101,18 @@ export const loginTokens = auth.table("login_tokens", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("login_tokens_email_created_idx").on(t.email, t.createdAt)]);
+}, (t) => [index("login_tokens_email_created_idx").on(t.email, t.createdAt), index("login_tokens_created_idx").on(t.createdAt)]);
+
+/**
+ * Suscripciones Web Push (una por navegador/dispositivo). endpoint, p256dh y auth son credenciales de envío:
+ * nunca se registran ni se exportan fuera de la cuenta. Se borran al desactivar, al expirar (404/410) y con la cuenta.
+ */
+export const pushSubscriptions = auth.table("push_subscriptions", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("push_subscriptions_user_idx").on(t.userId)]);

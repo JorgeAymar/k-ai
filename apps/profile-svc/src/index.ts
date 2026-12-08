@@ -1,9 +1,9 @@
 import { serve } from "@hono/node-server";
 import { zValidator } from "@hono/zod-validator";
 import { createService, requireUser, log } from "@kai/service-kit";
-import { createDb, withUser, eq, desc, and, gte } from "@kai/db";
+import { createDb, withUser, eq, desc, gte } from "@kai/db";
 import * as schema from "@kai/db/schema/profile";
-import { ProfileUpsert, WeightInput, computeTargets } from "@kai/contracts";
+import { ProfileUpsert, WeightInput, computeTargets, type ProfileInput } from "@kai/contracts";
 import { z } from "zod";
 
 const { profiles, weights, targets } = schema;
@@ -35,11 +35,11 @@ app.put("/v1/profile", zValidator("json", ProfileUpsert), async (c) => {
     await tx.insert(profiles).values(row).onConflictDoUpdate({ target: profiles.userId, set: row });
     await tx.insert(weights).values({ userId, date: b.local_date, kg: b.weight_kg })
       .onConflictDoUpdate({ target: [weights.userId, weights.date], set: { kg: b.weight_kg } });
-    await tx.delete(targets).where(and(eq(targets.userId, userId), eq(targets.fromDate, b.local_date)));
-    await tx.insert(targets).values({
+    const tRow = {
       userId, kcal: t.kcal, proteinG: t.protein_g, carbsG: t.carbs_g, fatG: t.fat_g,
       waterGlasses: t.water_glasses, fromDate: b.local_date,
-    });
+    };
+    await tx.insert(targets).values(tRow).onConflictDoUpdate({ target: [targets.userId, targets.fromDate], set: tRow });
   });
   return c.json({ target: t });
 });
@@ -47,16 +47,39 @@ app.put("/v1/profile", zValidator("json", ProfileUpsert), async (c) => {
 app.get("/v1/weights", zValidator("query", z.object({ from: z.iso.date() })), async (c) => {
   const { from } = c.req.valid("query");
   const rows = await withUser(db, c.get("userId"), (tx) =>
-    tx.select({ date: weights.date, kg: weights.kg }).from(weights).where(gte(weights.date, from)).orderBy(weights.date));
-  return c.json({ weights: rows });
+    Promise.all([
+      tx.select({ date: weights.date, kg: weights.kg }).from(weights).where(gte(weights.date, from)).orderBy(weights.date),
+      tx.select({ fromDate: targets.fromDate, kcal: targets.kcal }).from(targets).orderBy(targets.fromDate),
+    ]));
+  const [list, goals] = rows;
+  // Cada peso lleva el máximo diario que quedó vigente ese día.
+  return c.json({ weights: list.map((w) => ({ ...w, kcal: goals.findLast((g) => g.fromDate <= w.date)?.kcal ?? null })) });
 });
 
+/** Guarda el peso en el historial; si es el más reciente, recalcula la meta con él. */
 app.post("/v1/weights", zValidator("json", WeightInput), async (c) => {
   const userId = c.get("userId");
   const { date, kg } = c.req.valid("json");
-  await withUser(db, userId, (tx) =>
-    tx.insert(weights).values({ userId, date, kg }).onConflictDoUpdate({ target: [weights.userId, weights.date], set: { kg } }));
-  return c.json({ ok: true });
+  // Sin fechas futuras; se admite hasta mañana UTC para tolerar husos horarios.
+  if (date > new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)) return c.json({ error: "future_date" }, 400);
+  const target = await withUser(db, userId, async (tx) => {
+    await tx.insert(weights).values({ userId, date, kg }).onConflictDoUpdate({ target: [weights.userId, weights.date], set: { kg } });
+    // Un peso con fecha anterior solo completa el historial: no cambia la meta vigente.
+    const [latest] = await tx.select({ date: weights.date }).from(weights).orderBy(desc(weights.date)).limit(1);
+    const [p] = await tx.select().from(profiles).limit(1);
+    if (!p || latest!.date !== date) return null;
+    const t = computeTargets({
+      sex: p.sex as ProfileInput["sex"], birth_year: p.birthYear, height_cm: p.heightCm, weight_kg: kg,
+      activity: p.activity as ProfileInput["activity"], goal: p.goal as ProfileInput["goal"], weekly_rate_kg: p.weeklyRateKg,
+    });
+    const tRow = {
+      userId, kcal: t.kcal, proteinG: t.protein_g, carbsG: t.carbs_g, fatG: t.fat_g,
+      waterGlasses: t.water_glasses, fromDate: date,
+    };
+    await tx.insert(targets).values(tRow).onConflictDoUpdate({ target: [targets.userId, targets.fromDate], set: tRow });
+    return t;
+  });
+  return c.json({ ok: true, target });
 });
 
 /** Borrado de cuenta: elimina todos los datos del usuario en este servicio. */

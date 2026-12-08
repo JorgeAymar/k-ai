@@ -1,13 +1,14 @@
 /**
  * Compara modelos de visión de Ollama con las mismas fotos y textos.
  * Uso: pnpm --filter @kai/vision-svc bench -- <foto1.jpg> [foto2.jpg ...]
- * Modelos: BENCH_MODELS="qwen2.5vl:7b,qwen3-vl:8b"
+ * Modelos: BENCH_MODELS="modelo1,modelo2" (por defecto VISION_MODEL)
  */
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { analyzeImage, parseText } from "../src/ollama";
+import { DEFAULT_MODEL, VISION_MODEL_NAME } from "../src/config";
 
-const models = (process.env.BENCH_MODELS ?? "qwen2.5vl:7b,qwen3-vl:8b").split(",");
+const models = (process.env.BENCH_MODELS ?? [...new Set([VISION_MODEL_NAME, DEFAULT_MODEL])].join(",")).split(",");
 const photos = process.argv.slice(2).filter((a) => a !== "--");
 const texts = ["2 huevos revueltos con una tostada y un café con leche", "3 tacos de pastor y una coca", "un plato de arroz con pollo y ensalada"];
 

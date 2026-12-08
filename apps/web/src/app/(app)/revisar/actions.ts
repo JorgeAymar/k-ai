@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { MealCreate } from "@kai/contracts";
 import { requireUser } from "@/lib/session";
+import { audit, errorCode } from "@/lib/audit";
 import { svc, SvcError } from "@/lib/svc";
 import { nowIn, zonedIso } from "@/lib/dates";
 import { getI18n } from "@/i18n/server";
@@ -50,17 +51,20 @@ export async function saveMeal(input: {
   // Si ya quedó registrada al analizarla, se reemplaza. Solo si ya no existe (404) se crea de nuevo:
   // ante cualquier otro error no se crea otra (evita comidas duplicadas) y se avisa.
   const id = input.meal_id && z.uuid().safeParse(input.meal_id).success ? input.meal_id : undefined;
+  let replaced = false, mealId = id;
   try {
-    let replaced = false;
     if (id) {
       replaced = await svc(user, "meal_log", `/v1/meals/${id}`, { method: "PUT", json: meal }).then(() => true)
         .catch((e) => { if (e instanceof SvcError && e.status === 404) return false; throw e; });
     }
-    if (!replaced) await svc(user, "meal_log", "/v1/meals", { method: "POST", json: meal });
+    if (!replaced) mealId = (await svc<{ id?: string }>(user, "meal_log", "/v1/meals", { method: "POST", json: meal }))?.id;
   } catch (e) {
-    console.error("[K-AI] guardar comida falló:", (e as Error).message);
+    console.error("[K-AI] guardar comida falló:", errorCode(e));
+    await audit(user.id, id ? "meal_update" : "meal_create", id, { outcome: "error", meta: { source: meal.source, error: errorCode(e) } });
     return { error: tr.saveFailed };
   }
+  await audit(user.id, replaced ? "meal_update" : "meal_create", mealId,
+    { meta: { source: meal.source, items: meal.items.length, photo: !!meal.photo_key } });
   // Retención "none": la foto se borra al guardar la comida.
   if (input.photo_key && user.photoRetention === "none") {
     await svc(user, "vision", `/v1/photo?key=${encodeURIComponent(input.photo_key)}`, { method: "DELETE" }).catch(() => {});
@@ -78,9 +82,11 @@ export async function discardMeal(mealId: string, photoKey?: string): Promise<{ 
     await svc(user, "meal_log", `/v1/meals/${id}`, { method: "DELETE" })
       .catch((e) => { if (!(e instanceof SvcError && e.status === 404)) throw e; });
   } catch (e) {
-    console.error("[K-AI] descartar comida falló:", (e as Error).message);
+    console.error("[K-AI] descartar comida falló:", errorCode(e));
+    await audit(user.id, "meal_discard", id, { outcome: "error", meta: { error: errorCode(e) } });
     return { error: (await getI18n()).t.log.review.discardFailed };
   }
+  await audit(user.id, "meal_discard", id, { meta: { photo: !!photoKey } });
   // vision-svc solo borra la foto si está bajo u/{userId}/ (la del propio usuario).
   if (photoKey) await svc(user, "vision", `/v1/photo?key=${encodeURIComponent(photoKey)}`, { method: "DELETE" }).catch(() => {});
   revalidatePath("/");

@@ -1,7 +1,9 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { smtpConfigured, smtpFrom, smtpTransportOptions } from "./smtp-config";
 import { DEFAULT_LOCALE, getDictFor, INTL, isLocale, fmt, LOCALE_COOKIE, type Locale } from "@/i18n";
-import { IS_PROD } from "./env";
+import type { Recipe } from "@kai/contracts";
+import { APP_ENV } from "./env";
 
 /*
  * Correos de K-AI en es / en / pt. HTML con tablas y estilos en línea (Gmail, Outlook, iOS Mail),
@@ -15,9 +17,12 @@ const C = {
 const FONT = "Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+/** Los errores SMTP pueden repetir la dirección del destinatario: en los logs va solo el código. */
+const smtpCode = (err: unknown) => (err as { responseCode?: number }).responseCode ?? (err as { code?: string }).code ?? (err as Error).name;
+
 /** Texto del diccionario escapado, con variables ya en HTML (escápalas antes si vienen del usuario). */
 const h = (s: string, vars: Record<string, string | number> = {}) => fmt(esc(s), vars);
-const num = (l: Locale, n: number) => new Intl.NumberFormat(INTL[l], { maximumFractionDigits: 0 }).format(n);
+const num = (l: Locale, n: number) => new Intl.NumberFormat(INTL[l], { maximumFractionDigits: 0, useGrouping: "always" }).format(n);
 
 /** Idioma guardado del usuario con ese correo (si existe). */
 async function userLocale(email: string): Promise<Locale | null> {
@@ -63,6 +68,15 @@ ${body}
 </table></td></tr></table></body></html>`;
 }
 
+/**
+ * Foto decorativa de comida (Pexels, ver docs/CREDITS.md) servida desde la app: JPG, porque muchos clientes
+ * de correo no muestran WebP, SVG ni imágenes data:. alt vacío: es decorativa. Sin APP_URL no se incluye.
+ */
+const photo = (name: "welcome" | "invite" | "daily", height = 240) => {
+  const app = process.env.APP_URL;
+  if (!app) return "";
+  return `<tr><td style="padding:20px 28px 0"><img src="${esc(app)}/img/email/${name}.jpg" width="544" height="${height}" alt="" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:18px;background:${C.soft}"></td></tr>`;
+};
 const footer = (html: string) =>
   `<tr><td style="padding:24px 28px 28px"><p style="margin:0;border-top:1px solid ${C.border};padding-top:16px;font-size:12px;line-height:1.6;color:${C.muted}">${html}</p></td></tr>`;
 
@@ -71,9 +85,9 @@ const footer = (html: string) =>
  * y devuelve el enlace para mostrarlo en pantalla. El idioma se resuelve solo si no se pasa `locale`.
  */
 export async function sendLoginLink(email: string, url: string, code: string, locale?: Locale): Promise<{ devLink?: string }> {
-  if (!process.env.SMTP_URL) {
-    // Solo en desarrollo: en producción nunca se escriben códigos ni enlaces en los logs.
-    if (IS_PROD) throw new Error("SMTP_URL no configurado");
+  if (!smtpConfigured()) {
+    // Solo en desarrollo local: en QA y producción nunca se muestran ni registran códigos ni enlaces.
+    if (APP_ENV !== "dev") throw new Error("SMTP no configurado (SMTP_HOST o SMTP_URL)");
     console.log(`
 [K-AI] Acceso para ${email}: código ${code}
 ${url}
@@ -94,56 +108,51 @@ ${url}
 </td></tr>
 ${footer(`${h(t.ignore)} ${h(t.neverAsk)}`)}`);
   const text = `${t.intro} ${code}\n\n${t.expires}\n\n${t.orLink}\n${url}\n\n${t.ignore} ${t.neverAsk}`;
-  await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
-    from: process.env.MAIL_FROM, to: email, subject: fmt(t.subject, { code }), text, html,
+  await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+    from: smtpFrom(), to: email, subject: fmt(t.subject, { code }), text, html,
   });
   return {};
 }
 
 /**
- * Envía la invitación al correo invitado, en el idioma de quien invita (`locale`, por defecto es).
+ * Avisa a una persona de que el admin le dio acceso. NO lleva código ni enlace de acceso: solo el enlace de
+ * la app y "entra con tu correo" (el código de 4 dígitos llega al iniciar sesión). Idioma de quien autoriza.
  * Devuelve false si no hay SMTP o si el envío falla.
  */
-export async function sendInvite(email: string, link: string, code: string, from?: string | null, locale: Locale = DEFAULT_LOCALE): Promise<boolean> {
-  if (!process.env.SMTP_URL) return false;
+export async function sendAccessGranted(email: string, link: string, from?: string | null, locale: Locale = DEFAULT_LOCALE): Promise<boolean> {
+  if (!smtpConfigured()) return false;
   const t = getDictFor(locale).email.invite;
-  const whoHtml = from ? h(t.whoInvited, { name: `<b>${esc(from)}</b>` }) : h(t.invited);
-  const whoText = from ? fmt(t.whoInvited, { name: from }) : t.invited;
+  const whoHtml = from ? h(t.whoGranted, { name: `<b>${esc(from)}</b>` }) : h(t.granted);
+  const whoText = from ? fmt(t.whoGranted, { name: from }) : t.granted;
   const html = shell(locale, t.subject, t.preheader, `
+${photo("invite")}
 <tr><td style="padding:24px 28px 0">
   <h1 style="margin:0;font-size:25px;line-height:1.25;font-weight:800;color:${C.ink}">${h(t.title)}</h1>
   <p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:${C.muted}">${whoHtml}</p>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:${C.muted}">${h(t.howTo)}</p>
 </td></tr>
 <tr><td style="padding:22px 28px 0">${button(link, t.button, true)}</td></tr>
-<tr><td style="padding:20px 28px 0">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.soft};border-radius:14px"><tr>
-    <td style="padding:14px 16px;font-size:14px;color:${C.strong}">${h(t.codeLabel)}</td>
-    <td style="padding:14px 16px;text-align:right;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:18px;font-weight:800;letter-spacing:2px;color:${C.strong}">${esc(code)}</td>
-  </tr></table>
-</td></tr>
-${footer(`${h(t.terms)} ${h(t.ignore)}`)}`);
+${footer(`${h(t.ignore)}`)}`);
   try {
-    await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
-      from: process.env.MAIL_FROM, to: email, subject: t.subject, html,
-      text: `${whoText}\n\n${fmt(t.enterHere, { link })}\n${t.codeLabel}: ${code}\n\n${t.terms}`,
+    await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+      from: smtpFrom(), to: email, subject: t.subject, html,
+      text: `${whoText}\n\n${t.howTo}\n${fmt(t.enterHere, { link })}\n\n${t.ignore}`,
     });
     return true;
   } catch (err) {
-    console.error("[K-AI] No se pudo enviar la invitación:", (err as Error).message);
+    console.error("[K-AI] No se pudo enviar el aviso de acceso:", smtpCode(err));
     return false;
   }
 }
 
 /** Correo diario: resumen de ayer + 3 recomendaciones. Lanza error si el envío falla (el cron reintenta). */
-export async function sendDailyDigest(
-  email: string, name: string | null, day: string,
-  s: { kcal: number; kcalTarget: number; proteinG: number; proteinTarget: number; carbsG: number; carbsTarget: number; fatG: number; fatTarget: number; waterGlasses: number; waterTarget: number; meals: number; weekKcal: number; weekLimit: number; streak: number },
-  tips: { headline: string; tips: string[] }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
-): Promise<boolean> {
-  if (!process.env.SMTP_URL) {
-    if (!IS_PROD) console.log(`\n[K-AI] Correo diario para ${email} (${day}, ${locale}):`, tips);
-    return false;
-  }
+type DigestSummary = { kcal: number; kcalTarget: number; proteinG: number; proteinTarget: number; carbsG: number; carbsTarget: number; fatG: number; fatTarget: number; waterGlasses: number; waterTarget: number; meals: number; weekKcal: number; weekLimit: number; streak: number; goal?: "lose" | "maintain" | "gain"; habits?: { windowDays: number; daysWithData: number; avgKcal: number; avgProteinG: number } };
+
+/** Arma asunto, HTML y texto del correo diario sin enviarlo (también sirve de vista previa para el admin). */
+export function renderDailyDigest(
+  name: string | null, day: string, s: DigestSummary,
+  tips: { headline: string; tips: string[]; recipe?: Recipe }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+): { subject: string; html: string; text: string } {
   const l = locale;
   const t = getDictFor(l).email.digest;
   const n = (x: number) => num(l, x);
@@ -156,16 +165,40 @@ export async function sendDailyDigest(
     `<tr><td style="padding:8px 0;border-top:1px solid ${C.border};color:${C.muted}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${dot};margin-right:8px"></span>${esc(label)}</td>`
     + `<td style="padding:8px 0;border-top:1px solid ${C.border};text-align:right;font-weight:700;color:${C.ink}">${esc(v)}</td>`
     + `<td style="padding:8px 0 8px 12px;border-top:1px solid ${C.border};text-align:right;color:${C.muted}">${h(t.target, { v: esc(target) })}</td></tr>`;
-  const hello = name ? fmt(t.helloName, { name }) : t.hello;
+  const first = name?.trim().split(/\s+/)[0] || null;
+  const hello = first ? fmt(t.helloName, { name: first }) : t.hello;
   const meals = s.meals === 0 ? t.noMeals : s.meals === 1 ? t.mealOne : fmt(t.mealMany, { n: s.meals });
   const meta = [meals, fmt(t.week, { kcal: n(s.weekKcal), limit: n(s.weekLimit) }), ...(s.streak > 1 ? [fmt(t.streak, { n: s.streak })] : [])].join(" · ");
   const tipsHtml = tips.tips.map((tip, i) => `<tr><td width="34" style="vertical-align:top;padding:8px 10px 8px 0"><div style="width:24px;height:24px;border-radius:12px;background:${C.soft};color:${C.strong};text-align:center;font-weight:700;font-size:12px;line-height:24px">${i + 1}</div></td><td style="padding:8px 0;font-size:15px;line-height:1.5;color:${C.ink}">${esc(tip)}</td></tr>`).join("");
-  const html = shell(l, fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) }), tips.headline, `
-<tr><td style="padding:18px 28px 0">
-  <p style="margin:0 0 4px;color:${C.muted};font-size:13px">${esc(hello)} · ${h(t.summaryOf, { date: esc(dateLabel) })}</p>
-  <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(tips.headline)}</h1>
-</td></tr>
-<tr><td style="padding:16px 28px 0">
+  const hb = s.habits;
+  const week = hb && hb.daysWithData >= 3 ? [[n(hb.avgKcal), t.weekKcal], [`${hb.daysWithData}/${hb.windowDays}`, t.weekDays], [n(hb.avgProteinG), t.weekProtein]] : null;
+  const weekHtml = week ? `<tr><td style="padding:16px 28px 0">
+  <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.strong}">${h(t.weekTitle)}</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="border-collapse:separate"><tr>${week.map(([v, lab]) => `<td align="center" style="background:${C.soft};border-radius:14px;padding:12px 6px"><div style="font-size:22px;font-weight:800;color:${C.strong}">${esc(v!)}</div><div style="font-size:12px;color:${C.muted}">${esc(lab!)}</div></td>`).join("")}</tr></table>
+</td></tr>` : "";
+  const weekText = week ? `${t.weekTitle}: ${week.map(([v, lab]) => `${v} ${lab}`).join(" · ")}\n\n` : "";
+  const subject = s.meals === 0 ? t.subjectNoData : s.streak > 1 ? fmt(t.subjectStreak, { kcal: n(s.kcal), target: n(s.kcalTarget), n: s.streak }) : fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) });
+  const r = tips.recipe;
+  const goalName = s.goal ? getDictFor(l).profile.goals[s.goal] : null;
+  const recipeHtml = r ? `
+<tr><td style="padding:22px 28px 0">
+  <div style="background:${C.soft};border-radius:18px;padding:18px 18px 8px">
+    <p style="margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.strong}">${h(t.recipeTitle)}</p>
+    <h2 style="margin:0;font-size:19px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(r.title)}</h2>
+    <p style="margin:4px 0 12px;font-size:13px;color:${C.muted}">${h(t.recipeMeta, { min: r.minutes, kcal: n(r.kcal) })}${goalName ? ` · ${h(t.recipeFor, { goal: esc(goalName) })}` : ""}</p>
+    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.ingredients)}</p>
+    <ul style="margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${C.ink}">${h(t.steps)}</p>
+    <ol style="margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6;color:${C.ink}">${r.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+  </div>
+</td></tr>` : "";
+  const recipeText = r ? `\n\n${t.recipeTitle}: ${r.title} (${fmt(t.recipeMeta, { min: r.minutes, kcal: n(r.kcal) })})\n`
+    + `${t.ingredients}:\n${r.ingredients.map((x) => `- ${x}`).join("\n")}\n${t.steps}:\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : "";
+  // Sin comidas registradas, una tabla de ceros no aporta nada: se muestra la meta de hoy.
+  const targets = fmt(t.targetsToday, { kcal: n(s.kcalTarget), protein: n(s.proteinTarget), water: s.waterTarget });
+  const statsHtml = s.meals === 0 ? `<tr><td style="padding:16px 28px 0">
+  <div style="background:${C.soft};border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.5;font-weight:700;color:${C.strong}">${esc(targets)}</div>
+</td></tr>` : `<tr><td style="padding:16px 28px 0">
   <div style="background:${over ? C.terracottaSoft : C.soft};border-radius:16px;padding:16px 18px">
     ${over ? `<p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:${C.terracotta}">${h(t.overBudget)}</p>` : ""}
     <p style="margin:0;font-size:30px;font-weight:800;color:${over ? C.terracotta : C.strong}">${n(s.kcal)} <span style="font-size:14px;font-weight:600;color:${C.muted}">${h(t.ofTarget, { target: n(s.kcalTarget), pct })}</span></p>
@@ -179,20 +212,41 @@ export async function sendDailyDigest(
   ${row(C.avocado, t.fat, `${n(s.fatG)} g`, `${n(s.fatTarget)} g`)}
   ${row(C.water, t.water, glasses(s.waterGlasses), String(s.waterTarget))}
   </table>
+</td></tr>`;
+  const html = shell(l, fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) }), tips.headline, `
+${photo("daily", 200)}
+<tr><td style="padding:18px 28px 0">
+  <p style="margin:0 0 4px;color:${C.muted};font-size:13px">${esc(hello)} · ${h(t.summaryOf, { date: esc(dateLabel) })}</p>
+  <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;color:${C.ink}">${esc(tips.headline)}</h1>
 </td></tr>
+${statsHtml}
+${weekHtml}
 <tr><td style="padding:20px 28px 0">
   <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:${C.ink}">${h(t.tipsTitle)}</h2>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${tipsHtml}</table>
 </td></tr>
+${recipeHtml}
 <tr><td style="padding:20px 28px 0">${button(`${app}/`, t.open, true)}</td></tr>
 ${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}" style="color:${C.strong}">${h(t.unsubLink)}</a> ${h(t.unsubOr)}`)}`);
-  const text = `${hello} · ${fmt(t.summaryOf, { date: dateLabel })}\n${tips.headline}\n\n`
-    + `${n(s.kcal)} ${fmt(t.ofTarget, { target: n(s.kcalTarget), pct })}. ${meta}\n`
-    + `${t.protein} ${n(s.proteinG)}/${n(s.proteinTarget)} g · ${t.carbs} ${n(s.carbsG)}/${n(s.carbsTarget)} g · ${t.fat} ${n(s.fatG)}/${n(s.fatTarget)} g · ${t.water} ${s.waterGlasses}/${s.waterTarget}\n\n`
-    + `${t.tipsTitle}:\n${tips.tips.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${t.open}: ${app}/\n\n${t.disclaimerShort}\n${t.unsubLink}: ${unsubscribeUrl}`;
-  await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
-    from: process.env.MAIL_FROM, to: email, subject: fmt(t.subject, { kcal: n(s.kcal), target: n(s.kcalTarget) }),
-    text, html, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
+  const statsText = s.meals === 0 ? `${targets}\n\n`
+    : `${n(s.kcal)} ${fmt(t.ofTarget, { target: n(s.kcalTarget), pct })}. ${meta}\n`
+    + `${t.protein} ${n(s.proteinG)}/${n(s.proteinTarget)} g · ${t.carbs} ${n(s.carbsG)}/${n(s.carbsTarget)} g · ${t.fat} ${n(s.fatG)}/${n(s.fatTarget)} g · ${t.water} ${s.waterGlasses}/${s.waterTarget}\n\n`;
+  const text = `${hello} · ${fmt(t.summaryOf, { date: dateLabel })}\n${tips.headline}\n\n` + statsText
+    + `${weekText}${t.tipsTitle}:\n${tips.tips.map((x, i) => `${i + 1}. ${x}`).join("\n")}${recipeText}\n\n${t.open}: ${app}/\n\n${t.disclaimerShort}\n${t.unsubLink}: ${unsubscribeUrl}`;
+  return { subject, html, text };
+}
+
+export async function sendDailyDigest(
+  email: string, name: string | null, day: string, s: DigestSummary,
+  tips: { headline: string; tips: string[]; recipe?: Recipe }, unsubscribeUrl: string, locale: Locale = DEFAULT_LOCALE,
+): Promise<boolean> {
+  if (!smtpConfigured()) {
+    if (APP_ENV === "dev") console.log(`\n[K-AI] Correo diario para ${email} (${day}, ${locale}):`, tips);
+    return false;
+  }
+  const { subject, html, text } = renderDailyDigest(name, day, s, tips, unsubscribeUrl, locale);
+  await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+    from: smtpFrom(), to: email, subject, text, html, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
   });
   return true;
 }
@@ -202,8 +256,8 @@ ${footer(`${h(t.disclaimer)}<br>${h(t.unsubQuestion)} <a href="${unsubscribeUrl}
  * paleta K-AI Natural). Idioma: `locale` si se pasa; si no, el guardado del usuario con ese correo; si no, es.
  */
 export async function sendWelcome(email: string, name: string | null, kcal?: number, locale?: Locale): Promise<boolean> {
-  if (!process.env.SMTP_URL) {
-    if (!IS_PROD) console.log(`\n[K-AI] Correo de bienvenida para ${email}`);
+  if (!smtpConfigured()) {
+    if (APP_ENV === "dev") console.log(`\n[K-AI] Correo de bienvenida para ${email}`);
     return false;
   }
   const l = locale ?? (await userLocale(email)) ?? DEFAULT_LOCALE;
@@ -215,18 +269,8 @@ export async function sendWelcome(email: string, name: string | null, kcal?: num
   const step = (n: number, stepTitle: string, body: string) => `<tr>
 <td width="44" style="vertical-align:top;padding:0 14px 18px 0"><div style="width:32px;height:32px;border-radius:16px;background:${C.leaf};color:${C.ink};font-weight:700;font-size:15px;line-height:32px;text-align:center">${n}</div></td>
 <td style="vertical-align:top;padding:0 0 18px;font-size:15px;line-height:1.5;color:${C.muted}"><b style="color:${C.ink}">${esc(stepTitle)}</b> — ${esc(body)}</td></tr>`;
-  const circle = (bg: string, size: number, svg: string, style: string) =>
-    `<div style="position:absolute;${style};width:${size}px;height:${size}px;border-radius:${size / 2}px;background:${bg};text-align:center;line-height:${size}px">${svg}</div>`;
-  const icon = (d: string, c: string, s = 34) => `<img alt="" width="${s}" height="${s}" style="vertical-align:middle;border:0" src="data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${s}' height='${s}' viewBox='0 0 24 24' fill='none' stroke='${c}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>${d}</svg>`)}">`;
   const html = shell(l, title, t.preheader, `
-<tr><td style="padding:20px 28px 0">
-  <div style="position:relative;height:170px;border-radius:18px;background:${C.bg};overflow:hidden">
-    ${circle(C.soft, 112, icon("<path d='M7 21h10'/><path d='M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z'/><path d='M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1'/><path d='m13 12 4-4'/>", C.leaf, 46), "left:22%;top:22px")}
-    ${circle(C.waterSoft, 76, icon("<path d='M12 6.528V3a1 1 0 0 1 1-1h0'/><path d='M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21'/>", C.water, 32), "left:58%;top:14px")}
-    ${circle(C.grainSoft, 92, icon("<path d='M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z'/><path d='M7 21h10'/><path d='M19.5 12 22 6'/><path d='M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62'/><path d='M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62'/><path d='M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62'/>", C.grain, 38), "left:47%;top:70px")}
-    <div style="position:absolute;left:30%;top:118px;background:#FFFFFF;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:${C.ink};box-shadow:0 6px 18px rgba(36,48,42,.12)">${icon("<path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z'/>", C.tomato, 15)} 520 kcal</div>
-  </div>
-</td></tr>
+${photo("welcome")}
 <tr><td style="padding:26px 28px 0">
   <h1 style="margin:0;font-size:27px;line-height:1.2;font-weight:800;color:${C.ink}">${esc(title)}</h1>
   <p style="margin:10px 0 22px;font-size:16px;line-height:1.5;color:${C.muted}">${h(t.lead)}</p>
@@ -250,12 +294,12 @@ ${footer(h(t.footer))}`);
   const text = `${title}.\n\n${t.lead}\n1. ${t.step1Title}: ${t.step1Body}\n2. ${t.step2Title}: ${t.step2Body}\n3. ${t.step3Title}: ${goal}\n\n`
     + `${t.installLabel} ${fmt(t.installBody, { host })}\n\n${t.open}: ${app}/\n\n${t.morningTitle}: ${t.morningBody}\n\n${t.disclaimer}`;
   try {
-    await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
-      from: process.env.MAIL_FROM, to: email, subject: name ? fmt(t.subjectName, { name }) : t.subject, text, html,
+    await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+      from: smtpFrom(), to: email, subject: name ? fmt(t.subjectName, { name }) : t.subject, text, html,
     });
     return true;
   } catch (err) {
-    console.error("[K-AI] No se pudo enviar la bienvenida:", (err as Error).message);
+    console.error("[K-AI] No se pudo enviar la bienvenida:", smtpCode(err));
     return false;
   }
 }

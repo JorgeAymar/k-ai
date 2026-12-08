@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { db, authSchema } from "./db";
 import { randomToken, sha256 } from "./crypto";
-import { clientIp } from "./client-ip";
+import { audit } from "./audit";
 
-const { sessions, users, auditLog } = authSchema;
+const { sessions, users } = authSchema;
 export const COOKIE = "kai_session";
 const MAX_AGE_S = 30 * 24 * 3600;
 
@@ -38,7 +38,10 @@ export async function requireUser(): Promise<User> {
 
 export async function requireAdmin(): Promise<User> {
   const u = await requireUser();
-  if (u.role !== "admin") redirect("/");
+  if (u.role !== "admin") {
+    await audit(u.id, "admin_denied", undefined, { outcome: "denied" });
+    redirect("/");
+  }
   return u;
 }
 
@@ -50,21 +53,21 @@ export async function currentSessionHash() {
 export async function createSession(userId: string) {
   const token = randomToken();
   const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
+  // La sesión que este navegador ya tuviera deja de valer (no quedan tokens antiguos vivos).
+  const previous = await currentSessionHash();
+  if (previous) await db.delete(sessions).where(eq(sessions.tokenHash, previous));
   await db.insert(sessions).values({
     tokenHash: sha256(token), userId, userAgent: ua, expiresAt: new Date(Date.now() + MAX_AGE_S * 1000),
   });
   (await cookies()).set(COOKIE, token, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MAX_AGE_S,
   });
+  await audit(userId, "session_create");
 }
 
 export async function destroySession() {
   const h = await currentSessionHash();
-  if (h) await db.delete(sessions).where(eq(sessions.tokenHash, h));
+  const gone = h ? await db.delete(sessions).where(eq(sessions.tokenHash, h)).returning({ userId: sessions.userId }) : [];
   (await cookies()).delete(COOKIE);
-}
-
-export async function audit(actorId: string | null, action: string, target?: string) {
-  const ip = await clientIp();
-  await db.insert(auditLog).values({ actorId, action, target: target ?? null, ipHash: ip !== "local" ? sha256(ip).slice(0, 16) : null });
+  if (gone[0]) await audit(gone[0].userId, "logout");
 }

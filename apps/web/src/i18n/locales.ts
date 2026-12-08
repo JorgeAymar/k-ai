@@ -5,7 +5,7 @@ export const DEFAULT_LOCALE: Locale = "es";
 export const LOCALE_COOKIE = "kai_lang";
 export const LOCALE_LABEL: Record<Locale, string> = { es: "Español", en: "English", pt: "Português" };
 /** Etiqueta BCP 47 para Intl (números, fechas) y para el dictado por voz. */
-export const INTL: Record<Locale, string> = { es: "es-MX", en: "en-US", pt: "pt-BR" };
+export const INTL: Record<Locale, string> = { es: "es-CL", en: "en-US", pt: "pt-BR" };
 export const isLocale = (v: unknown): v is Locale => typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 
 /** Elige idioma desde Accept-Language (ej. "pt-BR,pt;q=0.9,en;q=0.8"). */

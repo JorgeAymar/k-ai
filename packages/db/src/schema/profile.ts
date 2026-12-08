@@ -1,4 +1,4 @@
-import { pgSchema, uuid, text, smallint, real, date, timestamp, unique, index } from "drizzle-orm/pg-core";
+import { pgSchema, uuid, text, smallint, real, date, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 import { ownerOnly, userIdCol } from "./_rls";
 
@@ -41,5 +41,5 @@ export const targets = profile
     fatG: smallint("fat_g").notNull(),
     waterGlasses: smallint("water_glasses").notNull().default(8),
     fromDate: date("from_date").notNull(),
-  }, (t) => [index("targets_user_from").on(t.userId, t.fromDate), ownerOnly(t)])
+  }, (t) => [uniqueIndex("targets_user_from").on(t.userId, t.fromDate), ownerOnly(t)])
   .enableRLS();

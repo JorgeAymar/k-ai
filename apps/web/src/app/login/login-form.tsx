@@ -1,114 +1,29 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
-import { requestLink, checkInvite, verifyCode, loginWithPassword, type CodeState, type LoginState, type PasswordState, type Purpose } from "./actions";
+import { Mail, RefreshCw } from "lucide-react";
+import { requestLink, verifyCode, type CodeState, type LoginState } from "./actions";
 import { TzInput } from "@/components/tz-input";
 import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/locales";
 
-type Mode = "password" | Purpose;
-
-/** Entrada: correo + contraseña (la primera vez, además un código de 4 dígitos) o solo con un código por correo. Nadie está obligado a crear contraseña. */
-export function LoginForm({ invite, initialMode, initialEmail }: { invite: string; initialMode: Mode; initialEmail: string }) {
-  const [mode, setMode] = useState<Mode>(invite ? "activate" : initialMode);
-  const [email, setEmail] = useState(initialEmail);
-  return mode === "password"
-    ? <PasswordForm email={email} setEmail={setEmail} setMode={setMode} />
-    : <CodeRequest key={mode} purpose={mode} email={email} setEmail={setEmail} initialInvite={invite} onBack={() => setMode("password")} />;
-}
-
-function PasswordForm({ email, setEmail, setMode }: { email: string; setEmail: (v: string) => void; setMode: (m: Mode) => void }) {
-  const { t } = useI18n();
-  const l = t.auth.login;
-  const [state, action, pending] = useActionState<PasswordState, FormData>(loginWithPassword, {});
-  // Primera vez: la contraseña era correcta y llegó un código de 4 dígitos al correo.
-  if (state.codeSent) return <CodeStep email={state.email!} devLink={state.devLink} devCode={state.devCode} invite="" purpose="login" />;
-  return (
-    <div className="mt-6 space-y-3">
-      <form action={action} className="space-y-3">
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">{l.emailLabel}</span>
-          <input name="email" type="email" inputMode="email" autoComplete="username" required value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder={l.emailPlaceholder} className="input" />
-        </label>
-        <PasswordInput name="password" label={l.passwordLabel} autoComplete="current-password" />
-        {state.error && (
-          <div role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger">
-            <p>{state.error}</p>
-            {state.needsActivation && (
-              <button type="button" onClick={() => setMode("login")} className="mt-2 font-semibold underline">{l.codeLogin}</button>
-            )}
-          </div>
-        )}
-        <button disabled={pending} className="btn-primary w-full">{pending ? l.signingIn : l.enter}</button>
-      </form>
-      <div className="flex flex-col items-center gap-1 text-sm">
-        <button type="button" onClick={() => setMode("login")} className="min-h-11 px-2 font-semibold text-primary-strong">{l.codeLogin}</button>
-        <p className="px-4 text-center text-ink-muted">{l.inviteOnlyHint}</p>
-      </div>
-    </div>
-  );
-}
-
-/** Campo de contraseña con botón para mostrar u ocultar. */
-export function PasswordInput({ name, label, autoComplete, value, onChange }: {
-  name: string; label: string; autoComplete: string; value?: string; onChange?: (v: string) => void;
-}) {
-  const { t } = useI18n();
-  const [show, setShow] = useState(false);
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium">{label}</span>
-      <span className="relative block">
-        <input name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required maxLength={128}
-          value={value} onChange={onChange && ((e) => onChange(e.target.value))}
-          autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input pr-12" />
-        <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show}
-          aria-label={show ? t.auth.login.hidePassword : t.auth.login.showPassword}
-          className="absolute inset-y-0 right-0 grid w-12 place-items-center text-ink-muted">
-          {show ? <EyeOff size={20} /> : <Eye size={20} />}
-        </button>
-      </span>
-    </label>
-  );
-}
-
-/** Paso 1 de activar / recuperar: pedir el código de 4 dígitos al correo. */
-function CodeRequest({ purpose, email, setEmail, initialInvite, onBack }: {
-  purpose: Purpose; email: string; setEmail: (v: string) => void; initialInvite: string; onBack: () => void;
-}) {
+/** Entrada única: correo y, después, el código de 4 dígitos (o el enlace) que llega por correo. */
+export function LoginForm({ initialEmail }: { initialEmail: string }) {
   const { t } = useI18n();
   const l = t.auth.login;
   const [state, action, pending] = useActionState<LoginState, FormData>(requestLink, {});
-  const [invite, setInvite] = useState(initialInvite);
-  const [valid, setValid] = useState<boolean | null>(null);
-  const [showInvite, setShowInvite] = useState(!!initialInvite);
+  const [email, setEmail] = useState(initialEmail);
+  // Código de respaldo que el administrador le pasó: se escribe sin pedir otro (pedirlo retiraría el de respaldo).
+  const [have, setHave] = useState(false);
 
-  useEffect(() => {
-    if (!invite) return setValid(null);
-    const t = setTimeout(() => checkInvite(invite).then(setValid), 350);
-    return () => clearTimeout(t);
-  }, [invite]);
-
-  if (state.ok) return <CodeStep email={state.email!} devLink={state.devLink} devCode={state.devCode} invite={invite} purpose={purpose} />;
+  if (have) return <CodeStep email={email.trim().toLowerCase()} />;
+  if (state.ok) return <CodeStep email={state.email!} devLink={state.devLink} devCode={state.devCode} />;
 
   return (
-    <form action={action} className="mt-6 space-y-3">
+    <form action={action} className="card mt-3 space-y-2 p-4">
       <div>
-        <p className="font-display text-lg font-bold">{purpose === "reset" ? l.resetTitle : purpose === "login" ? l.codeLoginTitle : l.activateTitle}</p>
-        <p className="text-sm text-ink-muted">{purpose === "reset" ? l.resetIntro : purpose === "login" ? l.codeLoginIntro : l.activateIntro}</p>
+        <p className="font-display text-xl font-semibold">{l.codeLoginTitle}</p>
+        <p className="text-sm text-ink-muted">{l.codeLoginIntro}</p>
       </div>
-      <input type="hidden" name="purpose" value={purpose} />
-      {purpose === "activate" && showInvite ? (
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">{l.inviteLabel}</span>
-          <input name="invite" value={invite} onChange={(e) => setInvite(e.target.value.toUpperCase())}
-            placeholder="KAI-XXXX-XXXX" autoCapitalize="characters" className="input" />
-          {valid === true && <span className="mt-1 flex items-center gap-1 text-sm text-success"><CheckCircle2 size={16} />{l.inviteValid}</span>}
-          {valid === false && <span className="mt-1 block text-sm text-danger">{l.inviteInvalid}</span>}
-        </label>
-      ) : (
-        <input type="hidden" name="invite" value="" />
-      )}
       <label className="block">
         <span className="mb-1 block text-sm font-medium">{l.emailLabel}</span>
         <input name="email" type="email" inputMode="email" autoComplete="email" required value={email}
@@ -116,18 +31,14 @@ function CodeRequest({ purpose, email, setEmail, initialInvite, onBack }: {
       </label>
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <button disabled={pending} className="btn-primary w-full">{pending ? t.common.sending : l.sendCode}</button>
-      {purpose === "activate" && !showInvite && (
-        <button type="button" onClick={() => setShowInvite(true)} className="w-full py-2 text-sm text-ink-muted">
-          {l.haveInvite}
-        </button>
-      )}
-      <button type="button" onClick={onBack} className="w-full py-2 text-sm font-semibold text-primary-strong">{l.backToLogin}</button>
+      <button type="button" onClick={() => { if (/^\S+@\S+\.\S+$/.test(email.trim())) setHave(true); else (document.querySelector('input[name="email"]') as HTMLInputElement | null)?.reportValidity(); }}
+        className="min-h-11 w-full text-sm font-semibold text-ink-muted">{l.haveCode}</button>
     </form>
   );
 }
 
 /** Paso 2: escribir el código de 4 dígitos que llegó al correo (o usar el enlace del mismo correo). */
-function CodeStep({ email, devLink, devCode, invite, purpose }: { email: string; devLink?: string; devCode?: string; invite: string; purpose: Purpose }) {
+function CodeStep({ email, devLink, devCode }: { email: string; devLink?: string; devCode?: string }) {
   const { t } = useI18n();
   const l = t.auth.login;
   const [state, action, pending] = useActionState<CodeState, FormData>(verifyCode, {});
@@ -135,6 +46,14 @@ function CodeStep({ email, devLink, devCode, invite, purpose }: { email: string;
   const [code, setCode] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const locked = state.locked && !resend.ok;
+  // Espera visual tras cada reenvío (el servidor ya limita los envíos; esto solo evita toques repetidos).
+  const [wait, setWait] = useState(0);
+  useEffect(() => { if (resend.ok) setWait(30); }, [resend]);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
 
   // Al completar los 4 dígitos se envía solo.
   useEffect(() => { if (code.length === 4 && !pending) form.current?.requestSubmit(); }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -146,37 +65,39 @@ function CodeStep({ email, devLink, devCode, invite, purpose }: { email: string;
       <Mail className="text-primary-strong" />
       <div>
         <p className="font-display text-lg font-bold">{l.checkEmail}</p>
-        <p className="text-sm text-ink-muted">{l.codeSentPrefix}<b>{email}</b>{l.codeSentSuffix}</p>
+        <p id="code-sent" className="text-sm text-ink-muted">{l.codeSentPrefix}<b>{email}</b>{l.codeSentSuffix}</p>
       </div>
-      <form ref={form} action={action} className="space-y-3">
-        <input type="hidden" name="email" value={email} />
-        <input type="hidden" name="purpose" value={purpose} />
-        <TzInput />
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">{l.codeLabel}</span>
-          <input name="code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
-            inputMode="numeric" autoComplete="one-time-code" pattern="\d{4}" maxLength={4} required autoFocus disabled={locked}
-            aria-label={l.codeAria} placeholder="0000"
-            className="input text-center font-mono text-3xl font-bold tracking-[0.6em]" />
-        </label>
-        {(state.error && !resend.ok) && <p role="alert" className="text-sm text-danger">{state.error}</p>}
-        {resend.ok && <p className="text-sm text-success">{l.newCodeSent}</p>}
-        {resend.error && <p role="alert" className="text-sm text-danger">{resend.error}</p>}
-        <button disabled={pending || code.length !== 4 || locked} className="btn-primary w-full">{pending ? l.verifying : l.enter}</button>
-      </form>
-      <form action={resendAction}>
-        <input type="hidden" name="email" value={email} />
-        <input type="hidden" name="invite" value={invite} />
-        <input type="hidden" name="purpose" value={purpose} />
-        <button disabled={resending} className="w-full py-2 text-sm font-semibold text-primary-strong">{resending ? t.common.sending : l.resend}</button>
-      </form>
-      <p className="text-center text-xs text-ink-muted">{l.emailButtonHint}</p>
+      {/* Solo en desarrollo (sin SMTP): arriba del campo, para que se vea sin desplazar. */}
       {devLink && (
         <div className="space-y-2 rounded-xl border border-dashed border-border p-3 text-center text-xs text-ink-muted">
           <p>{l.devCode} <b className="font-mono text-ink">{resend.devCode ?? devCode}</b></p>
           <a href={resend.devLink ?? devLink} className="btn-secondary block text-center">{l.devEnter}</a>
         </div>
       )}
+      <form ref={form} action={action} className="space-y-3">
+        <input type="hidden" name="email" value={email} />
+        <TzInput />
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{l.codeLabel}</span>
+          <input name="code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            inputMode="numeric" autoComplete="one-time-code" pattern="\d{4}" maxLength={4} required autoFocus disabled={locked}
+            aria-label={l.codeAria} aria-describedby="code-sent code-hint" placeholder="0000"
+            className="input text-center font-mono text-3xl font-bold tracking-[0.6em]" />
+        </label>
+        <p id="code-hint" className="text-sm text-ink-muted">{l.spamHint}</p>
+        {(state.error && !resend.ok) && <p role="alert" className="text-sm text-danger">{state.error}</p>}
+        {resend.ok && <p role="status" className="text-sm text-success">{l.newCodeSent}</p>}
+        {resend.error && <p role="alert" className="text-sm text-danger">{resend.error}</p>}
+        <button disabled={pending || code.length !== 4 || locked} className="btn-primary w-full">{pending ? l.verifying : l.enter}</button>
+      </form>
+      <form action={resendAction}>
+        <input type="hidden" name="email" value={email} />
+        <button disabled={resending || wait > 0} className="btn-secondary w-full tabular disabled:opacity-60">
+          <RefreshCw size={18} aria-hidden className={resending ? "animate-spin" : ""} />
+          {resending ? t.common.sending : wait > 0 ? fmt(l.resendIn, { n: wait }) : l.resend}
+        </button>
+      </form>
+      <p className="text-center text-xs text-ink-muted">{l.emailButtonHint}</p>
     </div>
   );
 }

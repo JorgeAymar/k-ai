@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+/** Perfil compacto de hábitos de los últimos días (solo números y nombres de alimentos; sin datos personales). */
+export const Habits = z.object({
+  windowDays: z.number().int().min(1).max(14),
+  daysWithData: z.number().int().min(0).max(14),
+  avgKcal: z.number().min(0).max(20000), daysOver: z.number().int().min(0).max(14), daysUnder: z.number().int().min(0).max(14),
+  avgProteinG: z.number().min(0).max(1000), avgCarbsG: z.number().min(0).max(2000), avgFatG: z.number().min(0).max(1000),
+  avgWater: z.number().min(0).max(40), lowWaterDays: z.number().int().min(0).max(14),
+  topFoods: z.array(z.string().max(60)).max(5),
+  /** Hora típica (HH:MM, mediana) de la primera y la última comida. */
+  firstMeal: z.string().max(5).optional(), lastMeal: z.string().max(5).optional(),
+  lateDinners: z.number().int().min(0).max(14),
+  skipped: z.array(z.enum(["breakfast", "lunch", "once", "dinner"])).max(4),
+  weekdayAvgKcal: z.number().min(0).max(20000).optional(), weekendAvgKcal: z.number().min(0).max(20000).optional(),
+  weightChangeKg: z.number().min(-200).max(200).optional(),
+  weeklyRateKg: z.number().min(-5).max(5).optional(),
+});
+export type Habits = z.infer<typeof Habits>;
+
 /** Resumen agregado del día (sin datos personales) que se envía a la IA para generar recomendaciones. */
 export const DaySummary = z.object({
   goal: z.enum(["lose", "maintain", "gain"]),
@@ -13,11 +31,26 @@ export const DaySummary = z.object({
   streak: z.number().int().min(0).max(10000),
   /** Idioma en que la IA debe escribir el titular y las recomendaciones (por defecto es). */
   lang: z.enum(["es", "en", "pt"]).optional(),
+  /** Hábitos de los últimos 7 días (opcional: los llamadores antiguos siguen siendo válidos). */
+  habits: Habits.optional(),
 });
 export type DaySummary = z.infer<typeof DaySummary>;
+
+/** Receta saludable del día, pensada para el objetivo del perfil (bajar, mantener o subir). */
+export const Recipe = z.object({
+  title: z.string().min(3).max(80),
+  minutes: z.number().int().min(1).max(120),
+  kcal: z.number().int().min(50).max(1500),
+  ingredients: z.array(z.string().min(2).max(120)).min(2).max(10),
+  steps: z.array(z.string().min(5).max(240)).min(1).max(6),
+});
+export type Recipe = z.infer<typeof Recipe>;
 
 export const DailyTips = z.object({
   headline: z.string().min(3).max(120),
   tips: z.array(z.string().min(5).max(280)).min(1).max(4),
+  recipe: Recipe.optional(),
+  /** true si los consejos los escribió la IA; false si son el respaldo por reglas (lo agrega el servicio/web). */
+  ai: z.boolean().optional(),
 });
 export type DailyTips = z.infer<typeof DailyTips>;

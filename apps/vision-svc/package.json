@@ -8,10 +8,11 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "bench": "tsx scripts/bench.ts"
+    "bench": "tsx scripts/bench.ts",
+    "chat-eval": "tsx --env-file=../../.env.services scripts/chat-eval.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/client-s3": "^3.1186.0",
     "@hono/node-server": "^1",
     "@hono/zod-validator": "^0.9.1",
     "@kai/contracts": "workspace:*",

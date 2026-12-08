@@ -6,7 +6,11 @@ import type { ResolvedItem } from "@kai/contracts";
  * meal_id: la comida ya quedó registrada al analizarla; la revisión la reemplaza (PUT) en vez de crear otra.
  */
 export type DraftItem = ResolvedItem & { unknown?: boolean; edited?: boolean };
-export type Draft = { meal_id?: string; photo_key?: string; preview?: string; items: DraftItem[]; source: "photo" | "search" | "manual" | "text"; notes?: string; text?: string };
+export type Draft = { meal_id?: string; photo_key?: string; preview?: string; items: DraftItem[]; source: "photo" | "search" | "manual" | "text"; notes?: string; text?: string;
+  /** Fecha y hora elegidas (zona del perfil); sin ellas, ahora. */
+  when?: { date: string; time: string };
+  /** Editando una comida ya guardada: sus datos actuales. */
+  editing?: boolean; title?: string; type?: "breakfast" | "lunch" | "once" | "dinner" | "snack" };
 const KEY = "kai_draft";
 export const saveDraft = (d: Draft) => sessionStorage.setItem(KEY, JSON.stringify(d));
 export const loadDraft = (): Draft | null => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { return null; } };

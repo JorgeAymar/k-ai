@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
-/* Tokens "K-AI Fresh": lima sobre gris claro, tarjetas blancas sin borde, tipografía Inter. */
+/* Tokens "K-AI Fresh": lima sobre gris claro, tarjetas blancas sin borde, texto Inter y titulares Inter Tight. */
 @theme {
-  --color-bg: #f2f3ef;            /* gris claro neutro */
+  --color-bg: #f3f4f2;            /* gris claro neutro */
   --color-surface: #ffffff;
   --color-border: #e9ebe4;
   --color-ink: #141714;           /* casi negro */
-  --color-ink-muted: #6b7069;
-  --color-primary: #9acd3c;       /* verde lima: rellenos, anillos, botón central */
+  --color-ink-muted: #5a5f58;
+  --color-primary: #a4d533;       /* verde lima: rellenos, anillos, botón central */
   --color-on-primary: #141714;    /* texto sobre lima (contraste 11:1) */
   --color-primary-strong: #3f6b0f;/* texto e iconos verdes sobre blanco (contraste 6:1) */
-  --color-primary-soft: #e5f4c8;  /* tarjetas destacadas y barras */
-  --color-secondary: #2677bd;     /* azul agua */
+  --color-primary-soft: #dcf2a8;  /* tarjetas destacadas y barras */
+  --color-secondary: #1f65a3;     /* azul agua */
+  --color-primary-line: #567f17;  /* barras, líneas e interruptor: 3:1 o más contra su fondo */
+  --color-field: #7f857b;         /* borde de campos e iconos apagados: 3:1 o más */
   --color-secondary-soft: #e3f0fb;
   --color-success: #3f6b0f;
-  --color-success-soft: #e5f4c8;
-  --color-warn: #c2541c;          /* naranja: avisos de presupuesto */
+  --color-success-soft: #dcf2a8;
+  --color-warn: #a84515;          /* naranja: avisos de presupuesto */
   --color-warn-soft: #fdeee3;
-  --color-protein: #ef5b4c;       /* rojo */
-  --color-carbs: #f29a38;         /* naranja */
-  --color-fat: #2fbf8d;           /* menta */
-  --color-protein-ink: #b3392c;  /* texto pequeño de macros (contraste AA) */
+  --color-protein: #4a5bc4;       /* índigo: categoría neutra, no alerta (contraste 5.6:1 sobre blanco) */
+  --color-carbs: #b96a0c;         /* naranja */
+  --color-fat: #148a62;           /* menta */
+  --color-protein-ink: #3d4cae;  /* texto pequeño de macros (contraste AA) */
   --color-carbs-ink: #95560c;
   --color-fat-ink: #1a7656;
-  --color-danger: #d23b3b;
+  --color-danger: #b82f2f;
   --color-danger-soft: #fdeaea;
   --color-grain-soft: #fdf3dd;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
 }
 
 @layer base {
@@ -37,7 +39,13 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
+    overflow-wrap: break-word; /* con letra grande ninguna palabra saca la pantalla por los lados */
   }
+  ::placeholder { color: var(--color-ink-muted); opacity: 1; }
+  /* Un mismo anillo de foco oscuro para todos los controles; blanco sobre fondos oscuros. */
+  :focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+  .bg-ink :focus-visible { outline-color: #fff; }
+  .font-display { letter-spacing: -0.02em; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
@@ -53,23 +61,35 @@
   }
   .btn-primary:active { transform: scale(.98); }
   .btn-primary:disabled { opacity: .6; }
+  .btn-danger {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 48px; padding: 0 1rem; border-radius: 999px;
+    background: var(--color-danger); color: #fff; font-weight: 600;
+  }
+  .btn-danger:disabled { opacity: .6; }
   .btn-secondary {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     min-height: 48px; padding: 0 1rem; border-radius: 999px;
     background: var(--color-surface); border: 1px solid var(--color-border); font-weight: 600;
   }
   .input {
-    width: 100%; min-height: 52px; padding: 0 1rem; border-radius: 1rem;
-    background: var(--color-surface); border: 1px solid var(--color-border); font-size: 16px; /* evita zoom en iOS */
-    outline: none;
+    width: 100%; min-height: 52px; padding: 0 1rem; border-radius: .75rem;
+    min-width: 0; background: var(--color-surface); border: 1px solid var(--color-field); font-size: max(1rem, 16px); /* evita zoom en iOS */
   }
-  .input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
-  .input { border-color: transparent; }
-  .card .input, .card .btn-secondary { background: var(--color-bg); border-color: transparent; } /* dentro de tarjetas blancas: campo gris */
-  .input:focus { border-color: var(--color-primary); }
+  .card .input { background: var(--color-bg); } /* dentro de tarjetas blancas: campo gris */
+  .card .btn-secondary { background: var(--color-bg); border-color: transparent; }
   .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
-  .section-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; }
+  .eyebrow { font-size: .75rem; line-height: 1rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .section-title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  /* Escala: título de pantalla 24 px (.title), titular de login y onboarding 28 px (.headline), sección 18 px, etiqueta 12 px. Radios 12 / 24 / píldora. */
+  .title { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.03em; }
+  .headline { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em; }
 }
+
+/* Con letra al 200 % o pantalla angosta, el margen lateral no crece sin límite y deja sitio al contenido. */
+.app-shell :is(.px-5, .p-5) { padding-inline: min(1.25rem, 5.5vw); }
+.app-shell :is(.px-6, .p-6) { padding-inline: min(1.5rem, 6.5vw); }
+.app-shell .p-4 { padding-inline: min(1rem, 5vw); }
 
 /* Diseño solo móvil. En pantallas grandes se muestra como un teléfono centrado. */
 @media (min-width: 768px) {
@@ -82,3 +102,8 @@
   /* Dentro del marco, "pantalla completa" = alto del marco, no de la ventana. */
   .app-shell .min-h-dvh { min-height: 100%; }
 }
+
+/* Asistente: cursor parpadeante de la respuesta en curso (sin animación si la persona pide menos movimiento). */
+.chat-caret { display: inline-block; width: 0.5ch; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--color-ink); animation: chat-blink 1s steps(2, start) infinite; }
+@keyframes chat-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }

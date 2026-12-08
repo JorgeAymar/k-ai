@@ -4,7 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { createService, requireUser, log } from "@kai/service-kit";
 import { createDb, withUser, eq, and, asc, between, sql } from "@kai/db";
 import * as schema from "@kai/db/schema/meal-log";
-import { MealCreate } from "@kai/contracts";
+import { MealCreate, isOwnPhotoKey } from "@kai/contracts";
 import { z } from "zod";
 
 const { meals, mealItems, water } = schema;
@@ -12,12 +12,17 @@ const db = createDb(process.env.DATABASE_URL_MEAL_LOG!, schema);
 const app = createService("meal-log-svc");
 app.use("/v1/*", requireUser);
 
+function assertOwnPhoto(userId: string, key: string | undefined) {
+  if (key !== undefined && !isOwnPhotoKey(userId, key)) throw new HTTPException(400, { message: "photo_key inválida" });
+}
+
 const DateParam = z.object({ date: z.iso.date() });
 
 /** Guarda una comida con sus ingredientes. */
 app.post("/v1/meals", zValidator("json", MealCreate), async (c) => {
   const userId = c.get("userId");
   const b = c.req.valid("json");
+  assertOwnPhoto(userId, b.photo_key);
   const title = b.title?.trim() || b.items.map((i) => i.name).slice(0, 3).join(", ");
   const id = await withUser(db, userId, async (tx) => {
     const [m] = await tx.insert(meals).values({
@@ -152,7 +157,7 @@ app.get("/v1/meals/:id", zValidator("param", IdParam), async (c) => {
 app.patch("/v1/meals/:id", zValidator("param", IdParam), zValidator("json", z.object({
   eaten_at: z.iso.datetime({ offset: true }).optional(),
   local_date: z.iso.date().optional(),
-  type: z.enum(["breakfast", "lunch", "dinner", "snack"]).optional(),
+  type: z.enum(["breakfast", "lunch", "once", "dinner", "snack"]).optional(),
   title: z.string().min(1).max(120).optional(),
 })), async (c) => {
   const b = c.req.valid("json");
@@ -175,6 +180,7 @@ app.put("/v1/meals/:id", zValidator("param", IdParam), zValidator("json", MealCr
   const userId = c.get("userId");
   const id = c.req.valid("param").id;
   const b = c.req.valid("json");
+  assertOwnPhoto(userId, b.photo_key);
   const title = b.title?.trim() || b.items.map((i) => i.name).slice(0, 3).join(", ");
   const ok = await withUser(db, userId, async (tx) => {
     // RLS: si la comida no es del usuario, 0 filas → 404 (y no se toca nada).

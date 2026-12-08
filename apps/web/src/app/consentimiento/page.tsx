@@ -25,9 +25,10 @@ export default async function Consentimiento() {
     <main className="flex min-h-dvh flex-col gap-5 px-6 pb-8 pt-[max(env(safe-area-inset-top),2.5rem)]">
       <Logo size={44} />
       <FileText className="text-primary-strong" size={32} />
-      <h1 className="font-display text-2xl font-bold">{c.title}</h1>
+      <h1 className="title">{c.title}</h1>
       <p className="text-ink-muted">{fmt(c.version, { v: CONSENT_VERSION })}</p>
       <ul className="card space-y-3 p-5 text-[15px]">
+        <li><b>{c.activityTitle}</b> {c.activityBody}</li>
         <li><b>{c.aiTitle}</b> {c.aiBody}</li>
         <li><b>{c.dailyTitle}</b> {c.dailyBody}</li>
         <li><b>{c.codeTitle}</b> {c.codeBody}</li>
@@ -36,7 +37,7 @@ export default async function Consentimiento() {
       <form action={acceptPolicy} className="mt-auto">
         <button className="btn-primary w-full">{t.auth.onboarding.acceptContinue}</button>
       </form>
-      <form action={logout}><button className="w-full py-2 text-sm font-semibold text-ink-muted">{c.decline}</button></form>
+      <form action={async () => { "use server"; await logout(); }}><button className="w-full py-2 text-sm font-semibold text-ink-muted">{c.decline}</button></form>
     </main>
   );
 }

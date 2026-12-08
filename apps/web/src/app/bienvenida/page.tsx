@@ -1,7 +1,13 @@
+import { getI18n } from "@/i18n/server";
 import { requireUser } from "@/lib/session";
 import { svc } from "@/lib/svc";
 import type { ProfileRes } from "@/lib/types";
 import { Onboarding, type Draft } from "./onboarding";
+
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: `${t.profile.rows.goalTitle} · K-AI` };
+}
 
 export default async function Page() {
   const user = await requireUser();

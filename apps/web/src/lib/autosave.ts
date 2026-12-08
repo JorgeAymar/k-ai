@@ -2,7 +2,9 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { ResolvedItem } from "@kai/contracts";
 import { svc } from "./svc";
+import { audit, errorCode } from "./audit";
 import { mealTypeFor, nowIn, zonedIso } from "./dates";
+import type { MealType } from "./forms";
 import type { User } from "./session";
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -10,13 +12,13 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 /**
  * Registra la comida en cuanto la IA la analiza (foto, texto o voz), para que nada de lo que la persona
  * come se pierda aunque no llegue a tocar "Guardar". La pantalla de revisión después la ajusta (PUT).
- * Hora: ahora, en la zona del perfil; tipo según la hora. Devuelve el id, o undefined si no se pudo.
+ * Hora: la indicada (`when`, ya validada) o ahora, en la zona del perfil; tipo elegido o según la hora. Devuelve el id, o undefined si no se pudo.
  */
 export async function autoSaveMeal(user: User, input: {
-  items: (ResolvedItem & { unknown?: boolean })[]; source: "photo" | "text"; photo_key?: string; title?: string;
+  items: (ResolvedItem & { unknown?: boolean })[]; source: "photo" | "text"; photo_key?: string; title?: string; when?: { date: string; time: string }; type?: MealType;
 }): Promise<string | undefined> {
   if (!input.items.length) return undefined;
-  const now = nowIn(user.timezone);
+  const now = input.when ?? nowIn(user.timezone);
   // Retención "none": la foto no se conserva (la revisión usa la vista previa local del dispositivo).
   let photo_key = input.photo_key;
   if (photo_key && user.photoRetention === "none") {
@@ -28,7 +30,7 @@ export async function autoSaveMeal(user: User, input: {
       method: "POST",
       json: {
         eaten_at: zonedIso(user.timezone, now.date, now.time), local_date: now.date,
-        type: mealTypeFor(Number(now.time.slice(0, 2))), source: input.source,
+        type: input.type ?? mealTypeFor(Number(now.time.slice(0, 2)), Number(now.time.slice(3, 5))), source: input.source,
         photo_key, title: input.title?.slice(0, 120),
         items: input.items.slice(0, 30).map((i) => ({
           name: i.name.slice(0, 120), grams: i.grams,
@@ -38,9 +40,11 @@ export async function autoSaveMeal(user: User, input: {
         })),
       },
     });
+    await audit(user.id, "meal_autosave", id, { meta: { source: input.source, items: input.items.length, photo: !!photo_key } });
     revalidatePath("/");
     return id;
-  } catch {
+  } catch (e) {
+    await audit(user.id, "meal_autosave", undefined, { outcome: "error", meta: { source: input.source, error: errorCode(e) } });
     return undefined; // la revisión seguirá pudiendo guardarla como comida nueva
   }
 }

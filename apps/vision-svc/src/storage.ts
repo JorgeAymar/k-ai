@@ -2,10 +2,11 @@ import {
   S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, CreateBucketCommand,
   ListObjectsV2Command, DeleteObjectsCommand,
 } from "@aws-sdk/client-s3";
+import { S3_REGION } from "./config";
 
 const Bucket = process.env.S3_BUCKET ?? "kai-photos";
 const s3 = new S3Client({
-  endpoint: process.env.S3_ENDPOINT, region: "us-east-1", forcePathStyle: true,
+  endpoint: process.env.S3_ENDPOINT, region: S3_REGION, forcePathStyle: true,
   credentials: { accessKeyId: process.env.S3_ACCESS_KEY!, secretAccessKey: process.env.S3_SECRET_KEY! },
 });
 

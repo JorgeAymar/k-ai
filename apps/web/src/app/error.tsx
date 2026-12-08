@@ -23,12 +23,12 @@ export default function ErrorScreen({ error, retry }: { error: Error & { digest?
       <span className="grid size-16 place-items-center rounded-full bg-primary-soft text-primary-strong">
         {stale ? <RefreshCw size={30} aria-hidden /> : <AlertTriangle size={30} aria-hidden />}
       </span>
-      <h1 className="font-display text-2xl font-bold">{c.title}</h1>
+      <h1 className="title">{c.title}</h1>
       <p className="text-ink-muted">{c.body}</p>
       {stale
         ? <button onClick={() => window.location.reload()} className="btn-primary mt-2 w-full max-w-xs">{t.common.updated.reload}</button>
         : <button onClick={() => retry()} className="btn-primary mt-2 w-full max-w-xs">{t.common.retry}</button>}
-      {!stale && error.digest && <p className="text-xs text-ink-muted">{t.common.failed.ref} {error.digest}</p>}
+      {!stale && error.digest && <p className="select-all break-all text-xs text-ink-muted">{t.common.failed.ref} {error.digest}</p>}
     </main>
   );
 }

@@ -9,6 +9,8 @@ import { lookupLocal, searchLocal, type Per100 } from "./foods";
 const { foodsCache } = schema;
 const db = createDb(process.env.DATABASE_URL_NUTRITION!, schema);
 const USDA_KEY = process.env.USDA_API_KEY || "DEMO_KEY";
+const USDA_URL = process.env.USDA_API_URL || "https://api.nal.usda.gov/fdc/v1/foods/search";
+const USDA_TIMEOUT_MS = Number(process.env.USDA_TIMEOUT_MS) || 5000;
 const app = createService("nutrition-svc");
 app.use("/v1/*", requireUser);
 
@@ -20,9 +22,9 @@ async function lookupUsda(name: string): Promise<{ ref: string; per100: Per100 }
   const [cached] = await db.select().from(foodsCache).where(and(eq(foodsCache.source, "usda"), eq(foodsCache.externalId, key)));
   if (cached) return { ref: `usda:${cached.name}`, per100: cached.per100g };
   try {
-    const url = new URL("https://api.nal.usda.gov/fdc/v1/foods/search");
+    const url = new URL(USDA_URL);
     url.search = new URLSearchParams({ query: name, pageSize: "3", dataType: "Foundation,SR Legacy,Survey (FNDDS)", api_key: USDA_KEY }).toString();
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(USDA_TIMEOUT_MS) });
     if (!res.ok) return null;
     const data = (await res.json()) as { foods?: { fdcId: number; foodNutrients: { nutrientId: number; value: number }[] }[] };
     const food = data.foods?.[0];

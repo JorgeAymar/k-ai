@@ -1,14 +1,22 @@
 import Link from "next/link";
-import { ChevronRight, LogOut, Shield, SlidersHorizontal, Users, KeyRound } from "lucide-react";
+import { ChevronRight, Shield, Sparkles, SlidersHorizontal, Users } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { svc } from "@/lib/svc";
 import type { ProfileRes } from "@/lib/types";
-import { logout } from "./actions";
+import { LogoutButton } from "./logout-button";
+import { vapidPublicKey } from "@/lib/push";
 import { NameField } from "./name-field";
 import { DailyEmailToggle } from "./daily-email";
+import { PushToggle } from "./push-toggle";
 import { LanguagePicker } from "./language";
 import { Avatar } from "./avatar";
 import { getI18n } from "@/i18n/server";
+import { chatEnabled } from "@/lib/chat";
+
+export async function generateMetadata() {
+  const { t } = await getI18n();
+  return { title: `${t.profile.title} · K-AI` };
+}
 
 export default async function Perfil() {
   const user = await requireUser();
@@ -18,38 +26,51 @@ export default async function Perfil() {
   const goals: Record<string, string> = p.goals;
   const initial = (user.name || user.email)[0]!.toUpperCase();
   return (
-    <main className="space-y-5 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <h1 className="font-display text-2xl font-bold">{p.title}</h1>
-      <section className="card flex items-center gap-4 p-5">
-        <Avatar initial={initial} version={user.avatarUpdatedAt ? String(user.avatarUpdatedAt.getTime()) : null} />
-        <div className="min-w-0 flex-1">
-          <NameField name={user.name ?? ""} />
-          <p className="truncate text-sm text-ink-muted">{user.email}</p>
-          {user.role === "admin" && <span className="chip mt-1 bg-secondary-soft text-secondary">{p.adminBadge}</span>}
-        </div>
-      </section>
+    <main className="space-y-6 px-5 pb-8 pt-[max(env(safe-area-inset-top),1.25rem)]">
+      <h1 className="title">{p.title}</h1>
 
-      {target && (
-        <section className="card grid grid-cols-3 divide-x divide-border p-4 text-center">
-          <div><p className="font-display text-xl font-bold tabular">{num(target.kcal)}</p><p className="text-xs text-ink-muted">{p.kcalPerDay}</p></div>
-          <div><p className="font-display text-xl font-bold tabular">{weight ? num(weight.kg, 1) : "—"}</p><p className="text-xs text-ink-muted">{p.currentKg}</p></div>
-          <div><p className="text-sm font-bold leading-6">{goals[profile?.goal ?? ""] ?? "—"}</p><p className="text-xs text-ink-muted">{p.goalLabel}</p></div>
+      <div className="space-y-3">
+        <section className="card flex flex-wrap items-center gap-4 p-5">
+          <Avatar initial={initial} version={user.avatarUpdatedAt ? String(user.avatarUpdatedAt.getTime()) : null} />
+          <div className="min-w-0 flex-[1_1_9rem]">
+            <NameField name={user.name ?? ""} />
+            <p className="break-words text-sm text-ink-muted">{user.email}</p>
+            {user.role === "admin" && <span className="chip mt-1 bg-secondary-soft text-secondary">{p.adminBadge}</span>}
+          </div>
         </section>
+
+        {target && (
+          <section className="card grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-2 p-3 text-center">
+            <div className="min-w-0 rounded-3xl bg-primary-soft p-3"><p className="font-display text-2xl font-semibold tabular">{num(target.kcal)}</p><p className="text-xs">{p.kcalPerDay}</p></div>
+            <div className="min-w-0 rounded-3xl bg-bg p-3"><p className="font-display text-2xl font-semibold tabular">{weight ? num(weight.kg, 1) : "—"}</p><p className="text-xs text-ink-muted">{p.currentKg}</p></div>
+            <div className="min-w-0 rounded-3xl bg-bg p-3"><p className="flex min-h-8 items-center justify-center font-display text-sm font-semibold leading-tight">{goals[profile?.goal ?? ""] ?? "—"}</p><p className="text-xs text-ink-muted">{p.goalLabel}</p></div>
+          </section>
+        )}
+      </div>
+
+      {chatEnabled() && (
+        <nav aria-label={t.chat.menuTitle} className="card overflow-hidden">
+          <Row href="/chat" icon={<Sparkles size={20} />} title={t.chat.menuTitle} desc={t.chat.menuDesc} />
+        </nav>
       )}
 
-      <LanguagePicker />
-      <DailyEmailToggle on={user.dailyEmail} admin={user.role === "admin"} />
+      <section aria-labelledby="prefs-title" className="space-y-2">
+        <h2 id="prefs-title" className="eyebrow px-2">{p.sections.preferences}</h2>
+        <LanguagePicker />
+        <DailyEmailToggle on={user.dailyEmail} admin={user.role === "admin"} />
+        <PushToggle vapidKey={vapidPublicKey()} />
+      </section>
 
-      <nav className="card divide-y divide-border">
-        <Row href="/bienvenida" icon={<SlidersHorizontal size={20} />} title={p.rows.goalTitle} desc={p.rows.goalDesc} />
-        <Row href="/crear-clave" icon={<KeyRound size={20} />} title={p.rows.passwordTitle} desc={p.rows.passwordDesc} />
-        <Row href="/perfil/privacidad" icon={<Shield size={20} />} title={p.rows.privacyTitle} desc={p.rows.privacyDesc} />
-        {user.role === "admin" && <Row href="/admin" icon={<Users size={20} />} title={p.rows.adminTitle} desc={p.rows.adminDesc} />}
-      </nav>
+      <section aria-labelledby="account-title" className="space-y-2">
+        <h2 id="account-title" className="eyebrow px-2">{p.sections.account}</h2>
+        <nav aria-label={p.sectionsNav} className="card divide-y divide-border overflow-hidden">
+          <Row href="/bienvenida" icon={<SlidersHorizontal size={20} />} title={p.rows.goalTitle} desc={p.rows.goalDesc} />
+          <Row href="/perfil/privacidad" icon={<Shield size={20} />} title={p.rows.privacyTitle} desc={p.rows.privacyDesc} />
+          {user.role === "admin" && <Row href="/admin" icon={<Users size={20} />} title={p.rows.adminTitle} desc={p.rows.adminDesc} />}
+        </nav>
+        <LogoutButton label={p.logout} />
+      </section>
 
-      <form action={logout}>
-        <button className="flex w-full items-center justify-center gap-2 py-3 font-semibold text-ink-muted"><LogOut size={18} />{p.logout}</button>
-      </form>
       <p className="text-center text-xs text-ink-muted">{t.common.medicalDisclaimer}</p>
     </main>
   );
@@ -57,10 +78,10 @@ export default async function Perfil() {
 
 function Row({ href, icon, title, desc }: { href: string; icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <Link href={href} className="flex items-center gap-4 p-4">
-      <span className="grid size-10 place-items-center rounded-xl bg-bg text-ink">{icon}</span>
-      <span className="flex-1"><b className="block">{title}</b><span className="text-sm text-ink-muted">{desc}</span></span>
-      <ChevronRight className="text-ink-muted" size={20} />
+    <Link href={href} className="flex min-h-16 items-center gap-4 p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-bg text-ink">{icon}</span>
+      <span className="min-w-0 flex-1"><b className="block">{title}</b><span className="text-sm text-ink-muted">{desc}</span></span>
+      <ChevronRight className="shrink-0 text-ink-muted" size={20} />
     </Link>
   );
 }

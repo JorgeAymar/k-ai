@@ -6,7 +6,7 @@ export type Db<S extends Record<string, unknown> = Record<string, never>> = Node
 
 /** Crea el cliente Drizzle con el rol propio del servicio (sin BYPASSRLS). */
 export function createDb<S extends Record<string, unknown>>(url: string, schema: S): Db<S> {
-  const pool = new pg.Pool({ connectionString: url, max: 10 });
+  const pool = new pg.Pool({ connectionString: url, max: Number(process.env.DB_POOL_MAX) || 10 });
   return drizzle(pool, { schema });
 }
 
@@ -25,4 +25,4 @@ export function withUser<S extends Record<string, unknown>, T>(
   });
 }
 
-export { sql, eq, and, desc, asc, gte, lte, between } from "drizzle-orm";
+export { sql, eq, and, desc, asc, gte, lte, between, inArray, count } from "drizzle-orm";

@@ -12,7 +12,7 @@
     "infra:down": "docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml --env-file .env down"
   },
   "devDependencies": {
-    "turbo": "^2",
+    "turbo": "^2.11.14",
     "typescript": "^5"
   }
 }

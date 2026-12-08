@@ -1,13 +1,13 @@
 /** Textos comunes (es = idioma fuente: en/pt deben tener exactamente las mismas claves). */
-export const common = {
+export const common = { mainNav: "Principal", mealType: "Tipo de comida", pages: { review: "Revisar comida", meal: "Detalle de comida", add: "Agregar alimento" }, kg: "kg", saveFailed: "No pudimos guardar. Intenta de nuevo.", offline: "Sin conexión. Revisa tu internet e intenta de nuevo.", saved: "Cambios guardados",
   appName: "K-AI",
   save: "Guardar", saving: "Guardando…", cancel: "Cancelar", back: "Atrás", close: "Cerrar", delete: "Eliminar",
-  edit: "Editar", continue: "Continuar", loading: "Cargando…", retry: "Reintentar", copy: "Copiar", copied: "Copiado",
+  continue: "Continuar", loading: "Cargando…", retry: "Reintentar", undo: "Deshacer", copy: "Copiar", copied: "Copiado",
   share: "Compartir", send: "Enviar", sending: "Enviando…", yes: "Sí", no: "No", today: "Hoy", yesterday: "Ayer",
   kcal: "kcal", grams: "g", errorGeneric: "Algo salió mal. Intenta de nuevo.",
-  meal: { breakfast: "Desayuno", lunch: "Almuerzo", dinner: "Cena", snack: "Snack" },
+  meal: { breakfast: "Desayuno", lunch: "Almuerzo", once: "Once", dinner: "Cena", snack: "Colación" },
   macros: { protein: "Proteína", carbs: "Carbohidratos", fat: "Grasas" },
-  nav: { today: "Hoy", diary: "Diario", scan: "Escanear", progress: "Progreso", profile: "Perfil" },
+  nav: { today: "Hoy", diary: "Diario", scan: "Registrar", progress: "Progreso", profile: "Perfil" },
   language: "Idioma",
   failed: { title: "Algo salió mal", body: "No pudimos cargar esta pantalla. Intenta de nuevo; si sigue fallando, vuelve más tarde.", ref: "Referencia:" },
   updated: { title: "La app se actualizó", body: "Recarga para usar la versión nueva. No perdiste nada.", reload: "Recargar" },

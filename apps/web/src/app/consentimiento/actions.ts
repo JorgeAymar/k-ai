@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db, authSchema } from "@/lib/db";
 import { CONSENT_VERSION } from "@/lib/consent";
-import { audit, requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/session";
+import { audit } from "@/lib/audit";
 
 export async function acceptPolicy() {
   const user = await requireUser();

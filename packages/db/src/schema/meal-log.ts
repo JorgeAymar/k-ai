@@ -4,7 +4,7 @@ import { ownerOnly, userIdCol } from "./_rls";
 
 export const mealLog = pgSchema("meal_log");
 
-export const mealType = mealLog.enum("meal_type", ["breakfast", "lunch", "dinner", "snack"]);
+export const mealType = mealLog.enum("meal_type", ["breakfast", "lunch", "once", "dinner", "snack"]);
 export const mealSource = mealLog.enum("meal_source", ["photo", "barcode", "search", "text", "manual"]);
 
 export const meals = mealLog

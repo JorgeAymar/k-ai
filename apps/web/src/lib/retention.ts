@@ -2,6 +2,8 @@ import "server-only";
 import { lt, ne, sql } from "drizzle-orm";
 import { db, authSchema } from "./db";
 import { svc } from "./svc";
+import { purgeAudit } from "./audit-db";
+import { errorCode } from "./audit";
 
 const { users, sessions, loginTokens } = authSchema;
 export const PHOTO_RETENTION_DAYS = 30;
@@ -23,7 +25,7 @@ export async function runPhotoRetention(now = new Date()) {
       deleted += (await svc<{ deleted: number }>(u, "vision", "/v1/photos/expire", { method: "POST", json: { before } })).deleted;
     } catch (err) {
       failed++;
-      console.error("[K-AI] retención de fotos falló:", (err as Error).message);
+      console.error("[K-AI] retención de fotos falló:", errorCode(err));
     }
   }
   return { users: list.length, cleared, deleted, failed };
@@ -31,10 +33,10 @@ export async function runPhotoRetention(now = new Date()) {
 
 /**
  * Limpieza de filas de acceso vencidas: sesiones expiradas y códigos de acceso de hace más de 2 días
- * (los límites por correo solo miran las últimas 24 h).
+ * (los límites por correo solo miran las últimas 24 h) y actividad más antigua que AUDIT_RETENTION_DAYS.
  */
 export async function purgeExpiredAuthRows() {
   const s = await db.delete(sessions).where(lt(sessions.expiresAt, new Date())).returning({ id: sessions.id });
   const t = await db.delete(loginTokens).where(sql`${loginTokens.createdAt} < now() - interval '2 days'`).returning({ id: loginTokens.id });
-  return { sessions: s.length, loginTokens: t.length };
+  return { sessions: s.length, loginTokens: t.length, audit: await purgeAudit() };
 }

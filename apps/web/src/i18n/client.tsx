@@ -17,7 +17,7 @@ export function useI18n() {
   const tag = INTL[v.locale];
   return {
     ...v, tag,
-    num: (n: number, digits = 0) => new Intl.NumberFormat(tag, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n),
+    num: (n: number, digits = 0) => new Intl.NumberFormat(tag, { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: "always" }).format(n),
     date: (d: Date | string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, o).format(typeof d === "string" ? new Date(d) : d),
   };
 }

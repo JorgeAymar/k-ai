@@ -1,8 +1,10 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { removeAvatar, uploadAvatar } from "./actions";
+import { ConfirmCard } from "@/components/confirm-card";
+import { useSafely } from "@/components/toast";
 
 /** Recorta al centro en cuadrado y reduce a 512 px antes de subir (el servidor deja 256 px sin metadatos). */
 async function squareDownscale(file: File, size = 512): Promise<Blob> {
@@ -24,6 +26,21 @@ export function Avatar({ initial, version }: { initial: string; version: string 
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [confirm, setConfirm] = useState(false);
+  const safely = useSafely();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (menu) list.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus(); }, [menu]);
+  const closeMenu = () => { setMenu(false); trigger.current?.focus(); };
+  function onMenuKey(e: React.KeyboardEvent) {
+    if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); closeMenu(); return; }
+    const items = [...list.current!.querySelectorAll<HTMLElement>("[role=menuitem]")];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const to = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    items[(to + items.length) % items.length]!.focus();
+  }
   const src = preview ?? (version ? `/api/avatar?v=${encodeURIComponent(version)}` : null);
 
   function pick() { setMenu(false); setError(null); input.current?.click(); }
@@ -42,25 +59,26 @@ export function Avatar({ initial, version }: { initial: string; version: string 
         const r = await uploadAvatar(fd);
         if (r.error) { setError(r.error); setPreview(null); }
       } catch {
-        setError(a.invalid); setPreview(null);
+        setError(a.failed); setPreview(null);
       }
     });
   }
 
   function onRemove() {
-    setMenu(false); setError(null);
-    start(async () => { await removeAvatar(); setPreview(null); });
+    start(async () => { if (await safely(() => removeAvatar())) setPreview(null); setConfirm(false); });
   }
 
   return (
     <div className="relative shrink-0">
       <button
+        ref={trigger}
         type="button"
+        aria-haspopup={src ? "menu" : undefined}
         onClick={() => (src ? setMenu((m) => !m) : pick())}
         aria-label={a.change}
         aria-expanded={menu}
         disabled={pending}
-        className="relative grid size-16 place-items-center overflow-hidden rounded-full bg-primary font-display text-2xl font-bold text-on-primary ring-2 ring-primary-soft"
+        className="relative grid size-20 place-items-center overflow-hidden rounded-full bg-primary font-display text-3xl font-bold text-on-primary ring-2 ring-primary-soft"
       >
         {src ? <img src={src} alt={a.alt} className="size-full object-cover" /> : initial}
         {pending && (
@@ -76,19 +94,24 @@ export function Avatar({ initial, version }: { initial: string; version: string 
 
       {menu && <button type="button" aria-label={a.cancel} tabIndex={-1} onClick={() => setMenu(false)} className="fixed inset-0 z-10 cursor-default" />}
       {menu && (
-        <div role="menu" className="card absolute left-0 top-[4.5rem] z-20 w-56 overflow-hidden p-1 shadow-lg">
-          <button role="menuitem" onClick={pick} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold hover:bg-primary-soft">
+        <div ref={list} role="menu" aria-label={a.change} onKeyDown={onMenuKey} className="card absolute left-0 top-[5.5rem] z-20 w-56 overflow-hidden p-1 shadow-lg">
+          <button role="menuitem" onClick={pick} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold hover:bg-primary-soft">
             <ImagePlus size={18} className="text-primary-strong" />{a.take}
           </button>
-          <button role="menuitem" onClick={onRemove} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-danger hover:bg-danger-soft">
+          <button role="menuitem" onClick={() => { setMenu(false); setError(null); setConfirm(true); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-danger hover:bg-danger-soft">
             <Trash2 size={18} />{a.remove}
           </button>
-          <button role="menuitem" onClick={() => setMenu(false)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-ink-muted hover:bg-bg">
+          <button role="menuitem" onClick={closeMenu} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-ink-muted hover:bg-bg">
             {a.cancel}
           </button>
         </div>
       )}
-      {error && <p role="alert" className="absolute left-0 top-[4.5rem] z-10 w-56 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger">{error}</p>}
+      {confirm && (
+        <div className="absolute left-0 top-[5.5rem] z-20 w-64 rounded-xl bg-surface shadow-lg">
+          <ConfirmCard returnFocus={trigger} message={a.removeAsk} action={a.remove} pending={pending} onCancel={() => setConfirm(false)} onConfirm={onRemove} />
+        </div>
+      )}
+      {error && <p role="alert" className="absolute left-0 top-[5.5rem] z-10 w-56 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">{error}</p>}
     </div>
   );
 }
