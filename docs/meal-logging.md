@@ -28,8 +28,13 @@ sequenceDiagram
 
 ### 1. Captura (`apps/web/src/app/(app)/escanear/page.tsx`)
 
+`/escanear` tiene tres pestañas (`mode`: `photo`, `text`, `audio`): **Foto**, **Describir** (texto) y **Audio**.
+
 - **Foto** (cámara o galería). El navegador la escala a 1280 px como máximo (calidad JPEG 0.85) y genera una vista previa de 480 px (data URL), que solo se usa en la pantalla de revisión. La subida es `POST /api/analyze`.
-- **Describir** (pestaña "Describir", `components/describe-panel.tsx`). El área de texto acepta hasta 500 caracteres. Si el navegador admite `SpeechRecognition` / `webkitSpeechRecognition`, un botón "Dictar por voz" transcribe la voz en el idioma del usuario. Si no, se le indica al usuario que use el micrófono del teclado. Tanto la voz como el texto escrito van a `POST /api/describe`, así que las comidas por voz se guardan con `source = text`.
+  - **Nota opcional del plato** ("Detalles del plato", hasta 500 caracteres, por ejemplo "pollo frito en aceite, con mayonesa"). Se envía en el campo `note` junto con la foto y llega al prompt de vision-svc como `Aclaración: "<texto>"`, para que el modelo ajuste ingredientes y porciones.
+- **Describir** (`components/describe-panel.tsx`). El área de texto acepta hasta 500 caracteres y va a `POST /api/describe`.
+- **Audio** (el mismo panel, con el micrófono como acción principal). Si el navegador admite `SpeechRecognition` / `webkitSpeechRecognition`, la voz se **transcribe en el navegador**, en el idioma del usuario, y el texto queda en el área de texto para revisarlo antes de calcular. Si no hay soporte, se indica usar el micrófono del teclado. **K-AI no recibe ni guarda el audio**: al servidor solo llega el texto. Tanto el audio como el texto escrito van a `POST /api/describe`, así que se guardan con `source = text`.
+- **Tipo de comida y día de antemano:** en Hoy, cada fila de tipo de comida tiene un botón **+** que abre `/escanear?t=<tipo>` (con `&d=<fecha>` si se está viendo un día pasado). `?t=` deja elegido el tipo (`breakfast`, `lunch`, `once`, `dinner` o `snack`) en lugar de deducirlo de la hora; el valor viaja con la comida hasta el guardado.
 - **Buscar** ("Buscar alimento", `/agregar`) abre una pantalla de revisión vacía con el buscador de alimentos (`/api/foods`, solo la tabla integrada).
 
 Si la IA no devuelve ítems, la interfaz muestra las `notes` del modelo o un mensaje de "no se encontró comida". En ese caso no se guarda nada.
@@ -68,9 +73,9 @@ En cuanto `/api/analyze` o `/api/describe` tiene ítems, `autoSaveMeal()` guarda
 
 | Campo | Valor |
 |---|---|
-| hora | ahora, en la zona horaria del **perfil** (`nowIn`, `zonedIso`) |
-| fecha | la fecha local |
-| `type` | según la hora local: antes de las 11, desayuno; antes de las 16, almuerzo; antes de las 22, cena; en otro caso, refrigerio |
+| hora | la elegida en "Cuándo lo comiste" (`date`, `time`, validada: no futura) o, si no, ahora, en la zona horaria del **perfil** (`nowIn`, `zonedIso`) |
+| fecha | la elegida o la fecha local |
+| `type` | el de `?t=` si viene (botón + de Hoy); si no, según la hora: antes de las 11, desayuno; antes de las 16:30, almuerzo; antes de las 19:30, once (merienda de la tarde); antes de las 22, cena; en otro caso, snack |
 | `source` | `photo` o `text` |
 | valores de los ítems | `per_g × grams`, redondeado a 1 decimal |
 | `food_ref`, `ai_confidence` | se conservan de la resolución |
@@ -97,7 +102,16 @@ El borrador (`kai_draft` en `sessionStorage`: `meal_id`, `photo_key`, vista prev
 - **"Descartar esta comida"** (tocar dos veces para confirmar; `discardMeal`) elimina la comida guardada automáticamente y su foto.
 - La flecha de regreso solo sale de la pantalla. La comida guardada automáticamente se mantiene.
 
-Las comidas guardadas se pueden editar después en el Diario (`/comida/[id]`: fecha, hora, tipo y título mediante `PATCH`) o eliminar (la foto también se elimina).
+Las comidas guardadas se pueden editar después en el Diario (`/comida/[id]`: fecha, hora, tipo y título mediante `PATCH`), corregir los alimentos (ver el siguiente apartado) o eliminar (la foto también se elimina).
+
+### 6. Editar los alimentos de una comida guardada
+
+En `/comida/[id]`, el botón **"Editar alimentos y cantidades"** (`editor.tsx`) reutiliza la pantalla de revisión:
+
+1. Construye un borrador con `editing: true`, el `meal_id`, la foto, el título, el tipo, la fecha y hora y los ítems actuales (con `per_g` calculado como valor guardado ÷ gramos, y `estimated` si su `food_ref` es `ai-estimate`).
+2. Lo guarda en `sessionStorage` y navega a `/revisar`.
+3. Ahí se pueden cambiar gramos y porciones, quitar ítems o agregar ingredientes. Con `editing: true` **no** aparecen el aviso "Ya quedó registrada" ni "Descartar esta comida" (la comida ya existía y no es un análisis nuevo).
+4. "Guardar cambios" ejecuta `saveMeal`, que reemplaza el encabezado y todos los ítems con `PUT /v1/meals/:id`.
 
 ## Retención de fotos
 
@@ -106,10 +120,12 @@ El ajuste es `auth.users.photo_retention`, y se cambia en Perfil → Privacidad 
 | Valor | Etiqueta en la interfaz | Qué hace el código |
 |---|---|---|
 | `none` | "Borrar al guardar la comida" | `autoSaveMeal` elimina la foto justo después del análisis y guarda la comida sin `photo_key`. `saveMeal` también descarta `photo_key` y elimina la foto. La pantalla de revisión solo usa la vista previa local. |
-| `30d` | "Guardar 30 días" | La foto se conserva con la comida. **Ningún trabajo del repositorio elimina las fotos después de 30 días** (ver [privacy-security.md](privacy-security.md#limitaciones-conocidas)). Hoy se comporta igual que `forever`. |
-| `forever` | "Guardar siempre" | Se conserva hasta que se elimine la comida o la cuenta. |
+| `30d` | "Guardar 30 días" | La foto se conserva con la comida. El cron `photo-retention` (cada 6 horas) quita `photo_key` de las comidas con más de 30 días y borra esas fotos de S3 (ver [architecture.md](architecture.md#contenedor-cron)). La comida y sus datos se conservan; solo desaparece la foto. |
+| `forever` | "Guardar siempre" | Se conserva hasta que se elimine la comida o la cuenta. El cron no la toca. |
 
 Sea cual sea el ajuste:
+
+- Si el análisis de una foto falla, la foto se borra de inmediato.
 
 - Eliminar una comida (en el Diario, o al descartarla en la revisión) elimina su foto.
 - Eliminar la cuenta elimina todo lo que está bajo `u/{userId}/`.

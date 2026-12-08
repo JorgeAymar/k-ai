@@ -19,3 +19,15 @@ tests/e2e/test-results
 tests/e2e/report
 coverage
 tests/e2e/playwright-report
+
+# Captura de la auditoría que lista cuentas locales reales: nunca se publica
+docs/qa/usabilidad-live/admin.png
+
+# Local / private
+images/
+*.bak
+.claude/
+apps/web/.env.local
+docs/qa/seguridad-*.md
+docs/qa/2026-12/auditoria-tecnica.md
+docs/qa/revision-codigo-2026-12-08.md

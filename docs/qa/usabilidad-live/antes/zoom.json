@@ -1,0 +1,854 @@
+[
+  {
+    "screen": "login",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": []
+  },
+  {
+    "screen": "login-codigo",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "body>div>main>h1 \"Toma una foto.Conoce lo q\""
+      }
+    ]
+  },
+  {
+    "screen": "onboarding",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": true,
+    "scrollWidth": 342,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [
+      "html>body>div>span",
+      "body>div>main>div"
+    ],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "div>button>span>span \"Mujer\"",
+        "b": "div>main>div>button \"Continuar\""
+      }
+    ]
+  },
+  {
+    "screen": "hoy",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "main>header>div>h1",
+        "text": "E2E audit-user"
+      },
+      {
+        "el": "nav>div>a>span",
+        "text": "lunes, 7 de diciembre, con comidas"
+      },
+      {
+        "el": "nav>div>a>span",
+        "text": "martes, 8 de diciembre, con comidas"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "miércoles, 9 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "jueves, 10 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "viernes, 11 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "sábado, 12 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "domingo, 13 de diciembre"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "main>div>section>p \"Te quedan hoy\""
+      },
+      {
+        "a": "div>section>div>p \"Esta semana\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "div>section>div>p \"Esta semana\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>section>div>p \"Esta semana\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>section>div>p \"Esta semana\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "hoy-ayer",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "main>header>div>h1",
+        "text": "E2E audit-user"
+      },
+      {
+        "el": "nav>div>a>span",
+        "text": "lunes, 7 de diciembre, con comidas"
+      },
+      {
+        "el": "nav>div>a>span",
+        "text": "martes, 8 de diciembre, con comidas"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "miércoles, 9 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "jueves, 10 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "viernes, 11 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "sábado, 12 de diciembre"
+      },
+      {
+        "el": "nav>div>span>span",
+        "text": "domingo, 13 de diciembre"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>div>p \"Estás viendo: Ayer, lun 7\""
+      },
+      {
+        "a": "div>main>div>p \"Estás viendo: Ayer, lun 7\"",
+        "b": "main>nav>div>p \"Ayer, lun 7 de dic\""
+      },
+      {
+        "a": "div>main>div>p \"Estás viendo: Ayer, lun 7\"",
+        "b": "main>nav>div>p \"7 dic – 13 dic\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "progreso",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "section>div>div>span \"64%\"",
+        "b": "section>div>div>span \"92%\""
+      },
+      {
+        "a": "section>div>div>button \"Registrar peso\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "section>div>div>button \"Registrar peso\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "section>div>div>button \"Registrar peso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "section>div>div>button \"Registrar peso\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "section>div>div>button \"Registrar peso\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "diario",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>header>h1 \"Diario\""
+      },
+      {
+        "a": "main>section>div>a \"HoyVer día\"",
+        "b": "main>section>div>p \"1,660 / 1,800 kcal\""
+      },
+      {
+        "a": "main>section>div>a \"HoyVer día\"",
+        "b": "section>div>p>b \"1,660\""
+      },
+      {
+        "a": "main>section>div>a \"AyerVer día\"",
+        "b": "main>section>div>p \"1,150 / 1,800 kcal\""
+      },
+      {
+        "a": "main>section>div>a \"AyerVer día\"",
+        "b": "section>div>p>b \"1,150\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "escanear-foto",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "div>div>main>h1",
+        "text": "Escanear comida"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>header>span \"Privado · sin metadatos n\""
+      },
+      {
+        "a": "div>button>span>span \"Encuadra todo el plato\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>button>span>span \"Encuadra todo el plato\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>button>span>span \"Encuadra todo el plato\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "escanear-texto",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "div>div>main>h1",
+        "text": "Escanear comida"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>header>span \"Privado · sin metadatos n\""
+      },
+      {
+        "a": "div>main>div>p \"Escríbelo o díctalo. Incl\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "div>main>div>p \"Escríbelo o díctalo. Incl\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>main>div>p \"Escríbelo o díctalo. Incl\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>main>div>p \"Escríbelo o díctalo. Incl\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>main>div>p \"Escríbelo o díctalo. Incl\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "escanear-voz",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "div>div>main>h1",
+        "text": "Escanear comida"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>header>span \"Privado · sin metadatos n\""
+      },
+      {
+        "a": "div>main>div>p \"Toca el micrófono y di qu\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "div>main>div>p \"Toca el micrófono y di qu\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>main>div>p \"Toca el micrófono y di qu\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>main>div>p \"Toca el micrófono y di qu\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>main>div>p \"Toca el micrófono y di qu\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "revisar",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "main>div>section>p \"280kcal\""
+      },
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>section>p>span \"kcal\""
+      },
+      {
+        "a": "div>div>div>p \"Con esta comida pasarías \"",
+        "b": "div>main>div>button \"Guardar\""
+      },
+      {
+        "a": "div>div>div>p \"Con esta comida pasarías \"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>div>div>p \"Con esta comida pasarías \"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>div>div>p \"Con esta comida pasarías \"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>div>div>p \"Con esta comida pasarías \"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "div>main>div>button \"Guardar\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "div>main>div>button \"Guardar\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>main>div>button \"Guardar\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>main>div>button \"Guardar\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>main>div>button \"Guardar\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "comida-sin-foto",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "div>div>div>p \"20 g\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>div>div>p \"20 g\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>div>div>p \"20 g\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "comida-con-foto",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "main>div>section>p \"610kcal\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "main>div>section>p \"610kcal\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "main>div>section>p \"610kcal\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "main>div>section>p \"610kcal\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "main>div>section>p \"610kcal\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "div>section>p>span \"kcal\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>section>p>span \"kcal\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "perfil",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "div>section>div>p",
+        "text": "e2e-audit-user-mxf2vtsd8004-a8e9@example"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "div>section>div>p \"70.2\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>section>div>p \"70.2\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>section>div>p \"70.2\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "privacidad",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "div>main>div>p \"Tu IA es privada. Tus fot\""
+      },
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "main>div>p>b \"Tu IA es privada.\""
+      },
+      {
+        "a": "div>label>span>span \"La foto se usa solo para \"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>label>span>span \"La foto se usa solo para \"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>label>span>span \"La foto se usa solo para \"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "admin",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [
+      {
+        "el": "div>span>span>b",
+        "text": "E2E audit admin (tú)"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-audit-admin-mxf2vtsd8004-3304@exampl"
+      },
+      {
+        "el": "div>span>span>b",
+        "text": "E2E audit-user"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-audit-user-mxf2vtsd8004-a8e9@example"
+      },
+      {
+        "el": "div>span>span>b",
+        "text": "E2E audit-onb"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-audit-onb-mxf2vtsd8004-9e35@example."
+      },
+      {
+        "el": "div>span>span>b",
+        "text": "E2E audit-login"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-audit-login-mxf2vtsd8004-c531@exampl"
+      },
+      {
+        "el": "div>span>span>b",
+        "text": "e2e-victim-mxf2vtsd8004@example.test"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "Último acceso 08/12/26"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-code-mxf2vtsd8004@example.test · Últ"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-lock-mxf2vtsd8004@example.test · Últ"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-login-mxf2vtsd8004@example.test · Úl"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-deleter-mxf2vtsd8004@example.test · "
+      },
+      {
+        "el": "div>span>span>b",
+        "text": "E2E privacy"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-privacy-mxf2vtsd8004@example.test · "
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-prof-mxf2vtsd8004@example.test · Últ"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-user-mxf2vtsd8004@example.test · Últ"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "e2e-admin-mxf2vtsd8004@example.test · Ad"
+      },
+      {
+        "el": "div>span>span>span",
+        "text": "qa-ux-empty@example.test · Último acceso"
+      }
+    ],
+    "overlappingText": [
+      {
+        "a": "div>div>span>span \"E\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "div>div>span>span \"E\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>span>span>b \"E2E audit-login\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "div>span>span>b \"E2E audit-login\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "div>span>span>b \"E2E audit-login\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "div>span>span>b \"E2E audit-login\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  },
+  {
+    "screen": "admin-actividad",
+    "viewport": "320px, root font 32px (200%)",
+    "horizontalOverflow": false,
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "elementsOutsideViewport": [],
+    "clippedText": [],
+    "overlappingText": [
+      {
+        "a": "html>body>div>span \"DEV\"",
+        "b": "main>ul>li>p \"path: /api/cron/daily-dig\""
+      },
+      {
+        "a": "details>form>div>a \"Limpiar\"",
+        "b": "ul>li>div>b \"Correo con código\""
+      },
+      {
+        "a": "details>form>div>a \"Limpiar\"",
+        "b": "main>ul>li>p \"08/12/26, 1:14:30 p.m. · \""
+      },
+      {
+        "a": "details>form>div>button \"Filtrar\"",
+        "b": "main>ul>li>p \"08/12/26, 1:14:30 p.m. · \""
+      },
+      {
+        "a": "main>ul>li>a \"51fe3546-f21d-4ef7-b034-4\"",
+        "b": "ul>li>a>span \"Hoy\""
+      },
+      {
+        "a": "main>ul>li>a \"51fe3546-f21d-4ef7-b034-4\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "main>ul>li>a \"51fe3546-f21d-4ef7-b034-4\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "main>ul>li>a \"51fe3546-f21d-4ef7-b034-4\"",
+        "b": "ul>li>a>span \"Diario\""
+      },
+      {
+        "a": "main>ul>li>a \"51fe3546-f21d-4ef7-b034-4\"",
+        "b": "ul>li>a>span \"Perfil\""
+      },
+      {
+        "a": "ul>li>a>span \"Hoy\"",
+        "b": "ul>li>a>span \"Progreso\""
+      },
+      {
+        "a": "ul>li>a>span \"Progreso\"",
+        "b": "ul>li>a>span \"Registrar\""
+      },
+      {
+        "a": "ul>li>a>span \"Registrar\"",
+        "b": "ul>li>a>span \"Diario\""
+      }
+    ]
+  }
+]

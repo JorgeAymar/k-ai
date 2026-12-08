@@ -1,0 +1,64 @@
+[
+  {
+    "task": "Registrar agua (1 vaso)",
+    "clicks": 1,
+    "typedFields": 0,
+    "taps": 1,
+    "ms": 605,
+    "steps": [
+      "click: Agregar un vaso"
+    ],
+    "result": "Agua6 / 8 vasos"
+  },
+  {
+    "task": "Registrar peso y ver el nuevo maximo",
+    "clicks": 2,
+    "typedFields": 1,
+    "taps": 3,
+    "ms": 1302,
+    "steps": [
+      "click: Peso",
+      "type: Peso en kg = 99",
+      "click: Guardar"
+    ],
+    "maxVisibleOnScreen": true,
+    "note": "max counted as seen when 99 appears on Progreso without extra taps"
+  },
+  {
+    "task": "Abrir ayer",
+    "clicks": 1,
+    "typedFields": 0,
+    "taps": 1,
+    "ms": 245,
+    "steps": [
+      "click: Ayer"
+    ],
+    "url": "http://localhost:3000/diario"
+  },
+  {
+    "task": "Editar gramos de una comida guardada",
+    "clicks": 1,
+    "typedFields": 0,
+    "taps": 1,
+    "ms": 20126,
+    "steps": [
+      "click: abrir comida (Diario)"
+    ],
+    "error": "TimeoutError: locator.fill: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Gramos').first()\u001b[22m\n",
+    "completed": false
+  },
+  {
+    "task": "Texto a Revisar (describe simulado) y Guardar",
+    "clicks": 3,
+    "typedFields": 1,
+    "taps": 4,
+    "ms": 1438,
+    "steps": [
+      "click: pestana Texto",
+      "type: descripcion",
+      "click: Calcular calorías",
+      "click: Guardar"
+    ],
+    "note": "navigation to /escanear counted as direct (bottom-nav tap not included)"
+  }
+]

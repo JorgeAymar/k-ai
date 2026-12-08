@@ -1,0 +1,74 @@
+[
+  {
+    "screen": "login",
+    "errors": []
+  },
+  {
+    "screen": "login-codigo",
+    "errors": []
+  },
+  {
+    "screen": "onboarding",
+    "errors": []
+  },
+  {
+    "screen": "hoy",
+    "errors": []
+  },
+  {
+    "screen": "hoy-ayer",
+    "errors": []
+  },
+  {
+    "screen": "progreso",
+    "errors": []
+  },
+  {
+    "screen": "diario",
+    "errors": []
+  },
+  {
+    "screen": "escanear-foto",
+    "errors": []
+  },
+  {
+    "screen": "escanear-texto",
+    "errors": []
+  },
+  {
+    "screen": "escanear-voz",
+    "errors": []
+  },
+  {
+    "screen": "revisar",
+    "errors": []
+  },
+  {
+    "screen": "comida-sin-foto",
+    "errors": []
+  },
+  {
+    "screen": "comida-con-foto",
+    "errors": []
+  },
+  {
+    "screen": "perfil",
+    "errors": []
+  },
+  {
+    "screen": "privacidad",
+    "errors": []
+  },
+  {
+    "screen": "admin",
+    "errors": []
+  },
+  {
+    "screen": "admin-actividad",
+    "errors": []
+  },
+  {
+    "screen": "escanear-foto-nota",
+    "errors": []
+  }
+]

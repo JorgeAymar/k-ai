@@ -8,3 +8,11 @@ Se redimensionaron y se volvieron a codificar en WebP.
 |---|---|
 | `hero-vegetables.webp` | https://www.pexels.com/photo/fruit-and-vegetables-12765459/ |
 | `meal-lunch.webp` | https://www.pexels.com/photo/a-bowl-with-a-healthy-salad-17597408/ |
+
+### Fotos de los correos (`apps/web/public/img/email/`, JPG)
+
+| Archivo | Uso | Fuente |
+|---|---|---|
+| `welcome.jpg` | Correo de bienvenida | https://www.pexels.com/photo/1765597/ |
+| `invite.jpg` | Correo de aviso de acceso | https://www.pexels.com/photo/12765459/ |
+| `daily.jpg` | Correo diario | https://www.pexels.com/photo/5604832/ |

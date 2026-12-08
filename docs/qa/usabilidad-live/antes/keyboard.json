@@ -1,0 +1,5029 @@
+[
+  {
+    "screen": "login",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 26, 25)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "focused": null
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "focused": null
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "focused": null
+      },
+      {
+        "i": 33,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "textbox",
+        "name": "tu@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "button",
+        "name": "Enviarme un código",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "login-codigo",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "focused": null
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "Modo desarrollo: entrar ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "textbox",
+        "name": "Código de 4 dígitos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "link",
+        "name": "Modo desarrollo: entrar ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "textbox",
+        "name": "Código de 4 dígitos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "focused": null
+      },
+      {
+        "i": 18,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Modo desarrollo: entrar ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "textbox",
+        "name": "Código de 4 dígitos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Modo desarrollo: entrar ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "textbox",
+        "name": "Código de 4 dígitos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "focused": null
+      },
+      {
+        "i": 33,
+        "role": "button",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "EN",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "PT",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(90, 95, 88)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "Modo desarrollo: entrar ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "textbox",
+        "name": "Código de 4 dígitos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "button",
+        "name": "Enviarme un código nuevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Política de privacidad",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "onboarding",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 4,
+        "focused": null
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 9,
+        "focused": null
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 14,
+        "focused": null
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 18,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 19,
+        "focused": null
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 23,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 24,
+        "focused": null
+      },
+      {
+        "i": 25,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 26,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 27,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 28,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 29,
+        "focused": null
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 32,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 33,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 34,
+        "focused": null
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 37,
+        "role": "button",
+        "name": "Mujer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 38,
+        "role": "button",
+        "name": "Hombre",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(20, 23, 20)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 39,
+        "focused": null
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "hoy",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Día anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "link",
+        "name": "Semana anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "link",
+        "name": "lunes, 7 de diciembre, con comidas L 7",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "martes, 8 de diciembre, con comidas M 8",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Quitar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Agregar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "1 vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "2 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "button",
+        "name": "3 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "4 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "5 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "6 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(127, 133, 123)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "7 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(127, 133, 123)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "8 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(127, 133, 123)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "link",
+        "name": "Agregar alimento",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "link",
+        "name": "Registrar en Desayuno",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Avena con fruta 08:00 P 20 g C 40 g G 10 g 320kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Registrar en Almuerzo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "Arroz con pollo y ensalada 13:00 P 20 g C 40 g G 10 g 610kca",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "Registrar en Cena",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Tacos de pescado 20:30 P 20 g C 40 g G 10 g 540kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Registrar en Snack",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Yogur con nueces 17:00 P 20 g C 40 g G 10 g 190kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "Día anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Semana anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "lunes, 7 de diciembre, con comidas L 7",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "martes, 8 de diciembre, con comidas M 8",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "Quitar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "Agregar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "1 vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "button",
+        "name": "2 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "button",
+        "name": "3 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "button",
+        "name": "4 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "hoy-ayer",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Volver a hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "link",
+        "name": "Día anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "link",
+        "name": "Día siguiente",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "Semana anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "lunes, 7 de diciembre, con comidas L 7",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "martes, 8 de diciembre, con comidas M 8",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "Quitar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "Agregar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "button",
+        "name": "1 vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "2 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "3 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "4 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "5 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "6 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "7 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "8 vasos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Agregar alimento",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Registrar en Desayuno",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "Huevos con frijoles 09:00 P 20 g C 40 g G 10 g 420kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "Registrar en Almuerzo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Sopa de verduras 14:00 P 20 g C 40 g G 10 g 350kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Registrar en Cena",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Ensalada con atun 20:00 P 20 g C 40 g G 10 g 380kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Registrar en Snack",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "focused": null
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "Volver a hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "Día anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "link",
+        "name": "Día siguiente",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "link",
+        "name": "Semana anterior",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "lunes, 7 de diciembre, con comidas L 7",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "martes, 8 de diciembre, con comidas M 8",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "button",
+        "name": "Quitar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "button",
+        "name": "Agregar un vaso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "progreso",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "7 días",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Mes",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "link",
+        "name": "3 meses",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "Registrar peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "ul",
+        "name": "Historial de peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "7 días",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Mes",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "3 meses",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Registrar peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "ul",
+        "name": "Historial de peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "focused": null
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "7 días",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Mes",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "3 meses",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "button",
+        "name": "Registrar peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "ul",
+        "name": "Historial de peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "7 días",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "Mes",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "3 meses",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "Registrar peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "ul",
+        "name": "Historial de peso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "diario",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Hoy Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Avena con fruta Desayuno · 08:00 P 20 g C 40 g G 10 g 320kca",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "link",
+        "name": "Arroz con pollo y ensalada Almuerzo · 13:00 P 20 g C 40 g G ",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "link",
+        "name": "Yogur con nueces Snack · 17:00 P 20 g C 40 g G 10 g 190kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "Tacos de pescado Cena · 20:30 P 20 g C 40 g G 10 g 540kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "Ayer Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "Huevos con frijoles Desayuno · 09:00 P 20 g C 40 g G 10 g 42",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Sopa de verduras Almuerzo · 14:00 P 20 g C 40 g G 10 g 350kc",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Ensalada con atun Cena · 20:00 P 20 g C 40 g G 10 g 380kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "focused": null
+      },
+      {
+        "i": 15,
+        "role": "link",
+        "name": "Hoy Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "link",
+        "name": "Avena con fruta Desayuno · 08:00 P 20 g C 40 g G 10 g 320kca",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Arroz con pollo y ensalada Almuerzo · 13:00 P 20 g C 40 g G ",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Yogur con nueces Snack · 17:00 P 20 g C 40 g G 10 g 190kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "Tacos de pescado Cena · 20:30 P 20 g C 40 g G 10 g 540kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "Ayer Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Huevos con frijoles Desayuno · 09:00 P 20 g C 40 g G 10 g 42",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Sopa de verduras Almuerzo · 14:00 P 20 g C 40 g G 10 g 350kc",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Ensalada con atun Cena · 20:00 P 20 g C 40 g G 10 g 380kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Hoy Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "Avena con fruta Desayuno · 08:00 P 20 g C 40 g G 10 g 320kca",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Arroz con pollo y ensalada Almuerzo · 13:00 P 20 g C 40 g G ",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "Yogur con nueces Snack · 17:00 P 20 g C 40 g G 10 g 190kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "Tacos de pescado Cena · 20:30 P 20 g C 40 g G 10 g 540kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "link",
+        "name": "Ayer Ver día",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "link",
+        "name": "Huevos con frijoles Desayuno · 09:00 P 20 g C 40 g G 10 g 42",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "Sopa de verduras Almuerzo · 14:00 P 20 g C 40 g G 10 g 350kc",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "Ensalada con atun Cena · 20:00 P 20 g C 40 g G 10 g 380kcal",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "escanear-foto",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "Encuadra todo el plato Incluye un cubierto para estimar mejo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "textbox",
+        "name": "Ej. dos plátanos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Elegir de la galería",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Tomar foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Buscar alimento",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "focused": null
+      },
+      {
+        "i": 14,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "Encuadra todo el plato Incluye un cubierto para estimar mejo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "textbox",
+        "name": "Ej. dos plátanos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "Elegir de la galería",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "Tomar foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Buscar alimento",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "Encuadra todo el plato Incluye un cubierto para estimar mejo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "textbox",
+        "name": "Ej. dos plátanos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "Elegir de la galería",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "button",
+        "name": "Tomar foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Buscar alimento",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "escanear-texto",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "focused": null
+      },
+      {
+        "i": 13,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "escanear-voz",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "focused": null
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Cerrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "button",
+        "name": "Foto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "button",
+        "name": "Texto",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Cuándo lo comiste: Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "button",
+        "name": "Dictar por voz",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "textbox",
+        "name": "Ej. 2 huevos revueltos, una tostada con aguacate y un café c",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "“2 huevos revueltos con una tostada y café con leche”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "“Plato de arroz con pollo y ensalada”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "“3 tacos de pastor y un refresco”",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(255, 255, 255)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "revisar",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "textbox",
+        "name": "Nombre de la comida",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Quitar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "button",
+        "name": "Menos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "textbox",
+        "name": "Gramos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Más",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Duplicar la cantidad de Huevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "Triplicar la cantidad de Huevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "Reducir a la mitad la cantidad de Huevo",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "button",
+        "name": "Quitar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "Menos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "textbox",
+        "name": "Gramos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "Más",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Duplicar la cantidad de Pan",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "Triplicar la cantidad de Pan",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Reducir a la mitad la cantidad de Pan",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Agregar ingrediente",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Toda la porción",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "button",
+        "name": "¾",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "½",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "¼",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "Ahora",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "button",
+        "name": "Ayer",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "possible keyboard trap on textbox \"2026-12-08\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "not reached in 40 tabs: combobox \"Desayuno Almuerzo Cena Snack\"",
+      "PRIMARY action not reached in 40 tabs: button \"Guardar\"",
+      "not reached in 40 tabs: link \"Hoy\"",
+      "not reached in 40 tabs: link \"Progreso\"",
+      "not reached in 40 tabs: link \"Registrar\"",
+      "not reached in 40 tabs: link \"Diario\"",
+      "not reached in 40 tabs: link \"Perfil\""
+    ],
+    "unreachedPrimary": [
+      {
+        "role": "button",
+        "name": "Guardar",
+        "tabindex": null,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "screen": "comida-sin-foto",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "textbox",
+        "name": "Nombre de la comida",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Editar alimentos y cantidades",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "combobox",
+        "name": "Desayuno Almuerzo Cena Snack",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "possible keyboard trap on textbox \"2026-12-08\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "PRIMARY action not reached in 40 tabs: button \"Eliminar comida\"",
+      "not reached in 40 tabs: link \"Hoy\"",
+      "not reached in 40 tabs: link \"Progreso\"",
+      "not reached in 40 tabs: link \"Registrar\"",
+      "not reached in 40 tabs: link \"Diario\"",
+      "not reached in 40 tabs: link \"Perfil\""
+    ],
+    "unreachedPrimary": [
+      {
+        "role": "button",
+        "name": "Eliminar comida",
+        "tabindex": null,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "screen": "comida-con-foto",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "textbox",
+        "name": "Nombre de la comida",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Editar alimentos y cantidades",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "combobox",
+        "name": "Desayuno Almuerzo Cena Snack",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "textbox",
+        "name": "2026-12-08",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "possible keyboard trap on textbox \"2026-12-08\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "not reached in 40 tabs: textbox \"\"",
+      "PRIMARY action not reached in 40 tabs: button \"Eliminar comida\"",
+      "not reached in 40 tabs: link \"Hoy\"",
+      "not reached in 40 tabs: link \"Progreso\"",
+      "not reached in 40 tabs: link \"Registrar\"",
+      "not reached in 40 tabs: link \"Diario\"",
+      "not reached in 40 tabs: link \"Perfil\""
+    ],
+    "unreachedPrimary": [
+      {
+        "role": "button",
+        "name": "Eliminar comida",
+        "tabindex": null,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "screen": "perfil",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "button",
+        "name": "Cambiar foto de perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(220, 242, 168) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "i": 1,
+        "role": "button",
+        "name": "E2E audit-user",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "radio",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+      },
+      {
+        "i": 3,
+        "role": "switch",
+        "name": "",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "Objetivo y datos Recalcula tu máximo diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "Privacidad y datos Fotos, sesiones, exportar o borrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Cerrar sesión",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "focused": null
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Cambiar foto de perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(220, 242, 168) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "E2E audit-user",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "radio",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+      },
+      {
+        "i": 16,
+        "role": "switch",
+        "name": "",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Objetivo y datos Recalcula tu máximo diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Privacidad y datos Fotos, sesiones, exportar o borrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "Cerrar sesión",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "button",
+        "name": "Cambiar foto de perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(220, 242, 168) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "i": 26,
+        "role": "button",
+        "name": "E2E audit-user",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "radio",
+        "name": "ES",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+      },
+      {
+        "i": 28,
+        "role": "switch",
+        "name": "",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Objetivo y datos Recalcula tu máximo diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "Privacidad y datos Fotos, sesiones, exportar o borrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Cerrar sesión",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "focused": null
+      },
+      {
+        "i": 38,
+        "role": "button",
+        "name": "Cambiar foto de perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(220, 242, 168) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "i": 39,
+        "role": "button",
+        "name": "E2E audit-user",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "not reached in 40 tabs: radio \"EN\" (tabindex=-1)",
+      "not reached in 40 tabs: radio \"PT\" (tabindex=-1)"
+    ],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "privacidad",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "textbox",
+        "name": "on",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "button",
+        "name": "Cerrar sesión en todos los dispositivos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "link",
+        "name": "Exportar mis datos Perfil, pesos, comidas y máximos en JSON",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "Consentimiento Versión 1.4 · aceptado el 08/12/26",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Eliminar mi cuenta y todos mis datos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "textbox",
+        "name": "on",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Cerrar sesión en todos los dispositivos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "link",
+        "name": "Exportar mis datos Perfil, pesos, comidas y máximos en JSON",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "link",
+        "name": "Consentimiento Versión 1.4 · aceptado el 08/12/26",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Eliminar mi cuenta y todos mis datos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "focused": null
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "textbox",
+        "name": "on",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "button",
+        "name": "Cerrar sesión en todos los dispositivos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "Exportar mis datos Perfil, pesos, comidas y máximos en JSON",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "Consentimiento Versión 1.4 · aceptado el 08/12/26",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "button",
+        "name": "Eliminar mi cuenta y todos mis datos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "Diario",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "Perfil",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "textbox",
+        "name": "on",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "Cerrar sesión en todos los dispositivos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "Exportar mis datos Perfil, pesos, comidas y máximos en JSON",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Consentimiento Versión 1.4 · aceptado el 08/12/26",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "button",
+        "name": "Eliminar mi cuenta y todos mis datos",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "PRIMARY action not reached in 40 tabs: textbox \"\"",
+      "PRIMARY action not reached in 40 tabs: textbox \"\"",
+      "PRIMARY action not reached in 40 tabs: textbox \"\""
+    ],
+    "unreachedPrimary": [
+      {
+        "role": "textbox",
+        "name": "",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "textbox",
+        "name": "",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "textbox",
+        "name": "",
+        "tabindex": null,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "screen": "admin",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Actividad Registro de todo lo que pasa en la app",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "rgba(20, 23, 20, 0.03) 0px 1px 2px 0px"
+      },
+      {
+        "i": 2,
+        "role": "textbox",
+        "name": "ana@correo.com",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "textbox",
+        "name": "Ana",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "button",
+        "name": "Eliminar e2e-audit-user-mxf2vtsd8004-a8e9@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "button",
+        "name": "Eliminar e2e-audit-onb-mxf2vtsd8004-9e35@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "button",
+        "name": "Eliminar e2e-audit-login-mxf2vtsd8004-c531@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "button",
+        "name": "Eliminar e2e-victim-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "button",
+        "name": "Eliminar e2e-code-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "button",
+        "name": "Eliminar e2e-lock-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "button",
+        "name": "Eliminar e2e-login-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "button",
+        "name": "Eliminar e2e-deleter-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "button",
+        "name": "Eliminar e2e-privacy-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "button",
+        "name": "Eliminar e2e-prof-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "button",
+        "name": "Eliminar e2e-user-mxf2vtsd8004@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "button",
+        "name": "Eliminar qa-ux-empty@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "button",
+        "name": "Eliminar qa-ux-deleter@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "button",
+        "name": "Eliminar qa-ux-oldconsent@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "button",
+        "name": "Eliminar qa-ux-user@example.test",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "button",
+        "name": "Bloquear",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "Hoy",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "Progreso",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "Registrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "not reached in 40 tabs: link \"Diario\"",
+      "not reached in 40 tabs: link \"Perfil\""
+    ],
+    "unreachedPrimary": []
+  },
+  {
+    "screen": "admin-actividad",
+    "tabOrder": [
+      {
+        "i": 0,
+        "role": "link",
+        "name": "Atrás",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 1,
+        "role": "link",
+        "name": "Descargar CSV",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 2,
+        "role": "summary",
+        "name": "Filtrar",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 3,
+        "role": "link",
+        "name": "1dee12b1-d0fc-45e0-a8d7-c36874b8d7c9",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 4,
+        "role": "link",
+        "name": "1dee12b1-d0fc-45e0-a8d7-c36874b8d7c9",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 5,
+        "role": "link",
+        "name": "f73f0a09-094d-4d82-83f4-1f791434eafc",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 6,
+        "role": "link",
+        "name": "4c0a40b3-7fdf-4dec-ae00-0f235eaf8f30",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 7,
+        "role": "link",
+        "name": "753893b1-c539-41db-ab98-65a740ffa4a1",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 8,
+        "role": "link",
+        "name": "4adb6f2c-d5e3-4f26-8ac3-662e0ff353b0",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 9,
+        "role": "link",
+        "name": "ffb53552-ddfd-4048-9b67-7fff2103fbd5",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 10,
+        "role": "link",
+        "name": "e2a6a756-64e1-4479-8630-50aa9cb078ca",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 11,
+        "role": "link",
+        "name": "51fe3546-f21d-4ef7-b034-4233dcfa3564",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 12,
+        "role": "link",
+        "name": "bc16ddb5-01fb-48b3-9fb1-f294a30b1a63",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 13,
+        "role": "link",
+        "name": "300a4abe-c132-4908-a587-a40fd82c1822",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 14,
+        "role": "link",
+        "name": "395006b7-01b9-414d-9afb-6e54bf53912d",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 15,
+        "role": "link",
+        "name": "886b03ee-5091-44e2-bd46-1352ee0b8361",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 16,
+        "role": "link",
+        "name": "e35ec9aa-3764-4f20-bb46-7ae16b33aa82",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 17,
+        "role": "link",
+        "name": "6a63fd88-254a-4fc3-92d8-2a2ef38a7f1d",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 18,
+        "role": "link",
+        "name": "8d835c02-1459-4fbd-a4b1-28cc1c0341b5",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 19,
+        "role": "link",
+        "name": "b35b1bf3-c1a6-4cb6-87c8-b4c995faa990",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 20,
+        "role": "link",
+        "name": "de543f66-c036-4980-93ac-d71cc64f93f1",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 21,
+        "role": "link",
+        "name": "6fa1fd40-4651-47c7-bf40-14b5b324e648",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 22,
+        "role": "link",
+        "name": "d1f4c363-ce73-44e0-828c-593c6b296e5f",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 23,
+        "role": "link",
+        "name": "ae71c500-1f5e-4d77-9f18-cd039f49c946",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 24,
+        "role": "link",
+        "name": "06c61803-9be5-4a74-8f99-f7a9010fe356",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 25,
+        "role": "link",
+        "name": "65d2fddb-69da-4d8a-a2bb-9e61206f820d",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 26,
+        "role": "link",
+        "name": "3444ad9b-43c0-4ad3-b545-6f79539c675b",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 27,
+        "role": "link",
+        "name": "7a3da4fc-284c-4b5a-9ce6-8785b5d72ea9",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 28,
+        "role": "link",
+        "name": "058e8de5-77e7-4bac-a6a3-182b253a7d5d",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 29,
+        "role": "link",
+        "name": "81ee65ee-bfcb-4bfd-9271-84ade58b726a",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 30,
+        "role": "link",
+        "name": "98cfc2e6-b755-4440-98b0-3bf391919dd6",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 31,
+        "role": "link",
+        "name": "b31f4045-b26a-4a5b-9da9-73e99959501e",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 32,
+        "role": "link",
+        "name": "d670f7ab-173b-4ae8-80c1-6cc311133ba3",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 33,
+        "role": "link",
+        "name": "43e2807f-fbff-487d-8e94-0f8997b0b895",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 34,
+        "role": "link",
+        "name": "31db86d4-fdcc-48d5-af2a-bb5191329278",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 35,
+        "role": "link",
+        "name": "3fe7a924-06c9-4f33-bea9-aae44ccf6953",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 36,
+        "role": "link",
+        "name": "1103a7bd-8ce9-4dda-bd26-46e82db23f0d",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 37,
+        "role": "link",
+        "name": "51c5a364-151e-49d9-ab7b-da5228087445",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 38,
+        "role": "link",
+        "name": "e3729566-e4aa-48b7-80fc-2cf3c74598f8",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      },
+      {
+        "i": 39,
+        "role": "link",
+        "name": "e8a9565e-f082-413f-abe7-e7ec33ab3441",
+        "visibleFocus": true,
+        "outline": "solid 2px rgb(31, 101, 163)",
+        "boxShadow": "none"
+      }
+    ],
+    "flags": [
+      "not reached in 40 tabs: combobox \"Tipo\"",
+      "not reached in 40 tabs: combobox \"Resultado\"",
+      "not reached in 40 tabs: combobox \"Persona\"",
+      "not reached in 40 tabs: textbox \"Id de petición\"",
+      "not reached in 40 tabs: link \"\"",
+      "PRIMARY action not reached in 40 tabs: button \"\"",
+      "PRIMARY action not reached in 40 tabs: link \"53fecc3b-3753-43a1-9a21-3e52caed8697\"",
+      "PRIMARY action not reached in 40 tabs: link \"dccaa19b-11e0-4bd9-ad9c-a14bdebfe7fd\"",
+      "PRIMARY action not reached in 40 tabs: link \"6d81208b-759c-420d-8229-ca81754de457\"",
+      "PRIMARY action not reached in 40 tabs: link \"f0d7a4e5-941f-4c5f-bd0f-e9ed4c5da3ad\"",
+      "PRIMARY action not reached in 40 tabs: link \"ad2bbf3e-d100-49d6-a866-adf6a75b63ec\"",
+      "PRIMARY action not reached in 40 tabs: link \"4dba7270-23df-4b0b-9d9b-0224cf72f5b3\"",
+      "PRIMARY action not reached in 40 tabs: link \"5158576b-da80-401d-8fb5-612cce448ccd\"",
+      "PRIMARY action not reached in 40 tabs: link \"69564083-7332-4ccd-ada8-1aaecc304eb1\"",
+      "PRIMARY action not reached in 40 tabs: link \"0510a88d-f54f-4ce7-bda3-3442535a60a3\"",
+      "PRIMARY action not reached in 40 tabs: link \"37da1e80-da45-4aaa-892e-75b3a42d2dbe\"",
+      "PRIMARY action not reached in 40 tabs: link \"4ecb690d-a04e-4ee2-bff3-af716934f49b\"",
+      "PRIMARY action not reached in 40 tabs: link \"ca99e376-6c9b-4975-96b7-3005143c05af\"",
+      "PRIMARY action not reached in 40 tabs: link \"4ee8001e-3a45-40fe-808c-3c01f48355bb\"",
+      "not reached in 40 tabs: link \"Más antiguos\"",
+      "not reached in 40 tabs: link \"Hoy\"",
+      "not reached in 40 tabs: link \"Progreso\"",
+      "not reached in 40 tabs: link \"Registrar\"",
+      "not reached in 40 tabs: link \"Diario\"",
+      "not reached in 40 tabs: link \"Perfil\""
+    ],
+    "unreachedPrimary": [
+      {
+        "role": "button",
+        "name": "",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "53fecc3b-3753-43a1-9a21-3e52caed8697",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "dccaa19b-11e0-4bd9-ad9c-a14bdebfe7fd",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "6d81208b-759c-420d-8229-ca81754de457",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "f0d7a4e5-941f-4c5f-bd0f-e9ed4c5da3ad",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "ad2bbf3e-d100-49d6-a866-adf6a75b63ec",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "4dba7270-23df-4b0b-9d9b-0224cf72f5b3",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "5158576b-da80-401d-8fb5-612cce448ccd",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "69564083-7332-4ccd-ada8-1aaecc304eb1",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "0510a88d-f54f-4ce7-bda3-3442535a60a3",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "37da1e80-da45-4aaa-892e-75b3a42d2dbe",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "4ecb690d-a04e-4ee2-bff3-af716934f49b",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "ca99e376-6c9b-4975-96b7-3005143c05af",
+        "tabindex": null,
+        "primary": true
+      },
+      {
+        "role": "link",
+        "name": "4ee8001e-3a45-40fe-808c-3c01f48355bb",
+        "tabindex": null,
+        "primary": true
+      }
+    ]
+  }
+]

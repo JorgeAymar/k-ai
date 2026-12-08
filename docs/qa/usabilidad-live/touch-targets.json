@@ -1,0 +1,120 @@
+[
+  {
+    "screen": "login",
+    "small": []
+  },
+  {
+    "screen": "login-codigo",
+    "small": []
+  },
+  {
+    "screen": "onboarding",
+    "small": []
+  },
+  {
+    "screen": "hoy",
+    "small": []
+  },
+  {
+    "screen": "hoy-ayer",
+    "small": []
+  },
+  {
+    "screen": "progreso",
+    "small": []
+  },
+  {
+    "screen": "diario",
+    "small": []
+  },
+  {
+    "screen": "escanear-foto",
+    "small": []
+  },
+  {
+    "screen": "escanear-texto",
+    "small": []
+  },
+  {
+    "screen": "escanear-voz",
+    "small": []
+  },
+  {
+    "screen": "revisar",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "comida-sin-foto",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "comida-con-foto",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "perfil",
+    "small": []
+  },
+  {
+    "screen": "privacidad",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Borrar al guardar la comida",
+        "width": 24,
+        "height": 24
+      },
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Guardar 30 días",
+        "width": 24,
+        "height": 24
+      },
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Guardar siempre",
+        "width": 24,
+        "height": 24
+      }
+    ]
+  },
+  {
+    "screen": "admin",
+    "small": []
+  },
+  {
+    "screen": "admin-actividad",
+    "small": []
+  },
+  {
+    "screen": "escanear-foto-nota",
+    "small": []
+  }
+]

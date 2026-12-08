@@ -5,7 +5,7 @@
 | Componente | Código | Puerto (dev) | Función |
 |---|---|---|---|
 | **web** | `apps/web` | 3000 | Next.js 16 App Router. Sirve la interfaz (PWA), gestiona el inicio de sesión y las sesiones, envía correos y actúa como BFF (backend for frontend). Es el único componente que se comunica con el navegador. |
-| **profile-svc** | `apps/profile-svc` | 4001 | Perfil corporal, objetivos diarios (calculados), historial de peso |
+| **profile-svc** | `apps/profile-svc` | 4001 | Perfil corporal, objetivos diarios (calculados), historial de peso (registrar un peso recalcula el objetivo, ver [api.md](api.md)) |
 | **meal-log-svc** | `apps/meal-log-svc` | 4002 | Comidas, elementos de comida, agua, resúmenes del día, estadísticas, historial |
 | **vision-svc** | `apps/vision-svc` | 4003 | Foto/texto a alimentos (Ollama), consejos diarios (Ollama), almacenamiento de fotos y avatares (S3) |
 | **nutrition-svc** | `apps/nutrition-svc` | 4004 | Macros por gramo: tabla de alimentos integrada más USDA FoodData Central (en caché en Postgres) |
@@ -13,13 +13,13 @@
 | **Redis 7** | `infra/docker-compose.yml` | 56379 (dev, 127.0.0.1) | Aprovisionado, pero **ningún código lo usa todavía** (ver más abajo) |
 | **SeaweedFS (S3)** | `infra/docker-compose.yml` | 8333 (dev, 127.0.0.1) | Bucket privado para fotos de comidas y avatares |
 | **Ollama** | externo | — | Modelo de visión/texto, local o remoto. Producción apunta a un Ollama remoto que ejecuta modelos `:cloud`. |
-| **cron** | `infra/docker-compose.prod.yml` | — | Llama al endpoint del correo diario cada 15 minutos |
-| **migrate** | `infra/docker-compose.prod.yml` | — | Contenedor de ejecución única que corre las migraciones de Drizzle y `seed-admin.ts` |
+| **cron** | `infra/docker-compose.prod.yml` | — | Llama al endpoint del correo diario cada 5 minutos y al de retención de fotos y limpieza cada 6 horas |
+| **migrate** | `infra/docker-compose.prod.yml` | — | Contenedor de ejecución única que corre las migraciones de Drizzle |
 
 Paquetes compartidos:
 
 - `packages/contracts`: esquemas Zod compartidos por web y los servicios (`InternalClaims`, `MealCreate`, `ProfileUpsert`, `VisionResult`, `ResolvedItem`, `DaySummary`, `DailyTips`, ...) y `computeTargets()` (Mifflin-St Jeor).
-- `packages/db`: esquemas de Drizzle, migraciones SQL, `createDb()`, `withUser()`, `migrate.ts`, `seed-admin.ts`.
+- `packages/db`: esquemas de Drizzle, migraciones SQL, `createDb()`, `withUser()`, `migrate.ts`.
 - `packages/service-kit`: `createService()` (Hono con cabeceras seguras, un límite de cuerpo de 12 MB, `/healthz` y errores en JSON), `requireUser` (middleware de JWT interno) y el logger pino `log` con redacción de datos sensibles.
 
 ## Diagrama
@@ -41,7 +41,7 @@ flowchart LR
   V -- /api/chat --> O["Ollama<br/>modelos remotos / en la nube"]
   NU -- "solo el nombre del alimento" --> U[USDA FoodData Central]
   W -- SMTP --> MAIL[Servidor de correo]
-  C[contenedor cron] -- "POST /api/cron/daily-digest<br/>Bearer CRON_SECRET" --> W
+  C[contenedor cron] -- "POST /api/cron/daily-digest y /api/cron/photo-retention<br/>Bearer CRON_SECRET" --> W
   R[(Redis)]:::unused
   classDef unused stroke-dasharray: 5 5
 ```
@@ -55,12 +55,13 @@ browser (PWA) ──HTTPS──> nginx ──> web (Next.js 16: UI, auth, BFF)
        profile-svc    meal-log-svc   vision-svc    nutrition-svc
             └──── PostgreSQL 17 (schema + role + RLS per service) ────┘
                  Redis · SeaweedFS (S3-compatible photo storage)   Ollama · USDA FDC
-cron ──every 15 min──> web /api/cron/daily-digest (daily email)
+cron ──every 5 min──> web /api/cron/daily-digest (daily email)
+cron ──every 6 h───> web /api/cron/photo-retention (30-day photos, expired rows)
 ```
 
 ## Flujo de una petición
 
-1. El navegador envía una petición con la cookie `kai_session`. `apps/web/src/proxy.ts` (el "proxy" de Next 16, antes middleware) solo comprueba que la cookie **exista**. Sin ella, las páginas redirigen a `/login` y `/api/*` devuelve 401. Algunas rutas son públicas: `/login`, `/auth/verify`, `/baja`, `/api/cron`, `/privacidad`, `/offline` y los recursos estáticos.
+1. El navegador envía una petición con la cookie `kai_session`. `apps/web/src/proxy.ts` (el "proxy" de Next 16, antes middleware) hace tres cosas: asigna el id de correlación (`x-request-id`), fija la `Content-Security-Policy` con un **nonce nuevo por petición** (ver [privacy-security.md](privacy-security.md#endurecimiento-http)) y rechaza con 403 las peticiones `/api` que cambian datos y no vienen del mismo origen (`Sec-Fetch-Site`). Además comprueba que la cookie **exista**. Sin ella, las páginas redirigen a `/login` y `/api/*` devuelve 401. Algunas rutas son públicas: `/login`, `/auth/verify`, `/baja`, `/api/cron`, `/privacidad`, `/offline` y los recursos estáticos.
 2. La página, el route handler o la server action llama a `getUser()` (`apps/web/src/lib/session.ts`). Esta función busca `sha256(cookie)` en `auth.sessions`, unida con `auth.users`, y exige una sesión no expirada y `status = 'active'`.
 3. Para llegar a un servicio, web llama a `svc(user, name, path)` (`apps/web/src/lib/svc.ts`). Firma un **JWT interno** nuevo en cada llamada:
    - algoritmo ES256, clave privada `INTERNAL_JWT_PRIVATE_KEY` (que solo tiene web);
@@ -105,17 +106,18 @@ Estos contadores se reinician al reiniciar el proceso y no se comparten entre r�
 
 - Código: `apps/vision-svc/src/storage.ts`. Usa el cliente del AWS SDK v3 en modo path-style contra `S3_ENDPOINT`, bucket `S3_BUCKET` (por defecto `kai-photos`). El bucket se crea al arrancar si no existe.
 - Toda clave de objeto empieza con `u/{userId}/`:
-  - fotos de comidas: `u/{userId}/{uuidv7}.webp`;
+  - fotos de comidas: `u/{userId}/{uuidv7}.webp` (si el análisis falla, la foto se borra de inmediato);
   - avatar: `u/{userId}/avatar.webp`.
 - `ownsKey(userId, key)` exige ese prefijo y rechaza cualquier clave que contenga `..`. La lectura y el borrado en `/v1/photo` devuelven 404 para claves fuera del prefijo de quien llama.
 - Al eliminar una cuenta se lista y se borra todo lo que está bajo `u/{userId}/`.
+- `POST /v1/photos/expire` borra las fotos del usuario anteriores a una fecha (excepto el avatar). Lo usa la retención de 30 días (ver más abajo).
 - `infra/s3/s3.json` define una única identidad S3 (generada por `gen-keys.sh` / `prod-setup.sh`). El acceso anónimo no está configurado.
 - Las imágenes se vuelven a codificar con `sharp` (se eliminan EXIF, GPS y todos los demás metadatos). Las fotos de comidas se escalan a un máximo de 1024×1024 (WebP calidad 82). Los avatares son de 256×256 recortados en modo cover (WebP calidad 85).
 
 ## Ollama
 
-- Código: `apps/vision-svc/src/ollama.ts` (foto y texto) y `apps/vision-svc/src/tips.ts` (consejos diarios). Ambos llaman a `POST {OLLAMA}/api/chat` con `stream: false` y un `format` de JSON Schema derivado del contrato Zod. Si `OLLAMA_API_KEY` está definido, se envía como token Bearer.
-- URL: `OLLAMA_URL`, luego `OLLAMA_BASE_URL`, luego `http://127.0.0.1:11434`.
+- Código: `apps/vision-svc/src/ollama.ts` (foto y texto) y `apps/vision-svc/src/tips.ts` (consejos diarios). Ambos llaman a `POST {OLLAMA}/api/chat` con `stream: false` y un `format` de JSON Schema derivado del contrato Zod. Como los modelos en la nube pueden ignorar `format` y contestar con texto, Markdown o el JSON entre ```` ``` ````, el prompt de los consejos repite el esquema (`jsonInstruction`) y `apps/vision-svc/src/model-json.ts` (`parseModelJson`) extrae el objeto JSON de la respuesta antes de validarla con Zod. Si `OLLAMA_API_KEY` está definido, se envía como token Bearer.
+- URL: `OLLAMA_BASE_URL` (canónica), luego `OLLAMA_URL` (heredada), luego `http://127.0.0.1:11434` (todo en `apps/vision-svc/src/config.ts`, junto con `OLLAMA_KEEP_ALIVE`).
 - Modelos:
   - foto y texto: `VISION_MODEL`, luego `OLLAMA_MODEL`, luego `qwen2.5vl:7b`;
   - solo texto: `TEXT_MODEL_LOCAL`, que por defecto es el modelo de visión;
@@ -127,13 +129,20 @@ Estos contadores se reinician al reiniciar el proceso y no se comparten entre r�
 
 ## Contenedor cron
 
-Definido en `infra/docker-compose.prod.yml`. Este proceso de Node de una sola línea hace lo siguiente:
+Definido en `infra/docker-compose.prod.yml`. Este proceso de Node de una sola línea llama, con `Authorization: Bearer $CRON_SECRET`, a:
 
-- `POST http://web:3000/api/cron/daily-digest` con `Authorization: Bearer $CRON_SECRET`;
-- la primera llamada se ejecuta 60 s después del arranque y luego cada 15 minutos;
-- registra el resultado en JSON (`{candidates, sent, skipped, failed}`) en stdout.
+| Endpoint | Frecuencia | Qué hace |
+|---|---|---|
+| `POST http://web:3000/api/cron/daily-digest` | primera llamada a los 60 s del arranque, luego cada `CRON_DIGEST_EVERY_MIN` minutos (por defecto 5) | correo diario (resultado `{candidates, sent, skipped, failed}`); el endpoint decide por usuario si es momento de enviar (ver [emails.md](emails.md)) |
+| `POST http://web:3000/api/cron/photo-retention` | primera llamada a los 120 s, luego cada `CRON_RETENTION_EVERY_H` horas (por defecto 6) | retención de fotos y limpieza (abajo) |
 
-El endpoint decide por usuario si es momento de enviar (ver [emails.md](emails.md)).
+Cada respuesta se registra en stdout con una marca de tiempo.
+
+**Retención y limpieza** (`apps/web/src/lib/retention.ts`):
+
+- Para cada usuario cuya retención no es `forever`, `meal-log-svc` (`POST /v1/photos/expire`) quita el `photo_key` de las comidas creadas hace más de 30 días y `vision-svc` (`POST /v1/photos/expire`) borra sus fotos de esa antigüedad, salvo el avatar. Cada llamada va firmada con el JWT interno del propio usuario.
+- Se borran las sesiones vencidas, los códigos de acceso de hace más de 2 días y las filas de actividad más antiguas que `AUDIT_RETENTION_DAYS`.
+- Se registra `cron_retention` con los conteos.
 
 ## Redes de Docker (producción)
 

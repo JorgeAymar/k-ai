@@ -1,0 +1,140 @@
+[
+  {
+    "screen": "login",
+    "small": [
+      {
+        "tag": "a",
+        "role": null,
+        "name": "Política de privacidad",
+        "width": 121.8,
+        "height": 40
+      }
+    ]
+  },
+  {
+    "screen": "login-codigo",
+    "small": [
+      {
+        "tag": "a",
+        "role": null,
+        "name": "Política de privacidad",
+        "width": 121.8,
+        "height": 40
+      }
+    ]
+  },
+  {
+    "screen": "onboarding",
+    "small": []
+  },
+  {
+    "screen": "hoy",
+    "small": []
+  },
+  {
+    "screen": "hoy-ayer",
+    "small": []
+  },
+  {
+    "screen": "progreso",
+    "small": []
+  },
+  {
+    "screen": "diario",
+    "small": []
+  },
+  {
+    "screen": "escanear-foto",
+    "small": []
+  },
+  {
+    "screen": "escanear-texto",
+    "small": []
+  },
+  {
+    "screen": "escanear-voz",
+    "small": []
+  },
+  {
+    "screen": "revisar",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "comida-sin-foto",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "comida-con-foto",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "Nombre de la comida",
+        "width": 350,
+        "height": 41
+      }
+    ]
+  },
+  {
+    "screen": "perfil",
+    "small": []
+  },
+  {
+    "screen": "privacidad",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "on",
+        "width": 20,
+        "height": 20
+      },
+      {
+        "tag": "input",
+        "role": null,
+        "name": "on",
+        "width": 20,
+        "height": 20
+      },
+      {
+        "tag": "input",
+        "role": null,
+        "name": "on",
+        "width": 20,
+        "height": 20
+      }
+    ]
+  },
+  {
+    "screen": "admin",
+    "small": [
+      {
+        "tag": "input",
+        "role": null,
+        "name": "on",
+        "width": 20,
+        "height": 20
+      }
+    ]
+  },
+  {
+    "screen": "admin-actividad",
+    "small": []
+  }
+]

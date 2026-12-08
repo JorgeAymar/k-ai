@@ -1,0 +1,93 @@
+[
+  {
+    "task": "Registrar agua (1 vaso)",
+    "clicks": 1,
+    "typedFields": 0,
+    "taps": 1,
+    "ms": 752,
+    "steps": [
+      "click: Agregar un vaso"
+    ],
+    "result": "Agua6 / 8 vasos"
+  },
+  {
+    "task": "Registrar peso y ver el nuevo maximo",
+    "clicks": 2,
+    "typedFields": 1,
+    "taps": 3,
+    "ms": 1317,
+    "steps": [
+      "click: Peso",
+      "type: Peso en kg = 99",
+      "click: Guardar"
+    ],
+    "maxVisibleOnScreen": true,
+    "note": "max counted as seen when 99 appears on Progreso without extra taps"
+  },
+  {
+    "task": "Abrir ayer",
+    "clicks": 1,
+    "typedFields": 0,
+    "taps": 1,
+    "ms": 123,
+    "steps": [
+      "click: Ayer"
+    ],
+    "url": "http://localhost:3000/diario"
+  },
+  {
+    "task": "Editar gramos de una comida guardada",
+    "clicks": 2,
+    "typedFields": 1,
+    "taps": 3,
+    "ms": 21413,
+    "steps": [
+      "click: abrir comida (Diario)",
+      "click: Editar alimentos y cantidades",
+      "type: Gramos = 250"
+    ],
+    "error": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Guardar cambios' })\u001b[22m\n",
+    "completed": false
+  },
+  {
+    "task": "Texto a Revisar (describe simulado) y Guardar",
+    "clicks": 3,
+    "typedFields": 1,
+    "taps": 4,
+    "ms": 1505,
+    "steps": [
+      "click: pestana Texto",
+      "type: descripcion",
+      "click: Calcular calorías",
+      "click: Guardar"
+    ],
+    "note": "navigation to /escanear counted as direct (bottom-nav tap not included)"
+  },
+  {
+    "task": "Foto (analyze simulado), nota, x2 y Guardar",
+    "clicks": 3,
+    "typedFields": 1,
+    "taps": 4,
+    "ms": 1372,
+    "steps": [
+      "type: nota (Detalles del plato)",
+      "select photo from gallery (file input, counted as 1 tap)",
+      "click: chip x2",
+      "click: Guardar"
+    ]
+  },
+  {
+    "task": "Voz (dictado simulado) a Revisar y Guardar",
+    "clicks": 4,
+    "typedFields": 0,
+    "taps": 4,
+    "ms": 1599,
+    "steps": [
+      "click: pestana Voz",
+      "click: Dictar por voz",
+      "click: Calcular calorías",
+      "click: Guardar"
+    ],
+    "note": "uses the /api/describe mock from the text flow (still registered); dictation is stubbed; Voz tab is already a Tab step"
+  }
+]

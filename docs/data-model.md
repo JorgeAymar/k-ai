@@ -35,20 +35,39 @@ CREATE POLICY owner_only ON <table> AS PERMISSIVE FOR ALL TO public
 | `status` | enum `auth.user_status` (`active`, `blocked`) | por defecto `active` |
 | `timezone` | text | por defecto `America/Mexico_City`. Se define al crear la cuenta desde el navegador (campo `tz`) y se valida contra `Intl.supportedValuesOf("timeZone")`. |
 | `locale` | text | por defecto `es`. Uno de `es`, `en`, `pt`. |
-| `consent_version`, `consent_at` | text, timestamptz | versión aceptada de la política de privacidad (actual: `1.2`, en `apps/web/src/lib/consent.ts`) |
+| `consent_version`, `consent_at` | text, timestamptz | versión aceptada de la política de privacidad (actual: `1.4`, en `apps/web/src/lib/consent.ts`) |
 | `photo_retention` | enum `auth.photo_retention` (`none`, `30d`, `forever`) | por defecto `30d` |
-| `password_hash` | text | `scrypt$N$r$p$salt$hash`; `NULL` = sin contraseña |
-| `password_updated_at` | timestamptz | |
-| `must_change_password` | boolean | por defecto false. Lo activa `seed-admin.ts`; se desactiva con cualquier inicio de sesión por código o enlace mágico, y con `savePassword`. |
-| `failed_logins` | integer | por defecto 0 |
-| `locked_until` | timestamptz | bloqueo temporal tras intentos fallidos de contraseña |
+| `password_hash` | text | sin uso (K-AI no usa contraseñas) |
+| `password_updated_at` | timestamptz | sin uso |
+| `must_change_password` | boolean | sin uso |
+| `failed_logins` | integer | sin uso |
+| `locked_until` | timestamptz | bloqueo temporal tras códigos incorrectos |
 | `daily_email` | boolean | por defecto true |
 | `last_digest_on` | date | fecha local en que el correo diario se reclamó o envió por última vez |
+| `last_push_morning_on` | date | fecha local de la última notificación push de la mañana (reserva atómica, como `last_digest_on`) |
+| `last_push_evening_on` | date | ídem para la de la noche |
 | `avatar_updated_at` | timestamptz | `NULL` = sin avatar; también se usa para invalidar la caché |
 | `last_login_at` | timestamptz | `NULL` = nunca ha iniciado sesión (esto activa el código del primer inicio de sesión) |
 | `created_at` | timestamptz | por defecto now() |
 
-### `auth.invites`
+### `auth.push_subscriptions`
+
+Dispositivos suscritos a las notificaciones push (migración 0012). Una fila por navegador.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | clave primaria |
+| `user_id` | uuid | FK a `auth.users` con `ON DELETE CASCADE` (se borra con la cuenta) |
+| `endpoint` | text | único; dirección de envío del navegador (credencial: nunca se audita ni se exporta) |
+| `p256dh`, `auth` | text | claves de la suscripción (credenciales, igual que `endpoint`) |
+| `user_agent` | text | recortado a 200 caracteres |
+| `created_at` | timestamptz | por defecto now() |
+
+Como el resto del esquema `auth`, no usa RLS por usuario: solo el rol `svc_auth` tiene permisos y la web nunca fija `app.user_id` (el cron envía a todas las personas); el acceso por usuario se garantiza filtrando por `user_id` en las acciones.
+
+### `auth.invites` (histórica)
+
+Ya no se escribe ni se lee: el acceso es solo por código de correo para personas autorizadas en `auth.users`. La tabla se conserva (sin migración destructiva) para no perder historia.
 
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -71,7 +90,7 @@ CREATE POLICY owner_only ON <table> AS PERMISSIVE FOR ALL TO public
 | `code_hash` | text | `sha256("<id>:<4-digit code>")` |
 | `attempts` | integer | intentos con código incorrecto (máx. 5) |
 | `email` | text, not null | |
-| `invite_id` | uuid → `auth.invites.id` | `ON DELETE SET NULL` |
+| `invite_id` | uuid → `auth.invites.id` | histórica: ya no se escribe; `ON DELETE SET NULL` |
 | `expires_at` | timestamptz | creación + 15 min |
 | `used_at` | timestamptz | se define al canjearse, o cuando se emite un código más reciente para el mismo correo |
 
@@ -88,18 +107,24 @@ CREATE POLICY owner_only ON <table> AS PERMISSIVE FOR ALL TO public
 
 ### `auth.audit_log`
 
+Registro de actividad, de solo añadir. Detalle y lista de acciones en [traceability.md](traceability.md).
+
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | uuid PK | |
-| `actor_id` | uuid | sin FK; `NULL` cuando el usuario elimina su propia cuenta |
-| `action` | text | ver la lista más abajo |
-| `target` | text | por ejemplo, un id de invitación, un id de usuario, una versión de consentimiento o los primeros 8 caracteres del id de un usuario eliminado |
-| `ip_hash` | text | primeros 16 caracteres hexadecimales del SHA-256 de la primera dirección de `X-Forwarded-For` |
-| `at` | timestamptz | índice `audit_actor_idx (actor_id, at)` |
+| `actor_id` | uuid | sin FK: las filas sobreviven al borrado de la cuenta y pasan a un id aleatorio |
+| `action` | text | catálogo en `apps/web/src/lib/audit-actions.ts` |
+| `target` | text | id del objeto, versión de consentimiento o referencia hash de un correo |
+| `ip_hash` | text | primeros 16 caracteres hexadecimales del SHA-256 de la IP |
+| `request_id` | text | id de correlación (`x-request-id`) |
+| `outcome` | text | `ok` \| `error` \| `denied` (CHECK) |
+| `source` | text | `web` \| `cron` \| `system` (CHECK) |
+| `meta` | jsonb | pequeño, sin datos sensibles |
+| `at` | timestamptz | |
 
-Acciones que escribe el código: `login`, `login_code`, `login_password`, `login_code_sent`, `login_locked`, `password_set`,
-`consent`, `welcome_email`, `export`, `delete_account`, `daily_email_on`, `daily_email_off`, `avatar_update`, `avatar_remove`,
-`logout_all`, `logout_others`, `invite_create`, `invite_email`, `invite_resend`, `invite_revoke`, `user_block`, `user_unblock`, `user_delete`.
+Índices: `audit_actor_idx (actor_id, at)`, `audit_at_idx (at desc)`, `audit_action_idx (action, at)`, `audit_request_idx (request_id)`.
+
+La migración `0011_audit_trace` quita `UPDATE`/`DELETE` a `svc_auth`, añade el trigger `audit_log_append_only` y las funciones `auth.audit_purge` y `auth.audit_anonymize` (`SECURITY DEFINER`).
 
 ## `profile` (profile-svc)
 
@@ -113,7 +138,7 @@ Acciones que escribe el código: `login`, `login_code`, `login_password`, `login
 
 | Tabla | Columnas | Restricciones |
 |---|---|---|
-| `meals` | `id`; `user_id`; `eaten_at` timestamptz; `local_date` date (el día en la zona horaria del usuario); `type` enum (`breakfast`, `lunch`, `dinner`, `snack`); `source` enum (`photo`, `barcode`, `search`, `text`, `manual`); `title` text; `photo_key` text; `created_at` | índice `meals_user_day (user_id, local_date)`; RLS |
+| `meals` | `id`; `user_id`; `eaten_at` timestamptz; `local_date` date (el día en la zona horaria del usuario); `type` enum (`breakfast`, `lunch`, `once`, `dinner`, `snack`); `source` enum (`photo`, `barcode`, `search`, `text`, `manual`); `title` text; `photo_key` text; `created_at` | índice `meals_user_day (user_id, local_date)`; RLS |
 | `meal_items` | `id`; `meal_id` → `meals.id` (`ON DELETE CASCADE`); `user_id`; `name`; `grams`, `kcal`, `protein_g`, `carbs_g`, `fat_g` real; `food_ref` text (`local:*`, `usda:*`, `ai-estimate` o null); `ai_confidence` real; `user_edited` boolean | índice `items_meal`; RLS |
 | `water` | `user_id`; `local_date`; `glasses` smallint, por defecto 0 | unique `water_user_day (user_id, local_date)`; RLS |
 
@@ -149,6 +174,8 @@ No hay expiración: un resultado en caché se reutiliza para siempre.
 | 0007 | `0007_passwords.sql` | `users.password_hash`, `password_updated_at`, `failed_logins`, `locked_until` |
 | 0008 | `0008_must_change_password.sql` | `users.must_change_password` |
 | 0009 | `0009_avatar.sql` | `users.avatar_updated_at` |
+| 0010 | `0010_login_tokens_rate_limit.sql` | `login_tokens.created_at` e índice `(email, created_at)` |
+| 0011 | `0011_audit_trace.sql` | `audit_log.request_id`, `outcome`, `source`, `meta`, índices, solo añadir (permisos, trigger, `audit_purge`, `audit_anonymize`) |
 
 Para ejecutar las migraciones:
 
@@ -156,6 +183,8 @@ Para ejecutar las migraciones:
 - Desarrollo: `scripts/db-setup.sh`.
 - Producción: el contenedor `migrate`, ejecutado por `scripts/prod-setup.sh`.
 - `pnpm --filter @kai/db db:generate` crea una nueva migración a partir de los cambios en el esquema (drizzle-kit).
+
+Cuidado: un `GRANT ... ON ALL TABLES IN SCHEMA auth` devolvería `UPDATE`/`DELETE` sobre `audit_log`; el trigger lo seguiría bloqueando, pero conviene volver a revocarlos.
 
 Cuando agregues una tabla nueva a un esquema, asegúrate de que el rol `svc_*` correspondiente reciba permisos sobre ella, como hizo la migración 0003 para `auth`.
 `GRANT ... ON ALL TABLES` solo cubre las tablas que existen en el momento en que se ejecuta.
