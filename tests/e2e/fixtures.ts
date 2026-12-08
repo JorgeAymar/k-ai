@@ -12,6 +12,9 @@ type Fixtures = {
   /** Console errors matching these patterns are expected in this test (e.g. a deliberate 401/404). */
   allowConsole: (...patterns: RegExp[]) => void;
   allowList: RegExp[];
+  /** Failed requests / HTTP 5xx matching these patterns ("METHOD url status|failure") are expected in this test. */
+  allowRequests: (...patterns: RegExp[]) => void;
+  requestAllowList: RegExp[];
   /** Keep the PWA install banner (default: pre-dismissed). */
   pwaBanner: boolean;
   /** Auto fixture: records console/pageerror of every page; call it with extra contexts created by a test. */
@@ -24,6 +27,12 @@ type Fixtures = {
  *    tests that expect it opt in via allowConsole() instead of being globally allowed here.
  */
 const GLOBAL_ALLOWED: RegExp[] = [];
+/**
+ * Requests that are not app bugs:
+ *  - net::ERR_ABORTED: Chromium cancels in-flight requests on navigation / unmount (RSC prefetch, fetch aborts).
+ *  - Next dev tooling (webpack HMR / __nextjs_*): only exists in dev mode.
+ */
+const GLOBAL_ALLOWED_REQUESTS: RegExp[] = [/net::ERR_ABORTED/, /\/_next\/webpack-hmr/, /__nextjs_/];
 
 export const test = base.extend<Fixtures>({
   run: async ({}, use) => { await use(loadRun()); },
@@ -46,11 +55,13 @@ export const test = base.extend<Fixtures>({
   },
 
   allowList: async ({}, use) => { await use([]); },
+  requestAllowList: async ({}, use) => { await use([]); },
+  allowRequests: async ({ requestAllowList }, use) => { await use((...p) => { requestAllowList.push(...p); }); },
   allowConsole: async ({ allowList }, use) => { await use((...p) => { allowList.push(...p); }); },
 
   pwaBanner: [false, { option: true }],
 
-  consoleGuard: [async ({ context, allowList, pwaBanner }, use, testInfo) => {
+  consoleGuard: [async ({ context, allowList, requestAllowList, pwaBanner }, use, testInfo) => {
     // Next.js dev tooling (indicator "N" button / dev overlay portal) floats over the bottom navigation in
     // dev mode only; it is not part of the app, so it is hidden. Runtime errors are still caught below.
     await context.addInitScript(() => {
@@ -62,18 +73,24 @@ export const test = base.extend<Fixtures>({
     if (!pwaBanner) await context.addInitScript(() => { try { localStorage.setItem("kai_install_dismissed", "1"); } catch { /* opaque origin */ } });
     const entries: ConsoleEntry[] = [];
     const pageErrors: string[] = [];
+    const failedRequests: string[] = [];
     const hook = (p: Page) => {
       p.on("console", (m) => {
         if (["log", "warning", "error", "info"].includes(m.type())) entries.push({ type: m.type(), text: m.text(), url: m.location()?.url });
       });
       p.on("pageerror", (e) => pageErrors.push(`${e.name}: ${e.message}\n${e.stack ?? ""}`));
+      p.on("requestfailed", (r) => failedRequests.push(`${r.method()} ${r.url()} ${r.failure()?.errorText ?? "failed"}`));
+      p.on("response", (r) => { if (r.status() >= 500) failedRequests.push(`${r.request().method()} ${r.url()} ${r.status()}`); });
     };
     const track = (ctx: BrowserContext) => { ctx.pages().forEach(hook); ctx.on("page", hook); };
     track(context);
     await use(track);
     const allowed = [...GLOBAL_ALLOWED, ...allowList];
     const errors = entries.filter((e) => e.type === "error" && !allowed.some((r) => r.test(e.text)));
+    const badRequests = failedRequests.filter((r) => ![...GLOBAL_ALLOWED_REQUESTS, ...requestAllowList].some((x) => x.test(r)));
+    const warnings = entries.filter((e) => e.type === "warning").map((e) => e.text);
     const body = [
+      ...failedRequests.map((r) => `[request] ${r}`),
       ...entries.map((e) => `[${e.type}] ${e.text}${e.url ? `  (${e.url})` : ""}`),
       ...pageErrors.map((e) => `[pageerror] ${e}`),
     ].join("\n");
@@ -81,6 +98,9 @@ export const test = base.extend<Fixtures>({
     if (testInfo.status === testInfo.expectedStatus) {
       expect.soft(pageErrors, "uncaught page errors").toEqual([]);
       expect.soft(errors.map((e) => e.text), "unexpected console.error").toEqual([]);
+      expect.soft(badRequests, "failed requests / HTTP 5xx").toEqual([]);
+      // Warnings are reported in the browser-console.txt attachment; E2E_STRICT_WARNINGS=1 makes them fail too.
+      if (process.env.E2E_STRICT_WARNINGS === "1") expect.soft(warnings.filter((w) => !allowed.some((r) => r.test(w))), "console.warn").toEqual([]);
     }
   }, { auto: true }],
 });

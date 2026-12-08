@@ -13,7 +13,7 @@ test.describe("Diario y detalle de comida", () => {
     await expect(main.getByRole("link", { name: "Ayer", exact: true })).toBeVisible();
     const yesterday = main.locator("section").filter({ has: page.getByRole("link", { name: "Ayer", exact: true }) });
     await expect(yesterday.getByText(title)).toBeVisible();
-    await expect(yesterday).toContainText("/ 1,800 kcal");
+    await expect(yesterday).toContainText("/ 1.800 kcal");
     await yesterday.getByRole("link", { name: "Ayer", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`\\?d=${addDays(nowIn().date, -1)}$`));
   });
@@ -88,7 +88,7 @@ test.describe("Diario y detalle de comida", () => {
     await page.getByRole("button", { name: "Cancelar" }).click();
     await expect(page.getByText("¿Eliminar esta comida?")).toHaveCount(0);
     await page.getByRole("button", { name: "Eliminar comida" }).click();
-    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar comida" }).click();
     await expect(page).toHaveURL(/\/diario$/, { timeout: 30_000 });
     const { rows } = await db().query("select count(*)::int n from meal_log.meals where id=$1", [id]);
     expect(rows[0].n).toBe(0);
@@ -98,8 +98,8 @@ test.describe("Diario y detalle de comida", () => {
     allowConsole(/status of 404/);
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, title: "E2E privada" });
     await loginAs("prof");
-    const res = await page.goto(`/comida/${id}`);
-    expect(res?.status()).toBe(404);
+    await page.goto(`/comida/${id}`); // el estado HTTP sale como 200 por la pantalla de carga con streaming; se comprueba la pantalla 404
+    await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
     await expect(page.getByText("E2E privada")).toHaveCount(0);
   });
 

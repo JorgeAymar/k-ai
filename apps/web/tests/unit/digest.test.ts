@@ -7,8 +7,8 @@ jest.mock("@/lib/budget", () => ({ getBudget: jest.fn() }));
 import { generateKeyPairSync } from "node:crypto";
 import { SignJWT, importPKCS8, decodeJwt } from "jose";
 import type { DaySummary } from "@kai/contracts";
-import { DaySummary as DaySummarySchema } from "@kai/contracts";
-import { ruleTips, unsubscribeToken, verifyUnsubscribeToken } from "@/lib/digest";
+import { DaySummary as DaySummarySchema, Recipe } from "@kai/contracts";
+import { recipeFitsGoal, ruleTips, unsubscribeToken, verifyUnsubscribeToken } from "@/lib/digest";
 import { getDictFor, fmt } from "@/i18n";
 
 const base: DaySummary = {
@@ -22,7 +22,33 @@ describe("ruleTips", () => {
   it("fixture is a valid DaySummary", () => expect(DaySummarySchema.safeParse(base).success).toBe(true));
 
   it("on target, nothing missing -> onTarget + walk", () => {
-    expect(ruleTips(s())).toEqual({ headline: R.headlineDefault, tips: [R.onTarget, R.walk] });
+    expect(ruleTips(s())).toEqual({ headline: R.headlineDefault, tips: [R.onTarget, R.walk], recipe: getDictFor("es").email.recipes[s().goal] });
+  });
+
+  it.each(["lose", "maintain", "gain"] as const)("incluye la receta de respaldo del objetivo %s, válida según el contrato", (goal) => {
+    for (const lang of ["es", "en", "pt"] as const) {
+      const r = ruleTips(s({ goal, lang })).recipe;
+      expect(r).toEqual(getDictFor(lang).email.recipes[goal]);
+      expect(Recipe.safeParse(r).success).toBe(true);
+    }
+  });
+
+  it("recipeFitsGoal acepta solo recetas con kcal acordes al objetivo", () => {
+    const r = (kcal: number) => ({ ...getDictFor("es").email.recipes.lose, kcal });
+    expect(recipeFitsGoal(r(400), "gain")).toBe(false);
+    expect(recipeFitsGoal(r(700), "gain")).toBe(true);
+    expect(recipeFitsGoal(r(700), "lose")).toBe(false);
+    expect(recipeFitsGoal(r(350), "lose")).toBe(true);
+    expect(recipeFitsGoal(undefined, "maintain")).toBe(false);
+    for (const g of ["lose", "maintain", "gain"] as const) expect(recipeFitsGoal(getDictFor("es").email.recipes[g], g)).toBe(true);
+  });
+
+  it("las recetas de respaldo respetan el rango de kcal del objetivo", () => {
+    const k = (g: "lose" | "maintain" | "gain") => getDictFor("es").email.recipes[g].kcal;
+    expect(k("lose")).toBeLessThanOrEqual(450);
+    expect(k("maintain")).toBeGreaterThanOrEqual(400);
+    expect(k("maintain")).toBeLessThanOrEqual(600);
+    expect(k("gain")).toBeGreaterThanOrEqual(600);
   });
 
   it("no meals -> noMeals headline and tip", () => {

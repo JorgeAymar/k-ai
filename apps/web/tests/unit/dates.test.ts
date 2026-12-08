@@ -96,16 +96,22 @@ describe("timeIn / dayLabel", () => {
 });
 
 describe("mealTypeFor", () => {
-  // Explicit table (not derived from the implementation): 0-10 breakfast, 11-15 lunch, 16-21 dinner, 22-23 snack.
+  // Explicit table (not derived from the implementation): 00:00-10:59 breakfast, 11:00-16:29 lunch, 16:30-19:29 once, 19:30-21:59 dinner, 22:00+ snack.
   const TABLE: [number, string][] = [
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((h) => [h, "breakfast"] as [number, string]),
     ...[11, 12, 13, 14, 15].map((h) => [h, "lunch"] as [number, string]),
-    ...[16, 17, 18, 19, 20, 21].map((h) => [h, "dinner"] as [number, string]),
+    [16, "lunch"], [17, "once"], [18, "once"], [19, "once"],
+    ...[20, 21].map((h) => [h, "dinner"] as [number, string]),
     [22, "snack"], [23, "snack"],
   ];
   it("table covers 24 hours", () => expect(TABLE).toHaveLength(24));
   it.each(TABLE)("hour %i -> %s", (h, want) => expect(mealTypeFor(h)).toBe(want));
   it("boundaries", () => {
-    expect([10, 11, 15, 16, 21, 22, 23].map(mealTypeFor)).toEqual(["breakfast", "lunch", "lunch", "dinner", "dinner", "snack", "snack"]);
+    expect([10, 11, 15, 16, 21, 22, 23].map((h) => mealTypeFor(h))).toEqual(["breakfast", "lunch", "lunch", "lunch", "dinner", "snack", "snack"]);
+  });
+  it("Once at 18:00 and minute boundaries", () => {
+    expect(mealTypeFor(18, 0)).toBe("once");
+    expect([[16, 29], [16, 30], [19, 29], [19, 30], [21, 59], [22, 0]].map(([h, m]) => mealTypeFor(h, m)))
+      .toEqual(["lunch", "once", "once", "dinner", "dinner", "snack"]);
   });
 });

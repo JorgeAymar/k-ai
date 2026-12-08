@@ -12,7 +12,13 @@ export default async function globalTeardown() {
   // cleanupTestUsers collects the ids of e2e-*@example.test users before deleting their rows.
   const r = await cleanupTestUsers();
   // Anonymous audit rows written when a test account deleted itself or was deleted by the test admin.
-  if (prefixes.length) await db().query(`delete from auth.audit_log where action in ('delete_account','user_delete') and target = any($1::text[])`, [prefixes]);
+  // Deleted accounts keep an anonymised trail under a random id: remove that too.
+  if (prefixes.length) {
+    await db().query(`delete from auth.audit_log where actor_id in (
+      select case when action = 'user_delete' then (meta->>'id')::uuid else actor_id end from auth.audit_log
+      where action in ('delete_account','user_delete') and target = any($1::text[]))`, [prefixes]);
+    await db().query(`delete from auth.audit_log where action in ('delete_account','user_delete') and target = any($1::text[])`, [prefixes]);
+  }
   // Photos/avatars of those test users (u/<id>/ only).
   let objects = 0;
   try {

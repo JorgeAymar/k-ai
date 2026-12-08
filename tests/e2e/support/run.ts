@@ -4,26 +4,23 @@ import { E2E_DIR } from "./env";
 
 /** Accounts seeded by globalSetup. Keys are stable; e-mails carry the run id. */
 export const USER_KEYS = [
-  "admin",    // test admin (role admin): /admin, invitations
+  "admin",    // test admin (role admin): /admin, authorized people
   "user",     // main flows: Hoy, scan, review, diary, meal detail, progress
   "prof",     // /perfil: name, avatar, language, daily e-mail
   "privacy",  // /perfil/privacidad: retention, sessions, export
   "deleter",  // delete own account
-  "pw",       // /crear-clave password change
-  "login",    // password login (valid / invalid)
-  "lock",     // lockout after 10 failures
-  "code",     // "Entrar con un código"
-  "first",    // first login: last_login_at NULL -> password + 4-digit code
+  "login",    // code login: old URLs, link, valid sign-in
+  "lock",     // lockout after 10 wrong codes in 24 h
+  "code",     // code step: wrong code, resend
   "victim",   // admin block / unblock / delete
 ] as const;
 export type UserKey = (typeof USER_KEYS)[number];
 
 export type RunState = {
   runId: string;
-  password: string;                // random per run, kept only in .auth (gitignored)
   ipPrefix: string;                // per-run fake client IP prefix (in-memory rate limits are per IP)
   users: Record<UserKey, { id: string; email: string }>;
-  extraIds: string[];              // ids of accounts created by the app during the run (invitation flow)
+  extraIds: string[];              // ids of accounts created by the app during the run (first login of an authorized person)
 };
 
 const DIR = resolve(E2E_DIR, ".auth");

@@ -3,7 +3,7 @@ jest.mock("node:crypto", () => {
   return { ...actual, randomInt: jest.fn(actual.randomInt) };
 });
 import * as nodeCrypto from "node:crypto";
-import { loginCode, codeHash, safeEqual, normalizeCode, sha256, randomToken, inviteCode } from "@/lib/crypto";
+import { loginCode, codeHash, safeEqual, sha256, randomToken } from "@/lib/crypto";
 
 const randomInt = nodeCrypto.randomInt as unknown as jest.Mock;
 
@@ -64,13 +64,6 @@ describe("safeEqual", () => {
   });
 });
 
-describe("normalizeCode", () => {
-  it("trims and uppercases", () => {
-    expect(normalizeCode("  kai-abcd-efgh \n")).toBe("KAI-ABCD-EFGH");
-    expect(normalizeCode("")).toBe("");
-  });
-});
-
 describe("randomToken", () => {
   it("is base64url with 256 bits by default", () => {
     const t = randomToken();
@@ -86,14 +79,5 @@ describe("randomToken", () => {
     expect(set.size).toBe(5000);
     const chars = new Set([...set].join(""));
     expect(chars.size).toBe(64);
-  });
-});
-
-describe("inviteCode", () => {
-  it("format KAI-XXXX-XXXX without ambiguous chars", () => {
-    for (let i = 0; i < 500; i++) {
-      const c = inviteCode();
-      expect(c).toMatch(/^KAI-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
-    }
   });
 });

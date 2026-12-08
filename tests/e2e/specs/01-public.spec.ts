@@ -43,8 +43,8 @@ test.describe("Páginas públicas y control de acceso", () => {
   test("/comida con un id desconocido muestra 404", async ({ page, allowConsole, loginAs }) => {
     allowConsole(/status of 404/);
     await loginAs("user");
-    const res = await page.goto("/comida/00000000-0000-4000-8000-000000000000");
-    expect(res?.status()).toBe(404);
+    // La pantalla de carga de (app) hace streaming: el estado HTTP ya salió como 200 cuando se lanza notFound(); se comprueba la pantalla 404.
+    await page.goto("/comida/00000000-0000-4000-8000-000000000000");
     await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
   });
 
@@ -52,7 +52,7 @@ test.describe("Páginas públicas y control de acceso", () => {
     test(`la ruta protegida ${path} sin sesión redirige a /login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login$/);
-      await expect(page.getByRole("heading", { name: /Saca una foto/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Toma una foto/ })).toBeVisible();
     });
   }
 

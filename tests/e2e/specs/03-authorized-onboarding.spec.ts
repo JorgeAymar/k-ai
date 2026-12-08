@@ -7,29 +7,28 @@ async function expectDisabledFor(btn: Locator, input: Locator, values: string[])
   for (const v of values) { await input.fill(v); await expect(btn, `value "${v}" must be rejected`).toBeDisabled(); }
 }
 
-test.describe("Invitación → código → onboarding → Hoy", () => {
-  test("@smoke registro completo por invitación con validaciones del onboarding", async ({ page, context, run, loginAs }, testInfo) => {
+test.describe("Persona autorizada → código → onboarding → Hoy", () => {
+  test("@smoke primer acceso de una persona autorizada con validaciones del onboarding", async ({ page, context, run, loginAs }, testInfo) => {
     test.setTimeout(180_000);
     const tag = testInfo.project.name;
-    // 1. The test admin creates an invitation without e-mail.
+    const email = `e2e-auth-${tag}-${run.runId}@example.test`;
+    // 1. The test admin authorizes an email (no notice email is sent from the test).
     await loginAs("admin");
     await page.goto("/admin");
-    await page.getByPlaceholder("¿Para quién? (ej. Ana)").fill(`e2e-invite-${tag}-${run.runId}`);
-    await page.getByRole("button", { name: "Crear invitación" }).click();
-    await expect(page.getByText("Invitación creada")).toBeVisible();
-    const code = (await page.locator("p.font-mono").textContent())!.trim();
-    expect(code).toMatch(/^KAI-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-    await expect(page.getByText("Compártela ahora:", { exact: false })).toBeVisible();
-
-    // 2. A new person opens the invitation link (signed out).
-    await context.clearCookies();
-    await page.goto(`/login?invite=${code}`);
-    await expect(page.getByText("Entra con tu invitación")).toBeVisible();
-    await expect(page.getByLabel("Código de invitación")).toHaveValue(code);
-    await expect(page.getByText("Invitación válida")).toBeVisible();
-    const email = `e2e-inv-${tag}-${run.runId}@example.test`;
     await page.getByLabel("Correo", { exact: true }).fill(email);
-    await page.getByRole("button", { name: "Enviarme código de acceso" }).click();
+    await page.getByLabel("Nombre (opcional)").fill("Autorizada E2E");
+    await page.getByRole("button", { name: "Autorizar", exact: true }).click();
+    await expect(page.getByText(`${email} ya puede entrar.`)).toBeVisible();
+    const row = await db().query(`select status, role, consent_at from auth.users where email = $1`, [email]);
+    expect(row.rows[0]).toMatchObject({ status: "active", role: "user", consent_at: null });
+
+    // 2. That person signs in with the e-mailed 4-digit code (signed out, no invitation anywhere).
+    await context.clearCookies();
+    await page.goto("/login");
+    await expect(page.getByLabel("Código de invitación")).toHaveCount(0);
+    await expect(page.getByText(/invitaci[oó]n/i)).toHaveCount(0);
+    await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByRole("button", { name: "Enviarme un código", exact: true }).click();
     const login = await devCode(page);
     await page.getByLabel("Código de 4 dígitos").fill(wrongCode(login));
     await expect(alertOf(page)).toContainText("Te quedan 4 intentos");
@@ -62,10 +61,10 @@ test.describe("Invitación → código → onboarding → Hoy", () => {
     const height = page.getByLabel("Altura (cm)");
     const weight = page.getByLabel("Peso actual (kg)");
     await expect(nextBtn(page)).toBeDisabled();
-    await name.fill("Invitada E2E"); await year.fill("1990"); await height.fill("170"); await weight.fill("70");
+    await name.fill("Autorizada E2E"); await year.fill("1990"); await height.fill("170"); await weight.fill("70");
     await expect(nextBtn(page)).toBeEnabled();
     await expectDisabledFor(nextBtn(page), name, ["", "   "]);
-    await name.fill("Invitada E2E");
+    await name.fill("Autorizada E2E");
     const thisYear = new Date().getFullYear();
     await expectDisabledFor(nextBtn(page), year, ["1919", String(thisYear - 17), String(thisYear), "", "abc"]);
     for (const ok of ["1920", String(thisYear - 18)]) { await year.fill(ok); await expect(nextBtn(page)).toBeEnabled(); }
@@ -91,7 +90,7 @@ test.describe("Invitación → código → onboarding → Hoy", () => {
     await page.getByRole("button", { name: "Atrás" }).click();
     await expect(page.getByRole("button", { name: /Hombre/ })).toBeVisible();
     await nextBtn(page).click();
-    await expect(name).toHaveValue("Invitada E2E");
+    await expect(name).toHaveValue("Autorizada E2E");
     await nextBtn(page).click();
 
     // Activity.
@@ -108,15 +107,15 @@ test.describe("Invitación → código → onboarding → Hoy", () => {
     await page.getByRole("button", { name: "Bajar de peso" }).click();
     const slider = page.getByRole("slider");
     await expect(slider).toBeVisible();
-    await expect(page.getByText(/^0\.50? kg por semana$/)).toBeVisible();
+    await expect(page.getByText(/^0,50? kg por semana$/)).toBeVisible();
     await slider.focus(); await page.keyboard.press("ArrowRight");
-    await expect(page.getByText(/^0\.75 kg por semana$/)).toBeVisible();
+    await expect(page.getByText(/^0,75 kg por semana$/)).toBeVisible();
     await page.getByLabel("Peso meta (kg, opcional)").fill("65");
     await nextBtn(page).click();
 
     // Summary.
     await expect(page.getByRole("heading", { name: "Tu plan está listo" })).toBeVisible();
-    await expect(page.getByText("kcal máximo por día")).toBeVisible();
+    await expect(page.getByText("Máximo de kcal por día")).toBeVisible();
     const kcal = Number((await page.locator("p.text-5xl").textContent())!.replace(/[^\d]/g, ""));
     expect(kcal).toBeGreaterThan(1000);
     expect(kcal).toBeLessThan(4000);
@@ -124,20 +123,23 @@ test.describe("Invitación → código → onboarding → Hoy", () => {
 
     // 4. Hoy.
     await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
-    await expect(page.getByRole("heading", { level: 1, name: "Invitada E2E" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Autorizada E2E" })).toBeVisible();
     const { rows } = await db().query(
       `select u.id, u.role, u.consent_version, u.consent_at is not null as consent, p.sex, p.birth_year, p.height_cm, p.activity, p.goal, p.weekly_rate_kg, p.target_weight_kg
          from auth.users u join profile.profiles p on p.user_id = u.id where u.email = $1`, [email]);
     expect(rows[0]).toMatchObject({ role: "user", consent: true, sex: "male", birth_year: 1990, height_cm: 170, activity: "moderate", goal: "lose", weekly_rate_kg: 0.75, target_weight_kg: 65 });
-    const inv = await db().query(`select used_by, used_at is not null as used from auth.invites where note = $1`, [`e2e-invite-${tag}-${run.runId}`]);
-    expect(inv.rows[0]).toMatchObject({ used_by: rows[0].id, used: true });
   });
 
-  test("un código de invitación desconocido o ya usado se rechaza", async ({ page, run }) => {
-    await page.goto("/login?invite=KAI-AAAA-AAAA");
-    await expect(page.getByText("Invitación no válida o vencida")).toBeVisible();
-    await page.getByLabel("Correo", { exact: true }).fill(`e2e-inv2-${run.runId}@example.test`);
-    await page.getByRole("button", { name: "Enviarme código de acceso" }).click();
-    await expect(alertOf(page)).toContainText("La invitación no es válida o ya venció.");
+  test("un correo no autorizado ve el mensaje de sin acceso y no recibe código", async ({ page, run }) => {
+    await page.goto("/login?invite=KAI-AAAA-AAAA"); // un enlace viejo con ?invite= se ignora
+    await expect(page.getByLabel("Código de invitación")).toHaveCount(0);
+    const email = `e2e-noauth-${run.runId}@example.test`;
+    await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByRole("button", { name: "Enviarme un código", exact: true }).click();
+    await expect(page.locator("p[role=alert]")).toContainText("Este correo no tiene acceso. Pide al administrador que lo autorice.");
+    await expect(page.getByLabel("Código de 4 dígitos")).toHaveCount(0); // sin paso de código: nada se envió
+    await expect(page).toHaveURL(/\/login/);
+    const { rows } = await db().query(`select count(*)::int n from auth.users where email = $1`, [email]);
+    expect(rows[0].n).toBe(0);
   });
 });

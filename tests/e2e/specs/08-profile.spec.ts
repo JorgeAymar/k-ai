@@ -16,14 +16,11 @@ test.describe("Perfil", () => {
     const t = await db().query("select kcal from profile.targets where user_id=$1 order by from_date desc, id desc limit 1", [run.users.prof.id]);
     const g = await db().query("select goal from profile.profiles where user_id=$1", [run.users.prof.id]);
     const goals: Record<string, string> = { lose: "Bajar de peso", maintain: "Mantenerme", gain: "Ganar músculo" };
-    await expect(page.locator("section.card").nth(1)).toContainText(new Intl.NumberFormat("es-MX").format(t.rows[0].kcal));
+    await expect(page.locator("section.card").nth(1)).toContainText(new Intl.NumberFormat("es-CL", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions).format(t.rows[0].kcal));
     await expect(page.locator("section.card").nth(1)).toContainText(goals[g.rows[0].goal]!);
     await expect(page.getByText("K-AI no es consejo médico.", { exact: false })).toBeVisible();
 
-    await page.getByRole("link", { name: /Contraseña/ }).click();
-    await expect(page).toHaveURL(/\/crear-clave$/);
-    await expect(page.getByRole("heading", { name: "Cambia tu contraseña" })).toBeVisible();
-    await page.goto("/perfil");
+    await expect(page.getByRole("link", { name: /Contraseña/ })).toHaveCount(0);
     await page.getByRole("link", { name: /Privacidad y datos/ }).click();
     await expect(page).toHaveURL(/\/perfil\/privacidad$/);
     await page.getByRole("link", { name: "Atrás" }).click();
@@ -35,7 +32,7 @@ test.describe("Perfil", () => {
     await page.goto("/perfil");
     await page.getByRole("button", { name: "E2E prof" }).click();
     const input = page.getByPlaceholder("Tu nombre");
-    const ok = page.getByRole("button", { name: "OK" });
+    const ok = page.getByRole("button", { name: "Guardar", exact: true });
     await input.fill("   ");
     await expect(ok).toBeDisabled();
     await input.fill("x".repeat(50));
@@ -67,6 +64,7 @@ test.describe("Perfil", () => {
     await expect(page.getByRole("menu")).toHaveCount(0);
     await page.getByRole("button", { name: "Cambiar foto de perfil" }).click();
     await page.getByRole("menuitem", { name: "Quitar foto" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Quitar foto" }).click();
     await expect(page.getByRole("img", { name: "Tu foto de perfil" })).toHaveCount(0);
     await expect.poll(async () => (await userRow(run.users.prof.email))!.avatar_updated_at).toBeNull();
 
@@ -136,7 +134,7 @@ test.describe("Perfil", () => {
     await page.goto("/perfil");
     await expect(page.getByText("Administrador", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Enviar prueba" }).click();
-    await expect(page.getByText(/No se envió|Enviado|No se pudo enviar/)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/No se envió|Enviado|No se pudo enviar|No pudimos enviarlo/)).toBeVisible({ timeout: 60_000 });
     await page.getByRole("link", { name: /Administración/ }).click();
     await expect(page).toHaveURL(/\/admin$/);
   });

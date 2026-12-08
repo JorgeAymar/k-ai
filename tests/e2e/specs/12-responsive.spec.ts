@@ -7,14 +7,14 @@ import type { UserKey } from "../support/run";
 const SCREENS = resolve(ROOT, "docs/qa/screens");
 
 const PAGES: { name: string; path: string; as?: UserKey; ready: string }[] = [
-  { name: "login", path: "/login", ready: "Saca una foto." },
+  { name: "login", path: "/login", ready: "Toma una foto." },
   { name: "hoy", path: "/", as: "user", ready: "Comidas de hoy" },
   { name: "escanear", path: "/escanear", as: "user", ready: "Encuadra todo el plato" },
   { name: "diario", path: "/diario", as: "user", ready: "Todo lo que comiste" },
   { name: "progreso", path: "/progreso", as: "user", ready: "Calorías promedio" },
   { name: "perfil", path: "/perfil", as: "user", ready: "Privacidad y datos" },
   { name: "privacidad-datos", path: "/perfil/privacidad", as: "user", ready: "Sesiones activas" },
-  { name: "admin", path: "/admin", as: "admin", ready: "Invitar a alguien" },
+  { name: "admin", path: "/admin", as: "admin", ready: "Autorizar a alguien" },
   { name: "privacidad", path: "/privacidad", ready: "Qué guardamos" },
   { name: "404", path: "/no-existe-e2e", as: "user", ready: "No encontramos esta página" },
 ];

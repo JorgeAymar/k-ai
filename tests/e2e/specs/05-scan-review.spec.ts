@@ -21,6 +21,19 @@ const toast = { name: "Pan e2e", name_en: "Bread e2e", grams: 50, confidence: 0.
 test.describe("Escanear + Revisar", () => {
   test.beforeEach(async ({ loginAs }) => { await loginAs("user"); });
 
+  test("chip ×2 duplica los gramos actuales, recalcula kcal y respeta el máximo; ×½ lo revierte", async ({ page }) => {
+    await openDraft(page, { items: [{ ...egg }], source: "photo" });
+    const card = itemCards(page).first();
+    const before = await kcalTotal(page);
+    await card.getByRole("button", { name: "Duplicar la cantidad de Huevo e2e" }).click();
+    await expect(card.getByRole("textbox", { name: "Gramos" })).toHaveValue("200");
+    expect(await kcalTotal(page)).toBe(before * 2);
+    await card.getByRole("button", { name: "Reducir a la mitad la cantidad de Huevo e2e" }).click();
+    await expect(card.getByRole("textbox", { name: "Gramos" })).toHaveValue("100");
+    for (let n = 0; n < 5; n++) await card.getByRole("button", { name: "Triplicar la cantidad de Huevo e2e" }).click();
+    await expect(card.getByRole("textbox", { name: "Gramos" })).toHaveValue("3000");
+  });
+
   test("/revisar sin borrador vuelve a Hoy", async ({ page }) => {
     await page.goto("/diario");
     await page.evaluate(() => sessionStorage.clear());
@@ -33,7 +46,7 @@ test.describe("Escanear + Revisar", () => {
     await expect(page.getByText("Encuadra todo el plato")).toBeVisible();
     await expect(page.getByRole("button", { name: "Elegir de la galería" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Tomar foto" })).toBeVisible();
-    await page.getByRole("button", { name: "Describir" }).click();
+    await page.getByRole("button", { name: "Texto", exact: true }).click();
     await expect(page.getByText("¿Qué comiste?")).toBeVisible();
     const submit = page.getByRole("button", { name: "Calcular calorías" });
     await expect(submit).toBeDisabled();
@@ -56,14 +69,14 @@ test.describe("Escanear + Revisar", () => {
     test.setTimeout(AI_TIMEOUT + 90_000);
     const before = await mealsOf(run.users.user.id);
     await page.goto("/escanear");
-    await page.getByRole("button", { name: "Describir" }).click();
+    await page.getByRole("button", { name: "Texto", exact: true }).click();
     await page.locator("textarea").fill("2 huevos revueltos, una tostada de pan integral y un café con leche");
     await page.getByRole("button", { name: "Calcular calorías" }).click();
     await expect(page.getByRole("button", { name: "Calculando…" })).toBeVisible();
     await expect(page).toHaveURL(/\/revisar$/, { timeout: AI_TIMEOUT });
 
     // Auto-save: the meal already exists before pressing save.
-    await expect(page.getByText("Ya quedó registrada en tu diario.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Análisis listo.", { exact: false })).toBeVisible();
     const afterAuto = await mealsOf(run.users.user.id);
     expect(afterAuto.length).toBe(before.length + 1);
     const auto = afterAuto.at(-1)!;
@@ -79,20 +92,24 @@ test.describe("Escanear + Revisar", () => {
     const grams = cards.first().getByLabel("Gramos");
     const g0 = Number(await grams.inputValue());
     await cards.first().getByRole("button", { name: "Más" }).click();
-    await expect(grams).toHaveValue(String(g0 + 10));
+    // Proporcional: 5 g bajo 50 g, 10 g hasta 200 g, 25 g por encima (el "menos" usa el tramo de g - 1).
+    const step = (g: number) => (g < 50 ? 5 : g < 200 ? 10 : 25);
+    const g1 = g0 + step(g0);
+    await expect(grams).toHaveValue(String(g1));
     await cards.first().getByRole("button", { name: "Menos" }).click();
-    await expect(grams).toHaveValue(String(g0));
+    await expect(grams).toHaveValue(String(Math.max(5, g1 - step(g1 - 1))));
+    const g2 = Math.max(5, g1 - step(g1 - 1));
     // Typed grams: invalid value reverts, valid one is applied.
     await grams.fill("5000"); await grams.blur();
-    await expect(grams).toHaveValue(String(g0));
+    await expect(grams).toHaveValue(String(g2));
     await grams.fill("120"); await grams.press("Enter");
     await expect(grams).toHaveValue("120");
 
-    // Portion ½ halves the total, "Todo" restores it.
+    // Portion ½ halves the total, "Toda la porción" restores it.
     const full = await kcalTotal(page);
     await page.getByRole("button", { name: "½" }).click();
     if (full > 0) await expect.poll(() => kcalTotal(page)).toBeLessThan(full * 0.6);
-    await page.getByRole("button", { name: "Todo" }).click();
+    await page.getByRole("button", { name: "Toda la porción" }).click();
     await expect.poll(() => kcalTotal(page)).toBe(full);
 
     // Remove one item (if there are several), then add one via search.
@@ -101,7 +118,7 @@ test.describe("Escanear + Revisar", () => {
       await expect(cards).toHaveCount(n - 1);
     }
     const now = await cards.count();
-    await page.getByRole("button", { name: "Añadir ingrediente" }).click();
+    await page.getByRole("button", { name: "Agregar ingrediente" }).click();
     await page.getByPlaceholder("Buscar: arroz, huevo, tacos…").fill("arroz");
     const firstResult = page.locator("ul li button").first();
     await expect(firstResult).toBeVisible({ timeout: 30_000 });
@@ -111,7 +128,7 @@ test.describe("Escanear + Revisar", () => {
 
     const title = page.getByPlaceholder("Nombre de la comida");
     await title.fill("E2E desayuno descrito");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`\\?d=${nowIn().date}$`), { timeout: 30_000 });
     await expect(page.getByText("E2E desayuno descrito")).toBeVisible();
 
@@ -127,7 +144,7 @@ test.describe("Escanear + Revisar", () => {
     const before = await mealsOf(run.users.user.id);
     await page.goto("/escanear");
     await page.locator('input[type="file"]').nth(1).setInputFiles(MEAL_JPG);
-    await expect(page.getByText("Subiendo foto de forma segura")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Subiendo foto de forma segura" })).toBeVisible(); // la frase también va en un aviso sr-only
     await expect(page.getByRole("button", { name: "Tomar foto" })).toBeDisabled();
     await expect(page).toHaveURL(/\/revisar$/, { timeout: AI_TIMEOUT });
     await expect(page.getByText(/Solo tú ves tu foto|Nadie más ve tu foto/)).toBeVisible();
@@ -137,7 +154,7 @@ test.describe("Escanear + Revisar", () => {
     expect(auto.source).toBe("photo");
     expect(auto.photo_key).toMatch(new RegExp(`^u/${run.users.user.id}/`));
     await page.getByPlaceholder("Nombre de la comida").fill("E2E comida con foto");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\?d=\d{4}-\d{2}-\d{2}$/, { timeout: 30_000 });
     expect((await mealsOf(run.users.user.id)).length).toBe(before.length + 1);
     // The meal photo is served to its owner.
@@ -153,11 +170,11 @@ test.describe("Escanear + Revisar", () => {
     await expect(page).toHaveURL(/\/revisar$/);
     await expect(page.getByRole("heading", { name: "Agregar alimento" })).toBeVisible();
     await page.getByRole("button", { name: "Cerrar" }).click();
-    await expect(page.getByRole("button", { name: "Guardar comida" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Guardar", exact: true })).toBeDisabled();
     await expect(page.getByRole("button", { name: /Descartar/ })).toHaveCount(0);
 
     // Search with < 2 chars shows nothing; a real search returns results.
-    await page.getByRole("button", { name: "Añadir ingrediente" }).click();
+    await page.getByRole("button", { name: "Agregar ingrediente" }).click();
     const q = page.getByPlaceholder("Buscar: arroz, huevo, tacos…");
     await q.fill("h");
     await expect(page.locator("ul li button")).toHaveCount(0);
@@ -167,7 +184,7 @@ test.describe("Escanear + Revisar", () => {
     await expect(itemCards(page)).toHaveCount(1);
 
     // Custom food with validations.
-    await page.getByRole("button", { name: "Añadir ingrediente" }).click();
+    await page.getByRole("button", { name: "Agregar ingrediente" }).click();
     await page.getByPlaceholder("Buscar: arroz, huevo, tacos…").fill("Salsa e2e");
     await page.getByRole("button", { name: "¿No está? Crear alimento personalizado" }).click();
     await expect(page.getByRole("heading", { name: "Alimento personalizado" })).toBeVisible();
@@ -197,7 +214,7 @@ test.describe("Escanear + Revisar", () => {
 
     // Type selector.
     const type = page.locator("select");
-    await expect(type.locator("option")).toHaveText(["Desayuno", "Almuerzo", "Cena", "Snack"]);
+    await expect(type.locator("option")).toHaveText(["Desayuno", "Almuerzo", "Once", "Cena", "Colación"]);
     await type.selectOption("dinner");
 
     // Date / time validation.
@@ -209,7 +226,7 @@ test.describe("Escanear + Revisar", () => {
     if (now.time < "23:58") {
       await time.fill("23:59");
       await expect(page.getByText("La fecha y hora no pueden estar en el futuro.")).toBeVisible();
-      await page.getByRole("button", { name: "Guardar comida" }).click();
+      await page.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect(page).toHaveURL(/\/revisar$/);
     }
     await date.fill(addDays(now.date, 1));
@@ -222,7 +239,7 @@ test.describe("Escanear + Revisar", () => {
     await expect(page.getByText(/no pueden estar en el futuro|Elige la fecha/)).toHaveCount(0);
 
     await page.getByPlaceholder("Nombre de la comida").fill("E2E cena manual");
-    await page.getByRole("button", { name: "Guardar comida" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`\\?d=${yesterday}$`), { timeout: 30_000 });
     await expect(page.getByText("E2E cena manual")).toBeVisible();
     const after = await mealsOf(run.users.user.id);
@@ -234,14 +251,14 @@ test.describe("Escanear + Revisar", () => {
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, time: "07:00", title: "E2E auto", type: "breakfast" });
     const before = (await mealsOf(run.users.user.id)).length;
     await openDraft(page, { meal_id: id, items: [egg, toast], source: "text", text: "huevo y pan" });
-    await expect(page.getByText("Ya quedó registrada en tu diario.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Análisis listo.", { exact: false })).toBeVisible();
     await expect(page.getByPlaceholder("Nombre de la comida")).toHaveValue("Huevo e2e, Pan e2e");
     // Low confidence warning for the bread (0.4).
     await expect(page.getByText("¿Es correcto? Revisa la porción")).toHaveCount(1);
     await expect.poll(() => kcalTotal(page)).toBe(150 + 130);
     await itemCards(page).nth(1).getByRole("button", { name: "Quitar" }).click();
     await expect.poll(() => kcalTotal(page)).toBe(150);
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\?d=/, { timeout: 30_000 });
     const after = await mealsOf(run.users.user.id);
     expect(after.length).toBe(before);
@@ -251,14 +268,14 @@ test.describe("Escanear + Revisar", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("comida autoguardada: 'Descartar' necesita un segundo toque y elimina la comida", async ({ page, run }) => {
+  test("comida autoguardada: 'Descartar' pide confirmación y elimina la comida", async ({ page, run }) => {
     const id = await seedMeal(run.users.user.id, { date: nowIn().date, time: "07:30", title: "E2E a descartar", type: "snack" });
     await openDraft(page, { meal_id: id, items: [egg], source: "text" });
     const discard = page.getByRole("button", { name: "Descartar esta comida" });
     await discard.click();
-    await expect(page.getByRole("button", { name: "Toca otra vez para descartarla" })).toBeVisible();
+    await expect(page.getByRole("alertdialog")).toContainText("¿Descartar esta comida?");
     expect((await mealsOf(run.users.user.id)).some((m) => m.id === id)).toBe(true);
-    await page.getByRole("button", { name: "Toca otra vez para descartarla" }).click();
+    await page.getByRole("button", { name: "Descartar comida" }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/, { timeout: 30_000 });
     expect((await mealsOf(run.users.user.id)).some((m) => m.id === id)).toBe(false);
     const { rows } = await db().query("select count(*)::int n from meal_log.meal_items where meal_id=$1", [id]);

@@ -20,10 +20,10 @@ test.describe("Hoy (/)", () => {
     const { rows } = await db().query(`select coalesce(sum(i.kcal),0)::float k from meal_log.meal_items i join meal_log.meals m on m.id=i.meal_id
       where m.user_id=$1 and m.local_date=$2`, [run.users.user.id, nowIn().date]);
     const eaten = Math.round(rows[0].k);
-    const ring = page.locator("section").filter({ hasText: "Máx. diario" });
-    await expect(ring).toContainText(new Intl.NumberFormat("es-MX").format(eaten));
-    await expect(ring).toContainText(new Intl.NumberFormat("es-MX").format(Math.abs(1800 - eaten)));
-    await expect(ring).toContainText(eaten <= 1800 ? "kcal disponibles" : "kcal sobre el máximo");
+    const ring = page.locator("section").filter({ hasText: /Te quedan hoy|Pasaste tu máximo de hoy/ });
+    await expect(ring).toContainText(new Intl.NumberFormat("es-CL", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions).format(eaten));
+    await expect(ring).toContainText(new Intl.NumberFormat("es-CL", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions).format(Math.abs(1800 - eaten)));
+    await expect(ring).toContainText(eaten <= 1800 ? "kcal disponibles hoy" : "kcal por encima de tu máximo diario");
     for (const m of ["Proteína", "Carbos", "Grasas"]) await expect(page.getByText(m, { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Esta semana", { exact: true })).toBeVisible();
     await expect(page.getByText("Lun a dom")).toBeVisible();
@@ -82,6 +82,46 @@ test.describe("Hoy (/)", () => {
     await expect(page.locator(".card").filter({ hasText: "Agua" })).toContainText("1 / 8 vasos");
   });
 
+  test("agua: se puede marcar en el día anterior y queda guardada en ese día", async ({ page, run }) => {
+    const d = new Date(`${nowIn().date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1);
+    const yesterday = d.toISOString().slice(0, 10);
+    const saved = async () => (await db().query("select glasses from meal_log.water where user_id=$1 and local_date=$2", [run.users.user.id, yesterday])).rows[0]?.glasses;
+    const card = () => page.locator(".card").filter({ hasText: "Agua" });
+    // Como lo hace la persona: toca el día de ayer en la fila de la semana (o el de la semana anterior si hoy es lunes).
+    await page.goto("/");
+    if (new Date(`${nowIn().date}T12:00:00Z`).getUTCDay() === 1) await page.getByRole("link", { name: "Semana anterior" }).click();
+    else await page.getByRole("link", { name: "Día anterior" }).click();
+    await expect(page).toHaveURL(new RegExp(`d=${yesterday}`));
+    await card().getByRole("button", { name: "5 vasos" }).click();
+    await expect(card()).toContainText("5 / 8 vasos");
+    await expect.poll(saved).toBe(5);
+    await page.reload();
+    await expect(card()).toContainText("5 / 8 vasos");
+  });
+
+  test("agua: mientras carga otro día no se puede marcar un vaso en el día anterior en pantalla", async ({ page, run }) => {
+    const today = nowIn().date;
+    const target = addDays(today, -1);
+    const glassesToday = async () => (await db().query("select glasses from meal_log.water where user_id=$1 and local_date=$2", [run.users.user.id, today])).rows[0]?.glasses ?? 0;
+    await page.goto("/");
+    if (monday(today) === today) await page.getByRole("link", { name: "Semana anterior" }).click();
+    const dayLink = page.getByRole("link", { name: "Día anterior" });
+    await expect(dayLink).toHaveAttribute("href", `/?d=${target}`);
+    const before = await glassesToday();
+    // Conexión lenta: la respuesta del día elegido tarda 3 s.
+    let release = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    await page.route((u) => u.searchParams.get("d") === target, async (route) => { await gate; await route.continue(); });
+    const card = page.locator(".card").filter({ hasText: "Agua" });
+    await dayLink.click();
+    await expect(page.locator("[aria-busy=true]")).toBeVisible();
+    await card.getByRole("button", { name: "6 vasos" }).click({ force: true });
+    release();
+    await expect(page).toHaveURL(new RegExp(`d=${target}`));
+    await expect(card).toContainText("Agua · ayer");
+    expect(await glassesToday()).toBe(before);
+  });
+
   test("la tarjeta de comida abre el detalle de la comida", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /E2E desayuno sembrado/ }).click();
@@ -101,18 +141,18 @@ test.describe("Hoy (/)", () => {
     await expect(page).toHaveURL(/\/perfil$/);
     await page.getByRole("navigation").last().getByRole("link", { name: "Hoy" }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
-    await page.getByRole("link", { name: "Escanear comida" }).click();
+    await page.getByRole("link", { name: "Registrar", exact: true }).click();
     await expect(page).toHaveURL(/\/escanear$/);
     await page.getByRole("link", { name: "Cerrar" }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("el avatar del encabezado abre Perfil; '+ Agregar' abre la búsqueda de alimentos", async ({ page }) => {
+  test("el avatar del encabezado abre Perfil; 'Agregar alimento' abre la búsqueda de alimentos", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Perfil" }).first().click();
     await expect(page).toHaveURL(/\/perfil$/);
     await page.goto("/");
-    await page.getByRole("link", { name: "+ Agregar" }).click();
+    await page.getByRole("link", { name: "Agregar alimento" }).click();
     await expect(page).toHaveURL(/\/revisar$/);
     await expect(page.getByRole("heading", { name: "Agregar alimento" })).toBeVisible();
   });

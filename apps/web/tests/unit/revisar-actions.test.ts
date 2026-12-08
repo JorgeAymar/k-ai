@@ -3,6 +3,7 @@
  * exercised through the public saveMeal() action with every side effect mocked.
  */
 jest.mock("@/lib/session", () => ({ requireUser: jest.fn() }));
+jest.mock("@/lib/audit", () => ({ audit: jest.fn(), errorCode: jest.fn(() => "x") }));
 jest.mock("@/lib/svc", () => ({ ...jest.requireActual("@/lib/svc"), svc: jest.fn() }));
 jest.mock("@/i18n/server", () => ({ getI18n: jest.fn() }));
 jest.mock("next/navigation", () => ({ redirect: jest.fn() }));

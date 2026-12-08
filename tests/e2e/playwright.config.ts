@@ -20,7 +20,7 @@ function browserLaunch(): { channel?: string; launchOptions?: { executablePath: 
 }
 
 const browser = browserLaunch();
-const common = { ...browser, locale: "es-MX", timezoneId: "America/Mexico_City" };
+const common = { ...browser, locale: "es-CL", timezoneId: "America/Mexico_City" };
 
 export default defineConfig({
   testDir: "./specs",

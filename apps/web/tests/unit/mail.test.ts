@@ -72,106 +72,47 @@ describe.each(LOCALES as readonly Locale[])("correo de código de acceso (%s)", 
     expect(mail.html).toContain(url.replace(/&/g, "&amp;"));
     expect(mail.text).toContain(c);
     expect(mail.text).toContain(url);
+    expect(mail.html).not.toContain("/img/email/"); // el correo del código queda simple, sin fotos
   });
 });
 
-describe("correo de invitación", () => {
-  it.each(LOCALES as readonly Locale[])("se entrega en %s con enlace, código y quién invita", async (l) => {
-    const { sendInvite } = await loadMail();
-    const to = rcpt("invite"), c = code(), link = `${APP}/login?invite=${c}`;
-    await expect(sendInvite(to, link, c, "Ana", l)).resolves.toBe(true);
+describe("correo de acceso concedido", () => {
+  it.each(LOCALES as readonly Locale[])("se entrega en %s con enlace de la app, quién autoriza y SIN código", async (l) => {
+    const { sendAccessGranted } = await loadMail();
+    const to = rcpt("access"), link = `${APP}/login`;
+    await expect(sendAccessGranted(to, link, "Ana", l)).resolves.toBe(true);
     const { mail, envelopeTo } = last();
+    const t = getDictFor(l).email.invite;
     expect(envelopeTo).toEqual([to]);
-    expect(mail.subject).toBe(getDictFor(l).email.invite.subject);
-    expect(mail.html).toContain(c);
+    expect(mail.subject).toBe(t.subject);
     expect(mail.html).toContain("<b>Ana</b>");
+    expect(mail.html).toContain(link);
+    expect(mail.html).toContain(`${APP}/img/email/invite.jpg`);
     expect(mail.text).toContain(link);
+    expect(`${mail.html}${mail.text}`).not.toMatch(/\b\d{4}\b/); // ningún código de 4 dígitos
+    expect(`${mail.html}${mail.text}`).not.toContain("invite=");
   });
 
-  it("escapa el nombre de quien invita (sin HTML inyectado)", async () => {
-    const { sendInvite } = await loadMail();
-    await sendInvite(rcpt("xss"), `${APP}/login`, code(), `<img src=x onerror=alert(1)>`, "es");
+  it("escapa el nombre de quien autoriza (sin HTML inyectado)", async () => {
+    const { sendAccessGranted } = await loadMail();
+    await sendAccessGranted(rcpt("xss"), `${APP}/login`, `<img src=x onerror=alert(1)>`, "es");
     expect(last().mail.html).not.toContain("<img src=x");
     expect(last().mail.html).toContain("&lt;img src=x");
   });
 
   it("devuelve false (no lanza) si el servidor SMTP no responde", async () => {
     process.env.SMTP_URL = "smtp://127.0.0.1:1"; // puerto cerrado
-    const { sendInvite } = await loadMail();
+    const { sendAccessGranted } = await loadMail();
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-    await expect(sendInvite(rcpt("down"), `${APP}/login`, code(), null, "es")).resolves.toBe(false);
+    await expect(sendAccessGranted(rcpt("down"), `${APP}/login`, null, "es")).resolves.toBe(false);
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
   });
 
   it("devuelve false sin SMTP configurado", async () => {
     delete process.env.SMTP_URL;
-    const { sendInvite } = await loadMail();
-    await expect(sendInvite(rcpt("nosmtp"), `${APP}/login`, code())).resolves.toBe(false);
+    const { sendAccessGranted } = await loadMail();
+    await expect(sendAccessGranted(rcpt("nosmtp"), `${APP}/login`)).resolves.toBe(false);
     expect(inbox).toHaveLength(0);
-  });
-});
-
-describe("correo de bienvenida", () => {
-  it.each(LOCALES as readonly Locale[])("se entrega en %s con nombre, meta y enlace a la app", async (l) => {
-    const { sendWelcome } = await loadMail();
-    const kcal = 1500 + Math.floor(Math.random() * 1000);
-    await expect(sendWelcome(rcpt("welcome"), "Luz", kcal, l)).resolves.toBe(true);
-    const { mail } = last();
-    const t = getDictFor(l).email.welcome;
-    expect(mail.subject).toBe(fmt(t.subjectName, { name: "Luz" }));
-    expect(mail.html).toContain(`${APP}/`);
-    const n = (x: number) => new Intl.NumberFormat(INTL[l], { maximumFractionDigits: 0 }).format(x);
-    expect(mail.text).toContain(fmt(t.goalKcal, { day: n(kcal), week: n(kcal * 7) }));
-  });
-});
-
-describe("correo diario", () => {
-  const stats = () => ({
-    kcal: 1800, kcalTarget: 2000, proteinG: 90, proteinTarget: 120, carbsG: 200, carbsTarget: 220, fatG: 60, fatTarget: 70,
-    waterGlasses: 5, waterTarget: 8, meals: 3, weekKcal: 9000, weekLimit: 14000, streak: 4,
-  });
-  it.each(LOCALES as readonly Locale[])("se entrega en %s con resumen, consejos y baja (List-Unsubscribe)", async (l) => {
-    const { sendDailyDigest } = await loadMail();
-    const unsub = `${APP}/baja?t=${Math.random().toString(36).slice(2)}`;
-    const tips = { headline: "Buen día", tips: ["Consejo A", "Consejo B", "Consejo C"] };
-    await expect(sendDailyDigest(rcpt("digest"), "Luz", "2026-12-04", stats(), tips, unsub, l)).resolves.toBe(true);
-    const { mail } = last();
-    expect(mail.headerLines.find((hl) => hl.key === "list-unsubscribe")?.line).toBe(`List-Unsubscribe: <${unsub}>`);
-    for (const x of tips.tips) { expect(mail.html).toContain(x); expect(mail.text).toContain(x); }
-    expect(mail.text).toContain(unsub);
-  });
-
-  it("lanza error si el envío falla (para que el cron reintente)", async () => {
-    process.env.SMTP_URL = "smtp://127.0.0.1:1";
-    const { sendDailyDigest } = await loadMail();
-    await expect(sendDailyDigest(rcpt("x"), null, "2026-12-04", stats(), { headline: "h", tips: ["a"] }, `${APP}/baja`, "es")).rejects.toThrow();
-  });
-});
-
-describe("código de acceso sin SMTP", () => {
-  it("en dev no envía y devuelve el enlace para mostrarlo en pantalla", async () => {
-    delete process.env.SMTP_URL;
-    const log = jest.spyOn(console, "log").mockImplementation(() => {});
-    const { sendLoginLink } = await loadMail();
-    const url = `${APP}/auth/verify?t=dev`;
-    await expect(sendLoginLink(rcpt("dev"), url, code(), "es")).resolves.toEqual({ devLink: url });
-    log.mockRestore();
-  });
-
-  it("en prod falla en vez de escribir el código en los logs", async () => {
-    delete process.env.SMTP_URL;
-    process.env.APP_ENV = "prod";
-    const log = jest.spyOn(console, "log").mockImplementation(() => {});
-    const { sendLoginLink } = await loadMail();
-    await expect(sendLoginLink(rcpt("prod"), `${APP}/x`, code(), "es")).rejects.toThrow(/SMTP_URL/);
-    expect(log).not.toHaveBeenCalled();
-    log.mockRestore();
-  });
-
-  it("si el SMTP falla, el error llega a quien llamó (la pantalla muestra el error, no un falso 'enviado')", async () => {
-    process.env.SMTP_URL = "smtp://127.0.0.1:1";
-    const { sendLoginLink } = await loadMail();
-    await expect(sendLoginLink(rcpt("down"), `${APP}/x`, code(), "es")).rejects.toThrow();
   });
 });

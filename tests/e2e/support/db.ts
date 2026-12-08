@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID, scrypt as _scrypt } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { dbUrl, REAL_ADMIN_EMAIL } from "./env";
 
@@ -16,13 +16,6 @@ export function consentVersion(): string {
   return m[1]!;
 }
 
-/** Same format as apps/web/src/lib/password.ts: scrypt$N$r$p$salt$hash (base64url), N=32768 r=8 p=1, 32-byte key. */
-export function hashPassword(pw: string): Promise<string> {
-  const salt = randomBytes(16);
-  return new Promise((ok, ko) => _scrypt(pw.normalize("NFKC"), salt, 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) =>
-    e ? ko(e) : ok(`scrypt$32768$8$1$${salt.toString("base64url")}$${k.toString("base64url")}`)));
-}
-
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Local date (YYYY-MM-DD) and time (HH:MM) in the profile time zone. */
@@ -37,7 +30,7 @@ export function addDays(d: string, n: number) {
 }
 
 export type SeedUser = {
-  email: string; role?: "user" | "admin"; name?: string | null; password?: string | null;
+  email: string; role?: "user" | "admin"; name?: string | null;
   lastLogin?: boolean; consent?: boolean; profile?: boolean; locale?: string;
 };
 
@@ -48,13 +41,12 @@ function assertTestEmail(email: string) {
 export async function createUser(u: SeedUser): Promise<string> {
   assertTestEmail(u.email);
   const id = randomUUID();
-  const hash = u.password ? await hashPassword(u.password) : null;
   await db().query(
-    `insert into auth.users (id, email, name, role, status, timezone, locale, consent_version, consent_at, password_hash, password_updated_at, last_login_at, daily_email)
-     values ($1,$2,$3,$4,'active',$5,$6,$7,$8,$9,$10,$11,true)`,
+    `insert into auth.users (id, email, name, role, status, timezone, locale, consent_version, consent_at, last_login_at, daily_email)
+     values ($1,$2,$3,$4,'active',$5,$6,$7,$8,$9,true)`,
     [id, u.email, u.name ?? null, u.role ?? "user", TZ, u.locale ?? "es",
       u.consent === false ? null : consentVersion(), u.consent === false ? null : new Date(),
-      hash, hash ? new Date() : null, u.lastLogin === false ? null : new Date()],
+      u.lastLogin === false ? null : new Date()],
   );
   if (u.profile !== false) await seedProfile(id);
   return id;
@@ -137,7 +129,7 @@ export async function cleanupTestUsers(): Promise<{ users: number; invites: numb
       await c.query(`delete from auth.sessions where user_id = any($1::uuid[])`, [ids]);
       await c.query(`delete from auth.users where id = any($1::uuid[])`, [ids]);
     }
-    // Tokens and invites addressed to test e-mails (also those whose user never got created).
+    // Tokens (and legacy invites, a table no longer written by the app) addressed to test e-mails (also those whose user never got created).
     await c.query(`delete from auth.login_tokens where email like 'e2e-%@example.test'`);
     invites += (await c.query(`delete from auth.invites where email like 'e2e-%@example.test' or note like 'e2e-%'`)).rowCount ?? 0;
     await c.query("commit");

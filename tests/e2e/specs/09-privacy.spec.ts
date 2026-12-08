@@ -55,6 +55,7 @@ test.describe("Perfil → Privacidad y datos", () => {
     await expect(page.getByRole("button", { name: "Cerrar las demás sesiones" })).toHaveCount(0);
     expect(await sessionsOf(me.id)).toBe(1);
     await page.getByRole("button", { name: "Cerrar sesión en todos los dispositivos" }).click();
+    await page.getByRole("button", { name: "Cerrar todas las sesiones" }).click();
     await expect(page).toHaveURL(/\/login$/);
     expect(await sessionsOf(run.users.privacy.id)).toBe(0);
   });
@@ -64,9 +65,9 @@ test.describe("Perfil → Privacidad y datos", () => {
     await seedMeal(me.id, { date: nowIn().date, title: "E2E del deleter" });
     await page.goto("/perfil/privacidad");
     await page.getByRole("button", { name: "Eliminar mi cuenta y todos mis datos" }).click();
-    await expect(page.getByText("Eliminar cuenta")).toBeVisible();
+    await expect(page.getByText("Eliminar cuenta").first()).toBeVisible();
     const input = page.getByPlaceholder("ELIMINAR");
-    const del = page.getByRole("button", { name: "Eliminar", exact: true });
+    const del = page.getByRole("button", { name: "Eliminar cuenta", exact: true });
     await expect(del).toBeDisabled();
     await input.fill("BORRAR");
     await expect(del).toBeDisabled();
