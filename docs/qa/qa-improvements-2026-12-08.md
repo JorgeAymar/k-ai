@@ -1,6 +1,6 @@
-# K-AI: mejoras de calidad (8 de diciembre de 2026)
+# Mejoras de calidad (8 de diciembre de 2026)
 
-**Estado:** producción se desplegó sin caída de servicio (azul/verde) el 8 de diciembre de 2026, con las migraciones 0011 a 0014 y 3 personas autorizadas creadas. El **segundo despliegue está pendiente**. Falta el número final de la suite de punta a punta y las capturas del rediseño (marcados **PENDIENTE**).
+**Estado:** producción se desplegó sin caída de servicio (azul/verde) el 8 de diciembre de 2026, con un segundo despliegue el mismo día (15:56 y 17:08, hora de Chile), migraciones 0011 a 0015 aplicadas y 4 usuarios (administración y 3 personas autorizadas). Las notificaciones push siguen sin configurar (faltan claves VAPID) y el chat con la nutricionista está construido pero apagado.
 
 ## 1. Resumen ejecutivo
 
@@ -10,16 +10,16 @@
 | Usabilidad: flujos | 16 | 14 | 2 parciales |
 | Usabilidad: consistencia y textos | 25 | 23 | 1 parcial, 1 no aplica |
 | Accesibilidad | 19 | 19 | Probar con lector de pantalla y teléfono real |
-| Diseño visual (referencias de Stitch y criterio propio) | 22 | 0 al cerrar la revisión | Rediseño en curso (**PENDIENTE**) |
+| Diseño visual (referencias de Stitch y criterio propio) | 22 | Rediseño aplicado (ver sección 6) | Verificar en teléfono real |
 
 **Lo que hay que saber**
 
-1. **Producción ya tiene el primer despliegue del 8 de diciembre; las correcciones posteriores esperan el segundo.** Confirmar qué correcciones de seguridad entraron en el primero antes de dar por cerrada la vulnerabilidad **crítica** del control de intentos.
+1. **Producción ya tiene los dos despliegues del 8 de diciembre.** Los detalles de seguridad están en los informes privados (ver informes privados).
 2. **Quedan dos riesgos altos sin resolver**, ambos sobre la robustez del acceso por correo. Requieren una decisión de producto.
 3. **Hay que verificar una afirmación de la política de privacidad** sobre dónde se procesa la IA: debe coincidir con la configuración real de producción.
-4. **La suite de punta a punta del código actual no está cerrada.** Últimas corridas completas 131/131; una posterior dio 93 aprobadas y 4 fallidas por cambios de formato, en reparación.
+4. **La suite de punta a punta quedó en 131 aprobadas y 11 omitidas, con 1 fallo intermitente que pasó al ejecutarla sola.** Una corrida acotada posterior dio 37 aprobadas y 0 fallidas.
 
-**Siguiente paso recomendado:** terminar el rediseño, ejecutar todas las pruebas, decidir los puntos de la sección 5 y desplegar.
+**Siguiente paso recomendado:** decidir los puntos de la sección 5, configurar las claves VAPID y probar con teléfono y lector de pantalla reales.
 
 ## 2. Seguridad
 
@@ -100,7 +100,7 @@ Las correcciones de flujos y textos se verificaron con tipos y pruebas unitarias
 | 5 | Login y registro inicial más compactos |
 | 6 | Escala común de letra, radios y espacios |
 
-Perfil fue la pantalla más coherente. **Estado del rediseño: PENDIENTE.**
+Perfil fue la pantalla más coherente. **Estado del rediseño: aplicado**; las capturas posteriores están en la sección 6.
 
 ## 5. Corregido frente a pendiente de decisión
 
@@ -110,7 +110,7 @@ Perfil fue la pantalla más coherente. **Estado del rediseño: PENDIENTE.**
 
 | # | Decisión | Por qué importa |
 |---|---|---|
-| 1 | Cuándo desplegar | Cierra en producción la vulnerabilidad crítica |
+| 1 | Nuevas fases de despliegue (los dos del 8 de diciembre ya se hicieron) | Detalles en los informes privados |
 | 2 | Cómo reforzar el acceso por correo y su bloqueo | Dos riesgos altos |
 | 3 | Confirmar el texto de privacidad sobre la IA y el bloqueo de cuenta; decidir si se sube la versión de la política (obliga a aceptarla de nuevo) | Cumplimiento y confianza |
 | 4 | Borrar los datos antiguos de contraseñas | Reduce el impacto de una filtración |
@@ -126,16 +126,18 @@ Capturas del entorno local con datos de demostración (la insignia "DEV" es del 
 
 | Pantalla | Antes | Después |
 |---|---|---|
-| Login | <img src="redesign/before/login.png" width="220" alt="Login antes"> | PENDIENTE |
-| Registro inicial | <img src="redesign/before/onboarding.png" width="220" alt="Registro inicial antes"> | PENDIENTE |
-| Hoy | <img src="redesign/before/hoy.png" width="220" alt="Hoy antes"> | PENDIENTE |
-| Escanear | <img src="redesign/before/escanear.png" width="220" alt="Escanear antes"> | PENDIENTE |
-| Revisar | <img src="redesign/before/revisar.png" width="220" alt="Revisar antes"> | PENDIENTE |
-| Comida sin foto | <img src="redesign/before/comida-sin-foto.png" width="220" alt="Comida sin foto antes"> | PENDIENTE |
-| Comida con foto | <img src="redesign/before/comida-foto.png" width="220" alt="Comida con foto antes"> | PENDIENTE |
-| Diario | <img src="redesign/before/diario.png" width="220" alt="Diario antes"> | PENDIENTE |
-| Progreso | <img src="redesign/before/progreso.png" width="220" alt="Progreso antes"> | PENDIENTE |
-| Perfil | <img src="redesign/before/perfil.png" width="220" alt="Perfil antes"> | PENDIENTE |
+| Login | <img src="redesign/before/login.png" width="220" alt="Login antes"> | <img src="redesign/after/login.png" width="220" alt="Login después"> |
+| Registro inicial | <img src="redesign/before/onboarding.png" width="220" alt="Registro inicial antes"> | <img src="redesign/after/onboarding.png" width="220" alt="Registro inicial después"> |
+| Hoy | <img src="redesign/before/hoy.png" width="220" alt="Hoy antes"> | <img src="redesign/after/hoy.png" width="220" alt="Hoy después"> |
+| Escanear | <img src="redesign/before/escanear.png" width="220" alt="Escanear antes"> | <img src="redesign/after/escanear.png" width="220" alt="Escanear después"> |
+| Revisar | <img src="redesign/before/revisar.png" width="220" alt="Revisar antes"> | <img src="redesign/after/revisar.png" width="220" alt="Revisar después"> |
+| Comida sin foto | <img src="redesign/before/comida-sin-foto.png" width="220" alt="Comida sin foto antes"> | <img src="redesign/after/comida-sin-foto.png" width="220" alt="Comida sin foto después"> |
+| Comida con foto | <img src="redesign/before/comida-foto.png" width="220" alt="Comida con foto antes"> | <img src="redesign/after/comida-foto.png" width="220" alt="Comida con foto después"> |
+| Diario | <img src="redesign/before/diario.png" width="220" alt="Diario antes"> | <img src="redesign/after/diario.png" width="220" alt="Diario después"> |
+| Progreso | <img src="redesign/before/progreso.png" width="220" alt="Progreso antes"> | <img src="redesign/after/progreso.png" width="220" alt="Progreso después"> |
+| Perfil | <img src="redesign/before/perfil.png" width="220" alt="Perfil antes"> | <img src="redesign/after/perfil.png" width="220" alt="Perfil después"> |
+
+Archivos de evidencia (antes y después, en `docs/qa/redesign/before` y `docs/qa/redesign/after`): `login.png`, `onboarding.png`, `onboarding-paso.png`, `hoy.png`, `escanear.png`, `revisar.png`, `comida-sin-foto.png`, `comida-foto.png`, `diario.png`, `progreso.png`, `perfil.png`. Rutas: `redesign/before/<nombre>` y `redesign/after/<nombre>`.
 
 Otra evidencia:
 
@@ -148,12 +150,15 @@ Otra evidencia:
 
 | Prueba | Resultado |
 |---|---|
-| Revisión de tipos | PENDIENTE |
-| Unitarias de la web (Jest) | 393 aprobadas |
-| Envío de correos | PENDIENTE |
-| Pruebas de los servicios | Visión 29 aprobadas; nutrición 6 aprobadas |
-| Funcionales de punta a punta, móvil (Playwright) | Últimas corridas completas 131/131; una posterior 93 aprobadas y 4 fallidas por formato, en reparación. **PENDIENTE: se completa al cerrar la suite** |
-| Tablet y escritorio | PENDIENTE |
+| Revisión de tipos | no medido en esta actualización |
+| Unitarias de la web (Jest) | 19 suites, 420 aprobadas |
+| Envío de correos | no medido en esta actualización |
+| Pruebas de los servicios | Visión (Vitest) 75 aprobadas; nutrición 6 aprobadas |
+| Funcionales de punta a punta, móvil (Playwright) | 131 aprobadas y 11 omitidas, 1 fallo intermitente (CSV de 17-system-gaps) que pasó solo; corrida acotada de las especificaciones 02, 03, 11, 13, 17, 19 y 20: 37 aprobadas, 0 fallidas |
+| Tablet y escritorio | no medido |
+| Auditoría de usabilidad en vivo | axe 0 violaciones en 17 pantallas; 17 hallazgos (F1 a F17), con F12 y F15 pendientes y F6 por verificar |
+| Base de datos | índice único `targets(user_id, from_date)` y 2 índices (migración 0014); permisos corregidos (0013); tipo «Once» (0015); columnas sin uso informadas, no eliminadas |
+| Código muerto y redundancias | informes hechos; quitar el Diario recomendado y diferido |
 
 Detalle completo, causas raíz y resumen por pantalla en `functional-test-execution-2026-12-08.md`. Entre los hallazgos: la exportación de datos habría fallado en producción por un permiso faltante (corregido con la migración 0013).
 
@@ -173,7 +178,7 @@ La conclusión de entonces ("lista para desplegar") **ya no vale**: después se 
 
 En `docs/qa/`:
 
-- Seguridad: `seguridad-auth-2026-12-08.md`, `seguridad-config-2026-12-08.md`, `seguridad-revision2-2026-12-08.md`, `2026-12/auditoria-tecnica.md`
+- Seguridad (informes privados, no publicados): `seguridad-auth-2026-12-08`, `seguridad-config-2026-12-08`, `seguridad-revision2-2026-12-08`, `auditoria-tecnica`
 - Experiencia: `usabilidad-2026-12-08.md`, `consistencia-2026-12-08.md`, `accesibilidad-2026-12-08.md`, `diseno-stitch-2026-12-08.md`
 - Ejecución funcional final: `functional-test-execution-2026-12-08.md`
 - Pruebas anteriores: `test-execution-2026-12-05.md`, `informe-ejecutivo-qa.md`, `unit-tests-report.md`, `e2e-report.md`

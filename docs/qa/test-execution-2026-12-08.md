@@ -64,7 +64,7 @@ El reporte HTML de Playwright está en `tests/e2e/playwright-report` (generado c
 
 ## 4. Hallazgos de base de datos
 
-**PENDIENTE.** El informe `docs/qa/db-auditoria-2026-12-08.md` aún no existe. Lo único verificado en esta ejecución es el error de permisos de la sección 3 (c).
+Ver `db-auditoria-2026-12-08.md`: índice único `targets(user_id, from_date)` y 2 índices (migración 0014); permisos corregidos con la migración 0013 (error real hallado por la prueba de exportación).
 
 ## 5. Usabilidad y accesibilidad
 
@@ -73,7 +73,7 @@ El reporte HTML de Playwright está en `tests/e2e/playwright-report` (generado c
 
 ## 6. Valores fijos en el código (hardcoded) y PWA
 
-**PENDIENTE.** El informe `docs/qa/hardcoded-pwa-2026-12-08.md` aún no existe.
+Ver `hardcoded-pwa-2026-12-08.md`.
 
 ## 7. Alcance y límites
 
@@ -87,3 +87,7 @@ Esta ejecución **no** cubre:
 - **Producción:** todo se ejecutó en local. Nada se desplegó.
 
 **Datos de prueba:** cuentas `e2e-*@example.test`, creadas y eliminadas en cada corrida; no se usan cuentas reales.
+
+## Actualización final
+
+Estado al 8 de diciembre de 2026. Desde esta ejecución se añadieron: tipo de comida «Once» (migración 0015), límites diarios de fotos (10 y 20), código de respaldo de acceso, chat con la nutricionista construido pero apagado (`CHAT_ENABLED=false`), botón «Guardar», chips ×2, formatos es-CL y el informe de redundancias (quitar el Diario, diferido). Cifras finales: Jest web 19 suites y 420 aprobadas; Vitest de visión 75; nutrición 6; Playwright móvil 131 aprobadas y 11 omitidas, con 1 fallo intermitente (CSV de 17-system-gaps) que pasó solo. Detalle en `functional-test-execution-2026-12-08.md`.
