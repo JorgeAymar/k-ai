@@ -48,7 +48,7 @@ test.describe("Páginas públicas y control de acceso", () => {
     await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
   });
 
-  for (const path of ["/", "/diario", "/progreso", "/perfil", "/perfil/privacidad", "/escanear", "/revisar", "/admin", "/bienvenida", "/crear-clave", "/comida/00000000-0000-4000-8000-000000000000"]) {
+  for (const path of ["/", "/progreso", "/perfil", "/perfil/privacidad", "/escanear", "/revisar", "/admin", "/bienvenida", "/crear-clave", "/comida/00000000-0000-4000-8000-000000000000"]) {
     test(`la ruta protegida ${path} sin sesión redirige a /login`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login$/);

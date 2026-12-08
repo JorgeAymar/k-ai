@@ -161,7 +161,7 @@ test.describe("Onboarding: abandono (E2E-013)", () => {
     await fillBody(page);
     await page.goto("/"); // la persona sale del asistente
     await expect(page).toHaveURL(/\/bienvenida$/);
-    await page.goto("/diario");
+    await page.goto("/perfil");
     await expect(page).toHaveURL(/\/bienvenida$/);
     const { rows } = await db().query("select count(*)::int n from profile.profiles where user_id=$1", [u.id]);
     expect(rows[0].n).toBe(0);

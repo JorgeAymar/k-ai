@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { VisionItem, VisionResult } from "@kai/contracts";
-import { VISION_MODEL_NAME, OLLAMA_API_KEY as API_KEY, OLLAMA_KEEP_ALIVE, OLLAMA_URL as OLLAMA, TEXT_TIMEOUT_MS, FALLBACK_MODEL_NAME, TEXT_MODEL_LOCAL, TIPS_MODEL, ALLOW_CLOUD_MODELS, isCloud, VISION_TIMEOUT_MS } from "./config";
+import { VISION_MODEL_NAME, OLLAMA_API_KEY as API_KEY, OLLAMA_KEEP_ALIVE, OLLAMA_URL as OLLAMA, TEXT_TIMEOUT_MS, FALLBACK_MODEL_NAME, TEXT_MODEL_LOCAL, TIPS_MODEL, CHAT_MODEL, CHAT_ENABLED, ALLOW_CLOUD_MODELS, isCloud, VISION_TIMEOUT_MS } from "./config";
 import { parseModelJson } from "./model-json";
 
 export const VISION_MODEL = VISION_MODEL_NAME;
@@ -10,7 +10,7 @@ export const FALLBACK_MODEL = FALLBACK_MODEL_NAME;
 // Un modelo cloud envía las fotos al proveedor del modelo: solo se permite si se activa explícitamente
 // (y la política de privacidad lo declara).
 if (!ALLOW_CLOUD_MODELS) {
-  for (const m of [VISION_MODEL, TIPS_MODEL, TEXT_MODEL_LOCAL ?? "", FALLBACK_MODEL ?? ""]) if (isCloud(m)) {
+  for (const m of [VISION_MODEL, TIPS_MODEL, ...(CHAT_ENABLED ? [CHAT_MODEL] : []), TEXT_MODEL_LOCAL ?? "", FALLBACK_MODEL ?? ""]) if (isCloud(m)) {
     throw new Error(`${m} es un modelo cloud: enviaría datos fuera del servidor. Usa un modelo local o define ALLOW_CLOUD_MODELS=true.`);
   }
 }

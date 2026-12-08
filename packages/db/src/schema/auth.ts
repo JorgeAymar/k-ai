@@ -104,6 +104,44 @@ export const loginTokens = auth.table("login_tokens", {
 }, (t) => [index("login_tokens_email_created_idx").on(t.email, t.createdAt), index("login_tokens_created_idx").on(t.createdAt)]);
 
 /**
+ * Códigos incorrectos por (correo, IP): una fila por fallo. Permite bloquear a quien falla desde una IP sin
+ * bloquear a la persona legítima desde otra. ip_hash = sha256 de la IP (no se guarda la IP en claro). Se purga a los 2 días.
+ */
+export const loginFailures = auth.table("login_failures", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  email: text("email").notNull(),
+  ipHash: text("ip_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("login_failures_email_ip_created_idx").on(t.email, t.ipHash, t.createdAt), index("login_failures_created_idx").on(t.createdAt)]);
+
+/**
+ * Historial del asistente nutricionista (solo si CHAT_HISTORY_ENABLED y CHAT_ENABLED): conversaciones y mensajes de texto
+ * (nunca la imagen; had_photo solo marca que hubo foto). sources = enlaces de búsqueda web (título + url). Se borran con la cuenta.
+ */
+export const chatConversations = auth.table("chat_conversations", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  messageCount: integer("message_count").notNull().default(0),
+}, (t) => [index("chat_conversations_user_updated_idx").on(t.userId, t.updatedAt.desc())]);
+
+export const chatMessages = auth.table("chat_messages", {
+  id: uuid("id").primaryKey().$defaultFn(() => uuidv7()),
+  conversationId: uuid("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  hadPhoto: boolean("had_photo").notNull().default(false),
+  sources: jsonb("sources").$type<{ title: string; url: string }[]>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("chat_messages_conversation_created_idx").on(t.conversationId, t.createdAt),
+  check("chat_messages_role_chk", sql`${t.role} in ('user', 'assistant')`),
+]);
+
+/**
  * Suscripciones Web Push (una por navegador/dispositivo). endpoint, p256dh y auth son credenciales de envío:
  * nunca se registran ni se exportan fuera de la cuenta. Se borran al desactivar, al expirar (404/410) y con la cuenta.
  */

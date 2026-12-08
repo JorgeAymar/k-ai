@@ -5,6 +5,7 @@ import type { Page, Route } from "@playwright/test";
 
 /**
  * Asistente nutricionista (/chat) con /api/chat simulado (page.route): sin IA real.
+ * El historial también se simula (/api/chat/conversations), así no depende de la migración 0018; requiere CHAT_HISTORY_ENABLED distinto de false.
  * El asistente está APAGADO por defecto: esta spec solo corre con E2E_CHAT=1 y la app levantada con CHAT_ENABLED=true.
  */
 test.skip(process.env.E2E_CHAT !== "1", "Asistente apagado: define E2E_CHAT=1 (y CHAT_ENABLED=true en la app)");
@@ -62,7 +63,7 @@ test.describe("Asistente nutricionista", () => {
     await page.goto("/chat");
     await input(page).fill("hola");
     await send(page).click();
-    await expect(page.getByRole("alert")).toContainText("No pudimos responder");
+    await expect(page.getByRole("alert").filter({ hasText: "No pudimos responder" })).toBeVisible();
     await page.getByRole("button", { name: "Reintentar" }).click();
     await expect(page.getByRole("log")).toContainText("250–300 kcal");
   });
@@ -73,7 +74,7 @@ test.describe("Asistente nutricionista", () => {
     await input(page).fill("hola");
     await send(page).click();
     await expect(page.getByRole("log")).toContainText("Respuesta parcial");
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "No pudimos responder" })).toBeVisible();
   });
 
   test("tope diario: tarjeta de límite, campo deshabilitado y 'Ir a Hoy'", async ({ page, allowConsole, allowRequests }) => {
@@ -149,13 +150,54 @@ test.describe("Asistente nutricionista", () => {
     await page.getByRole("button", { name: "Dictar por voz" }).click();
     await expect(input(page)).toHaveValue("qué ceno hoy");
     await page.evaluate(() => { (window as unknown as { __mode: string }).__mode = "denied"; });
-    await page.getByRole("button", { name: /Dictar por voz|Detener dictado/ }).first().click();
-    await expect(page.getByRole("alert")).toContainText("No hay permiso para usar el micrófono");
+    const voice = page.getByRole("dialog", { name: "Transcripción en vivo" });
+    await voice.getByRole("button", { name: "Listo" }).click();
+    await expect(input(page)).toHaveValue("qué ceno hoy");
+    await page.getByRole("button", { name: /Dictar por voz|Detener dictado/ }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "No hay permiso para usar el micrófono" })).toBeVisible();
+    await expect(voice).toHaveCount(0);
   });
 
   test("a 320 px no hay desplazamiento horizontal", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/chat");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("historial: abrir, continuar con su conversationId, borrar con confirmación y estado vacío", async ({ page }) => {
+    const id = "0190a000-0000-7000-8000-000000000001";
+    let items = [{ id, title: "Pan de pascua", updatedAt: new Date().toISOString(), messageCount: 2 }];
+    const bodies: { conversationId?: string }[] = [];
+    await page.route("**/api/chat/conversations**", (r) => {
+      const url = new URL(r.request().url());
+      if (r.request().method() === "DELETE") { items = []; return r.fulfill({ json: { ok: true } }); }
+      if (url.pathname.endsWith(id)) return r.fulfill({ json: { id, messages: [
+        { id: "m1", role: "user", content: "¿Y esta foto?", hadPhoto: true },
+        { id: "m2", role: "assistant", content: "Son **250 kcal**.", sources: [{ title: "Fuente", url: "https://example.com/a" }] },
+      ] } });
+      return r.fulfill({ json: { items, hasMore: false, page: 1 } });
+    });
+    await page.route("**/api/chat", (r) => { bodies.push(r.request().postDataJSON()); return stream(r, [{ t: "conversation", id }, ...REPLY]); });
+    await page.goto("/chat");
+    const open = page.getByRole("button", { name: "Historial", exact: true });
+    await open.click();
+    const sheet = page.getByRole("dialog", { name: "Historial de conversaciones" });
+    await sheet.getByRole("button", { name: /^Pan de pascua/ }).click();
+    const log = page.getByRole("log");
+    await expect(log).toContainText("con foto");
+    await expect(log.locator("strong")).toHaveText("250 kcal");
+    await expect(log.getByRole("link", { name: "Fuente" })).toHaveAttribute("href", "https://example.com/a");
+    await input(page).fill("¿Y con palta?");
+    await send(page).click();
+    await expect.poll(() => bodies[0]?.conversationId).toBe(id);
+    await open.click();
+    await sheet.getByRole("button", { name: "Borrar conversación: Pan de pascua" }).click();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Borrar conversación: Pan de pascua" }).click();
+    await sheet.getByRole("alertdialog").getByRole("button", { name: "Borrar", exact: true }).click();
+    await expect(sheet).toContainText("Aún no tienes conversaciones guardadas.");
+    await page.keyboard.press("Escape");
+    await expect(open).toBeFocused();
   });
 });

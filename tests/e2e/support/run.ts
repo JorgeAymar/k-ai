@@ -5,7 +5,7 @@ import { E2E_DIR } from "./env";
 /** Accounts seeded by globalSetup. Keys are stable; e-mails carry the run id. */
 export const USER_KEYS = [
   "admin",    // test admin (role admin): /admin, authorized people
-  "user",     // main flows: Hoy, scan, review, diary, meal detail, progress
+  "user",     // main flows: Hoy, scan, review, meal detail, progress
   "prof",     // /perfil: name, avatar, language, daily e-mail
   "privacy",  // /perfil/privacidad: retention, sessions, export
   "deleter",  // delete own account

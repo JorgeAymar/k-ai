@@ -1,39 +1,44 @@
 import { test, expect, db, nowIn } from "../fixtures";
 import { addDays, seedMeal } from "../support/db";
 
-test.describe("Diario y detalle de comida", () => {
-  test("@smoke /diario lista las comidas por día con totales diarios", async ({ page, loginAs, run }, testInfo) => {
+test.describe("Detalle de comida", () => {
+  test("@smoke /diario redirige a Hoy (/)", async ({ page, loginAs }) => {
     await loginAs("user");
-    const title = `E2E almuerzo de ayer ${testInfo.project.name}`;
-    await seedMeal(run.users.user.id, { date: addDays(nowIn().date, -1), time: "14:00", title, kcal: 500 });
     await page.goto("/diario");
-    await expect(page.getByRole("heading", { name: "Diario" })).toBeVisible();
-    const main = page.getByRole("main");
-    await expect(main.getByRole("link", { name: "Hoy", exact: true })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Ayer", exact: true })).toBeVisible();
-    const yesterday = main.locator("section").filter({ has: page.getByRole("link", { name: "Ayer", exact: true }) });
-    await expect(yesterday.getByText(title)).toBeVisible();
-    await expect(yesterday).toContainText("/ 1.800 kcal");
-    await yesterday.getByRole("link", { name: "Ayer", exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`\\?d=${addDays(nowIn().date, -1)}$`));
-  });
-
-  test("/diario estado vacío para un usuario sin comidas", async ({ page, loginAs }) => {
-    await loginAs("prof");
-    await page.goto("/diario");
-    await expect(page.getByText("Aún no hay comidas registradas")).toBeVisible();
-    await page.getByRole("link", { name: "Registrar comida" }).click();
-    await expect(page).toHaveURL(/\/escanear$/);
-  });
-
-  test("/diario?antes= pagina hacia días anteriores e ignora valores basura", async ({ page, loginAs, run }) => {
-    await loginAs("user");
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+    await expect(page.getByRole("heading", { name: "Diario" })).toHaveCount(0);
     await page.goto(`/diario?antes=${addDays(nowIn().date, -7)}`);
-    await expect(page.getByText("E2E comida semana pasada")).toBeVisible();
-    await expect(page.getByText("E2E desayuno sembrado")).toHaveCount(0);
-    await page.goto("/diario?antes=xx");
-    await expect(page.getByText("E2E desayuno sembrado")).toBeVisible();
-    void run;
+    await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/); // Next conserva el query string en el redirect
+    await expect(page.getByRole("navigation").last().getByRole("link", { name: "Diario" })).toHaveCount(0);
+  });
+
+  test("la tira semanal de Hoy muestra las kcal de cada día sembrado (tabular, es-CL)", async ({ page, loginAs, run }) => {
+    await loginAs("user");
+    const today = nowIn().date;
+    const yesterday = addDays(today, -1);
+    const id = await seedMeal(run.users.user.id, { date: yesterday, time: "14:00", title: "E2E kcal tira", kcal: 1250 });
+    try {
+      await page.goto("/");
+      const week = page.getByRole("navigation", { name: "Semana" });
+      // el usuario es compartido: otros specs agregan comidas hoy, así que el total exacto sale de la base
+      const totalOf = async (date: string) => (await db().query(
+        `select round(sum(i.kcal))::int kcal from meal_log.meal_items i join meal_log.meals m on m.id=i.meal_id where m.user_id=$1 and m.local_date=$2`,
+        [run.users.user.id, date])).rows[0] as { kcal: number };
+      const esCL = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+      const sum = await totalOf(today);
+      expect(sum.kcal).toBeGreaterThanOrEqual(350); // desayuno sembrado de hoy
+      const todayKcal = String(sum.kcal).replace(/\B(?=(\d{3})+$)/g, ".");
+      await expect(week.locator(".tabular").filter({ hasText: new RegExp(`^${todayKcal.replace(".", "\\.")}$`) })).toBeVisible();
+      // ayer solo cae en la misma semana si hoy no es lunes
+      if (new Date(`${today}T12:00:00Z`).getUTCDay() !== 1) {
+        const y = (await totalOf(yesterday)).kcal; // 1250 sembradas más lo que haya dejado otro spec
+        expect(y).toBeGreaterThanOrEqual(1250);
+        await expect(week).toContainText(esCL(y)); // separador de miles es-CL, no coma
+        await expect(week).not.toContainText(esCL(y).replace(".", ","));
+      }
+    } finally {
+      await db().query("delete from meal_log.meals where id=$1", [id]);
+    }
   });
 
   test("/comida/[id]: editar título, tipo, fecha y hora con validaciones", async ({ page, loginAs, run }) => {
@@ -72,8 +77,7 @@ test.describe("Diario y detalle de comida", () => {
     await time.fill("20:45");
     await page.locator("select").selectOption("dinner");
     await save.click();
-    await expect(page).toHaveURL(/\/diario$/, { timeout: 30_000 });
-    await expect(page.getByText("E2E editada")).toBeVisible();
+    await expect(page).toHaveURL(/localhost:\d+\/(\?d=\d{4}-\d{2}-\d{2})?$/, { timeout: 30_000 });
     const { rows } = await db().query(
       `select title, type, local_date::text d, to_char(eaten_at at time zone 'America/Mexico_City','HH24:MI') t from meal_log.meals where id=$1`, [id]);
     expect(rows[0]).toEqual({ title: "E2E editada", type: "dinner", d: yesterday, t: "20:45" });
@@ -89,7 +93,7 @@ test.describe("Diario y detalle de comida", () => {
     await expect(page.getByText("¿Eliminar esta comida?")).toHaveCount(0);
     await page.getByRole("button", { name: "Eliminar comida" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar comida" }).click();
-    await expect(page).toHaveURL(/\/diario$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/localhost:\d+\/(\?d=\d{4}-\d{2}-\d{2})?$/, { timeout: 30_000 });
     const { rows } = await db().query("select count(*)::int n from meal_log.meals where id=$1", [id]);
     expect(rows[0].n).toBe(0);
   });
@@ -105,10 +109,10 @@ test.describe("Diario y detalle de comida", () => {
 
   test("/comida/[id]: botón Atrás", async ({ page, loginAs }) => {
     await loginAs("user");
-    await page.goto("/diario");
+    await page.goto("/");
     await page.getByRole("link", { name: /E2E desayuno sembrado/ }).click();
     await expect(page).toHaveURL(/\/comida\//);
     await page.getByRole("button", { name: "Atrás" }).click();
-    await expect(page).toHaveURL(/\/diario$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 });

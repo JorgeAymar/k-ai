@@ -11,7 +11,7 @@ const itemCards = (p: Page) => p.locator("section").filter({ has: p.getByRole("h
 
 /** Puts a review draft in sessionStorage (what /escanear does after the AI answers) and opens /revisar. */
 async function openDraft(page: Page, draft: object) {
-  await page.goto("/diario");
+  await page.goto("/");
   await page.evaluate((d) => sessionStorage.setItem("kai_draft", JSON.stringify(d)), draft);
   await page.goto("/revisar");
 }
@@ -35,7 +35,7 @@ test.describe("Escanear + Revisar", () => {
   });
 
   test("/revisar sin borrador vuelve a Hoy", async ({ page }) => {
-    await page.goto("/diario");
+    await page.goto("/");
     await page.evaluate(() => sessionStorage.clear());
     await page.goto("/revisar");
     await expect(page).toHaveURL(/localhost:\d+\/$/);
@@ -285,6 +285,6 @@ test.describe("Escanear + Revisar", () => {
   test("el botón 'Atrás' de la revisión vuelve a la pantalla anterior", async ({ page }) => {
     await openDraft(page, { items: [egg], source: "search" });
     await page.getByRole("button", { name: "Atrás" }).click();
-    await expect(page).toHaveURL(/\/diario$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 });

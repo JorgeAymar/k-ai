@@ -86,13 +86,13 @@ Si la retención de fotos del usuario es `none`, la foto se elimina del almacena
 
 Si el guardado automático falla, `meal_id` queda sin definir. La pantalla de revisión igual puede guardar la comida como una nueva.
 
-Así, **no se pierde nada si el usuario cierra la app u omite la revisión**: la comida ya está en el diario.
+Así, **no se pierde nada si el usuario cierra la app u omite la revisión**: la comida ya está en tu registro.
 
 ### 5. Revisión (`apps/web/src/app/(app)/revisar/page.tsx`, `actions.ts`)
 
 El borrador (`kai_draft` en `sessionStorage`: `meal_id`, `photo_key`, vista previa, ítems, origen, notas) alimenta la pantalla de revisión:
 
-- Cuando hay un `meal_id`, un aviso dice "Ya quedó registrada en tu diario...".
+- Cuando hay un `meal_id`, un aviso dice "Ya quedó registrada en tu registro...".
 - La persona puede editar el título, el tipo de comida, la fecha y la hora (en la zona horaria del perfil; no se permiten horas futuras), los gramos de cada ítem (+/-) y la porción consumida (toda, ¾, ½, ¼), quitar ítems o agregar ingredientes mediante el buscador de alimentos.
 - Una **verificación del presupuesto** (desde `/api/budget?date=`) avisa cuando la comida haría que la persona supere el máximo diario o el máximo semanal, o cuando se acerca al diario (≥ 90 %).
 - **"Guardar cambios"** (`saveMeal`): el servidor valida la hora y la consistencia física (ver [api.md](api.md#server-actions)), y luego:
@@ -102,7 +102,7 @@ El borrador (`kai_draft` en `sessionStorage`: `meal_id`, `photo_key`, vista prev
 - **"Descartar esta comida"** (tocar dos veces para confirmar; `discardMeal`) elimina la comida guardada automáticamente y su foto.
 - La flecha de regreso solo sale de la pantalla. La comida guardada automáticamente se mantiene.
 
-Las comidas guardadas se pueden editar después en el Diario (`/comida/[id]`: fecha, hora, tipo y título mediante `PATCH`), corregir los alimentos (ver el siguiente apartado) o eliminar (la foto también se elimina).
+Las comidas guardadas se pueden editar después desde Hoy (`/comida/[id]`: fecha, hora, tipo y título mediante `PATCH`), corregir los alimentos (ver el siguiente apartado) o eliminar (la foto también se elimina).
 
 ### 6. Editar los alimentos de una comida guardada
 
@@ -127,7 +127,7 @@ Sea cual sea el ajuste:
 
 - Si el análisis de una foto falla, la foto se borra de inmediato.
 
-- Eliminar una comida (en el Diario, o al descartarla en la revisión) elimina su foto.
+- Eliminar una comida (desde Hoy, o al descartarla en la revisión) elimina su foto.
 - Eliminar la cuenta elimina todo lo que está bajo `u/{userId}/`.
 - Las fotos se sirven solo a su dueño, a través de `/api/photo` → `/v1/photo` (verificación de prefijo).
 

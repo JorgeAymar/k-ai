@@ -19,7 +19,7 @@ export type AuditOpts = { outcome?: Outcome; source?: "web" | "cron" | "system";
 const META_KEYS = new Set([
   "method", "reason", "status", "service", "path", "model", "latencyMs", "items", "count", "sent", "skipped", "failed",
   "candidates", "users", "cleared", "deleted", "sessions", "loginTokens", "audit", "id", "mealId", "value", "locale",
-  "timezone", "via", "error", "digest", "route", "source", "photo", "purpose", "rows",
+  "timezone", "via", "error", "digest", "route", "source", "photo", "purpose", "rows", "tool",
 ]);
 
 export function cleanMeta(meta?: Meta): Record<string, string | number | boolean> | null {

@@ -132,11 +132,11 @@ test.describe("Hoy (/)", () => {
   test("@smoke la navegación inferior llega a cada sección", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation").last();
+    await expect(nav.getByRole("link")).toHaveCount(4); // Hoy, Progreso, Registrar, Perfil
+    await expect(nav.getByRole("link", { name: "Diario" })).toHaveCount(0);
     await nav.getByRole("link", { name: "Progreso" }).click();
     await expect(page).toHaveURL(/\/progreso$/);
     await expect(page.getByRole("heading", { name: "Progreso" })).toBeVisible();
-    await page.getByRole("navigation").last().getByRole("link", { name: "Diario" }).click();
-    await expect(page).toHaveURL(/\/diario$/);
     await page.getByRole("navigation").last().getByRole("link", { name: "Perfil" }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await page.getByRole("navigation").last().getByRole("link", { name: "Hoy" }).click();
@@ -147,14 +147,12 @@ test.describe("Hoy (/)", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("el avatar del encabezado abre Perfil; 'Agregar alimento' abre la búsqueda de alimentos", async ({ page }) => {
+  test("el avatar del encabezado abre Perfil; Hoy ya no tiene '+ Añadir'", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Perfil" }).first().click();
     await expect(page).toHaveURL(/\/perfil$/);
     await page.goto("/");
-    await page.getByRole("link", { name: "Agregar alimento" }).click();
-    await expect(page).toHaveURL(/\/revisar$/);
-    await expect(page.getByRole("heading", { name: "Agregar alimento" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Agregar alimento" })).toHaveCount(0); // '+ Añadir' ya no existe en Hoy
   });
 });
 

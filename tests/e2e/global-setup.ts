@@ -16,7 +16,7 @@ async function fixtures() {
 
 /** First request to a not-yet-compiled Next dev route can take 20-40 s: compile everything up front. */
 async function warmUp(token: string, mealId: string) {
-  const routes = ["/login", "/privacidad", "/offline", "/baja", "/no-existe-e2e", "/", "/diario", "/progreso", "/perfil",
+  const routes = ["/login", "/privacidad", "/offline", "/baja", "/no-existe-e2e", "/", "/progreso", "/perfil",
     "/perfil/privacidad", "/escanear", "/revisar", "/agregar", "/bienvenida", "/consentimiento", "/admin",
     `/comida/${mealId}`, "/api/foods?q=arroz", "/api/budget?date=" + nowIn().date, "/auth/verify"];
   const t0 = Date.now();

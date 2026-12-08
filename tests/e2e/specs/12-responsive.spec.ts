@@ -10,7 +10,6 @@ const PAGES: { name: string; path: string; as?: UserKey; ready: string }[] = [
   { name: "login", path: "/login", ready: "Toma una foto." },
   { name: "hoy", path: "/", as: "user", ready: "Comidas de hoy" },
   { name: "escanear", path: "/escanear", as: "user", ready: "Encuadra todo el plato" },
-  { name: "diario", path: "/diario", as: "user", ready: "Todo lo que comiste" },
   { name: "progreso", path: "/progreso", as: "user", ready: "Calorías promedio" },
   { name: "perfil", path: "/perfil", as: "user", ready: "Privacidad y datos" },
   { name: "privacidad-datos", path: "/perfil/privacidad", as: "user", ready: "Sesiones activas" },

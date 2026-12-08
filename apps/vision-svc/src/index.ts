@@ -11,10 +11,12 @@ import { analyzeImage, parseText, VISION_MODEL, TEXT_MODEL, Lang, toLang } from 
 import { dailyTips } from "./tips";
 import { streamSSE } from "hono/streaming";
 import { ChatRequest, buildChatMessages, createSplitter, streamChat } from "./chat";
+import type { ToolExecutor, ToolResult } from "./chat-tools";
+import { randomUUID } from "node:crypto";
 import { detectRisks } from "./risk";
 import { needsSearch, webSearch, type Source } from "./websearch";
 import { FALLBACK_MODEL } from "./ollama";
-import { MAX_ANALYSES_PER_USER, MAX_IMAGE_BYTES as MAX_BYTES, MAX_PHOTOS_PER_DAY, MAX_PHOTOS_PER_DAY_ADMIN, CHAT_ENABLED, WEB_SEARCH_ENABLED, WEB_SEARCH_MAX_PER_DAY, WEB_SEARCH_MAX_PER_DAY_ADMIN } from "./config";
+import { MAX_ANALYSES_PER_USER, MAX_IMAGE_BYTES as MAX_BYTES, MAX_PHOTOS_PER_DAY, MAX_PHOTOS_PER_DAY_ADMIN, CHAT_ENABLED, CHAT_MODEL, WEB_SEARCH_ENABLED, WEB_SEARCH_MAX_PER_DAY, WEB_SEARCH_MAX_PER_DAY_ADMIN } from "./config";
 import { resolveDayStart, photoLimitFor, limitReached } from "./limit";
 import { DaySummary } from "@kai/contracts";
 import { ensureBucket, putPhoto, getPhoto, deletePhoto, deleteUserPhotos, deleteUserPhotosBefore, ownsKey, userPrefix } from "./storage";
@@ -130,6 +132,22 @@ app.post("/v1/tips", zValidator("json", DaySummary), async (c) => {
   }
 });
 
+/** Peticiones de herramientas que esperan a web (clave: usuario del JWT + turno): nadie más puede responderlas. */
+const toolWaits = new Map<string, (r: ToolResult[]) => void>();
+const TOOL_WAIT_MS = 20_000;
+const ToolResults = z.object({
+  turn: z.uuid(),
+  results: z.array(z.object({ id: z.string().max(100), content: z.string().max(14_000), is_error: z.boolean().optional() })).max(6),
+});
+app.post("/v1/chat/tool-results", zValidator("json", ToolResults), (c) => {
+  const { turn, results } = c.req.valid("json");
+  const key = `${c.get("userId")}:${turn}`;
+  const done = toolWaits.get(key);
+  if (!done) return c.json({ error: "not_found" }, 404);
+  done(results);
+  return c.json({ ok: true });
+});
+
 /**
  * Asistente nutricionista (streaming SSE). Cuerpo JSON {messages, context, lang} o multipart (`payload` JSON + `image` opcional + `day_start`).
  * La foto se procesa en memoria (sin EXIF, 1024 px), no se guarda y cuenta para el tope diario de fotos (fila en jobs con image_key "chat-photo").
@@ -175,8 +193,7 @@ app.post("/v1/chat", async (c) => {
       if (limitReached(used, limit)) { release(); return c.json({ code: "daily_photo_limit", limit, used }, 429); }
     }
     const usedBefore = (await attemptsSince(userId, resolveDayStart(dayStart))) + (photoInflight.get(userId) ?? 0) - (hasPhotoSlot ? 1 : 0);
-    const models = webp ? [VISION_MODEL] : [TEXT_MODEL];
-    if (FALLBACK_MODEL && !models.includes(FALLBACK_MODEL)) models.push(FALLBACK_MODEL);
+    // Un solo modelo para texto y fotos; sin cambio silencioso a otro modelo: si falla, el cliente recibe { t: "error" }.
     const ac = new AbortController();
     const rid = c.get("requestId");
     return streamSSE(c, async (stream) => {
@@ -202,7 +219,21 @@ app.post("/v1/chat", async (c) => {
           }
         }
         const messages = buildChatMessages(req, webp?.toString("base64"), { flags, web, searchFailed });
-        for await (const chunk of streamChat(models, messages, ac.signal)) {
+        // Las herramientas las ejecuta web: se le pide por el mismo flujo y se espera su respuesta.
+        const execute: ToolExecutor = async (calls) => {
+          const turn = randomUUID();
+          const key = `${userId}:${turn}`;
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          const answer = new Promise<ToolResult[]>((resolve) => {
+            toolWaits.set(key, resolve);
+            timer = setTimeout(() => resolve([]), TOOL_WAIT_MS);
+            // Si la persona corta, se libera el turno de inmediato.
+            if (ac.signal.aborted) resolve([]); else ac.signal.addEventListener("abort", () => resolve([]), { once: true });
+          });
+          try { await send({ t: "tool_use", turn, calls }); const r = await answer; ac.signal.throwIfAborted(); return r; }
+          finally { clearTimeout(timer); toolWaits.delete(key); }
+        };
+        for await (const chunk of streamChat(CHAT_MODEL, messages, ac.signal, req.tools ? execute : undefined)) {
           const out = split.push(chunk);
           if (out) await send({ t: "delta", v: out });
         }
@@ -210,7 +241,7 @@ app.post("/v1/chat", async (c) => {
         if (end.tail) await send({ t: "delta", v: end.tail });
         if (!end.reply) throw new Error("empty reply");
         const used = usedBefore + (webp ? 1 : 0);
-        await send({ t: "done", suggestions: end.suggestions, photos: { limit, remaining: Math.max(0, limit - used) }, model: models[0], latency_ms: Date.now() - t0 });
+        await send({ t: "done", suggestions: end.suggestions, photos: { limit, remaining: Math.max(0, limit - used) }, model: CHAT_MODEL, latency_ms: Date.now() - t0 });
       } catch (err) {
         failed = true;
         if (!ac.signal.aborted) {
@@ -221,7 +252,7 @@ app.post("/v1/chat", async (c) => {
         // La foto del chat cuenta como intento (done/failed) igual que un análisis; no se guarda ninguna imagen.
         if (webp) {
           await withUser(db, userId, (tx) => tx.insert(jobs).values({
-            userId, status: failed && !ac.signal.aborted ? "failed" : "done", imageKey: "chat-photo", model: VISION_MODEL, latencyMs: Date.now() - t0,
+            userId, status: failed && !ac.signal.aborted ? "failed" : "done", imageKey: "chat-photo", model: CHAT_MODEL, latencyMs: Date.now() - t0,
           })).catch((e) => log.warn({ err: (e as Error).message }, "chat job insert failed"));
         }
         release();

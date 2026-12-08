@@ -107,3 +107,9 @@
 .chat-caret { display: inline-block; width: 0.5ch; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--color-ink); animation: chat-blink 1s steps(2, start) infinite; }
 @keyframes chat-blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .chat-caret { animation: none; } }
+
+/* Asistente con el teclado abierto (pantalla baja): se oculta el menú para que la conversación siga usable. */
+@media (max-height: 500px) {
+  .chat-root:has(textarea:focus) > nav { display: none; }
+  .chat-root:has(textarea:focus) > .chat-footer { padding-bottom: 0.5rem; }
+}

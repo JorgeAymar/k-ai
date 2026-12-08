@@ -10,7 +10,7 @@ jest.mock("@/lib/db", () => {
 });
 jest.mock("@/lib/session", () => ({ createSession: jest.fn() }));
 jest.mock("@/lib/audit", () => ({ ...jest.requireActual("@/lib/audit"), audit: jest.fn() }));
-jest.mock("@/lib/mail", () => ({ sendLoginLink: jest.fn().mockResolvedValue({}) }));
+jest.mock("@/lib/mail", () => ({ sendLoginLink: jest.fn().mockResolvedValue({}), sendLockNotice: jest.fn().mockResolvedValue(true) }));
 jest.mock("@/lib/client-ip", () => ({ clientIp: jest.fn() }));
 jest.mock("@/i18n/server", () => ({ getI18n: jest.fn() }));
 jest.mock("next/headers", () => ({ cookies: jest.fn(async () => ({ get: () => undefined, set: jest.fn() })), headers: jest.fn(async () => new Headers()) }));
@@ -28,7 +28,7 @@ import { getDictFor } from "@/i18n";
 import { authSchema } from "@/lib/db";
 import { requestLink, verifyCode } from "@/app/login/actions";
 import { codeHash } from "@/lib/crypto";
-import { sendLoginLink } from "@/lib/mail";
+import { sendLockNotice, sendLoginLink } from "@/lib/mail";
 import { verifyLogin } from "@/app/auth/verify/actions";
 import { lockedMsg, userForToken } from "@/lib/login";
 import { fakeDb, ops, queue, resetFakeDb } from "./support/fake-db";
@@ -111,10 +111,11 @@ describe("userForToken (shared by link and code)", () => {
 const codeForm = (code: string) => form({ email: EMAIL, code });
 const pending = () => ({ id: "t1", email: EMAIL, codeHash: codeHash("t1", "1234"), attempts: 0 });
 const noFails = [{ n: 0 }];
+const noIp = [{ recent: 0, total: 0 }];
 
 describe("verifyCode", () => {
   it("locked account + correct code → locked copy (code holder only), no session", async () => {
-    queue.select.push([{ id: USER_ID, lockedUntil: inMinutes(30) }], noFails, [pending()]);
+    queue.select.push([{ id: USER_ID, lockedUntil: inMinutes(30) }], noIp, noFails, [pending()]);
     queue.update.push([{ attempts: 1 }]);
     await expect(verifyCode({}, codeForm("1234"))).resolves.toEqual({ error: lockedMsg(E, 30 * 60_000), locked: true });
     expect(createSession).not.toHaveBeenCalled();
@@ -122,7 +123,7 @@ describe("verifyCode", () => {
 
   it("locked account + wrong code → same answer as an unknown email", async () => {
     const answer = async (u: unknown[]) => {
-      queue.select.push(u, noFails, [pending()], noFails);
+      queue.select.push(u, noIp, noFails, [pending()], noFails);
       queue.update.push([{ attempts: 1 }]);
       return verifyCode({}, codeForm("0000"));
     };
@@ -131,26 +132,57 @@ describe("verifyCode", () => {
   });
 
   it("no attempt left to reserve → the code is not even compared (parallel guesses)", async () => {
-    queue.select.push([{ id: USER_ID, lockedUntil: null }], noFails, [pending()]);
+    queue.select.push([{ id: USER_ID, lockedUntil: null }], noIp, noFails, [pending()]);
     queue.update.push([]); // otra petición gastó el último intento
     await expect(verifyCode({}, codeForm("1234"))).resolves.toEqual({ error: E.tooManyAttempts, locked: true });
     expect(createSession).not.toHaveBeenCalled();
   });
 
   it("correct code → session + home, whatever an old form sends as purpose", async () => {
-    queue.select.push([{ id: USER_ID, lockedUntil: null }], noFails, [pending()], [user()]);
+    queue.select.push([{ id: USER_ID, lockedUntil: null }], noIp, noFails, [pending()], [user()]);
     queue.update.push([{ attempts: 1 }], [], [token()]);
     await expect(redirectedTo(verifyCode({}, form({ email: EMAIL, code: "1234", purpose: "reset" })))).resolves.toBe("/");
     expect(createSession).toHaveBeenCalledWith(USER_ID);
   });
 
-  it("the 10th wrong code in 24 h locks the account and audits it", async () => {
-    queue.select.push([{ id: USER_ID, lockedUntil: null }], [{ n: 9 }], [pending()], [{ n: 10 }]);
+  it("the 40th wrong code in 24 h (any IP) locks the account 60 min, audits it and notifies a person who has logged in", async () => {
+    queue.select.push([{ id: USER_ID, lockedUntil: null, lastLoginAt: new Date("2026-01-01"), locale: "es" }], noIp, [{ n: 39 }], [pending()], [{ n: 40 }]);
     queue.update.push([{ attempts: 1 }]);
     await expect(verifyCode({}, codeForm("0000"))).resolves.toEqual({ error: E.tooManyRequests, locked: true });
     const lockWrite = ops.find((o) => o.op === "update" && o.set && "lockedUntil" in o.set);
-    expect((lockWrite?.set?.lockedUntil as Date).getTime()).toBeGreaterThan(Date.now());
-    expect(audit).toHaveBeenCalledWith(USER_ID, "login_code_locked", undefined, { outcome: "denied" });
+    const ms = (lockWrite?.set?.lockedUntil as Date).getTime() - Date.now();
+    expect(ms).toBeGreaterThan(59 * 60_000); expect(ms).toBeLessThanOrEqual(60 * 60_000);
+    expect(audit).toHaveBeenCalledWith(USER_ID, "login_code_locked", undefined, { outcome: "denied", meta: { scope: "email" } });
+    expect(sendLockNotice).toHaveBeenCalledTimes(1);
+    expect(sendLockNotice).toHaveBeenCalledWith(EMAIL, "es");
+  });
+
+  it("no lock notice for a person who never logged in", async () => {
+    queue.select.push([{ id: USER_ID, lockedUntil: null, lastLoginAt: null, locale: "es" }], noIp, [{ n: 39 }], [pending()], [{ n: 40 }]);
+    queue.update.push([{ attempts: 1 }]);
+    await verifyCode({}, codeForm("0000"));
+    expect(sendLockNotice).not.toHaveBeenCalled();
+  });
+
+  it("an IP reaching 10 wrong codes in 30 min is locked WITHOUT locking the account", async () => {
+    queue.select.push([{ id: USER_ID, lockedUntil: null, lastLoginAt: new Date("2026-01-01"), locale: "es" }], [{ recent: 9, total: 9 }], [{ n: 9 }], [pending()], [{ n: 10 }]);
+    queue.update.push([{ attempts: 1 }]);
+    await expect(verifyCode({}, codeForm("0000"))).resolves.toEqual({ error: E.tooManyRequests, locked: true });
+    expect(ops.some((o) => o.op === "update" && o.set && "lockedUntil" in o.set)).toBe(false);
+    expect(audit).toHaveBeenCalledWith(USER_ID, "login_code_locked", undefined, { outcome: "denied", meta: { scope: "ip" } });
+    expect(sendLockNotice).not.toHaveBeenCalled();
+    // el código/enlace pendiente de la persona sigue vivo: ningún update lo marca como usado
+    expect(ops.some((o) => o.op === "update" && o.set && "usedAt" in o.set)).toBe(false);
+  });
+
+  it("a locked IP is refused before the code is even compared; another IP is not affected", async () => {
+    queue.select.push([{ id: USER_ID, lockedUntil: null }], [{ recent: 10, total: 10 }]);
+    await expect(verifyCode({}, codeForm("1234"))).resolves.toEqual({ error: E.tooManyRequests, locked: true });
+    expect(createSession).not.toHaveBeenCalled();
+    // otra IP (sin fallos propios) con el código correcto entra
+    queue.select.push([{ id: USER_ID, lockedUntil: null }], noIp, [{ n: 10 }], [pending()], [user()]);
+    queue.update.push([{ attempts: 1 }], [], [token()]);
+    await expect(redirectedTo(verifyCode({}, codeForm("1234")))).resolves.toBe("/");
   });
 
   it("limits code submissions per IP", async () => {

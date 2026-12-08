@@ -47,6 +47,13 @@ if ! grep -q '^VAPID_PRIVATE_KEY=' .env; then
   } >> .env
   rm -f "$vk"
 fi
+# Secreto de SearXNG (búsqueda web del asistente): se genera una sola vez si la búsqueda está activa; nunca el valor por defecto.
+if [ "${WEB_SEARCH_ENABLED:-}" = "true" ] || grep -q '^WEB_SEARCH_ENABLED=true' .env; then
+  if ! grep -q '^SEARXNG_SECRET=' .env || grep -q '^SEARXNG_SECRET=\(change-me-searxng\)\?$' .env; then
+    sed -i.bak '/^SEARXNG_SECRET=/d' .env && rm -f .env.bak
+    echo "SEARXNG_SECRET=$(openssl rand -hex 32)" >> .env
+  fi
+fi
 grep -q '^VAPID_SUBJECT=' .env || echo "VAPID_SUBJECT=mailto:${ADMIN_EMAIL:?define ADMIN_EMAIL}" >> .env
 set -a; source .env; [ -f .env.ollama ] && source .env.ollama; set +a
 
@@ -81,7 +88,7 @@ db() { echo "postgres://svc_$1:$2@postgres:5432/kai"; }
   echo "MAX_PHOTOS_PER_DAY_ADMIN=${MAX_PHOTOS_PER_DAY_ADMIN:-20}"
   # Ajustes opcionales: solo se copian si están definidos en .env / .env.ollama (valores por defecto en .env.example).
   for v in USDA_API_URL USDA_TIMEOUT_MS OLLAMA_KEEP_ALIVE VISION_TIMEOUT_MS TEXT_TIMEOUT_MS TIPS_TIMEOUT_MS \
-           MAX_IMAGE_MB MAX_ANALYSES_PER_USER MAX_BODY_MB DB_POOL_MAX S3_REGION TEXT_MODEL_LOCAL TIPS_MODEL CHAT_TIMEOUT_MS CHAT_ENABLED WEB_SEARCH_ENABLED WEB_SEARCH_URL WEB_SEARCH_TIMEOUT_MS WEB_SEARCH_MAX_PER_DAY WEB_SEARCH_MAX_PER_DAY_ADMIN SEARXNG_BASE_URL; do
+           MAX_IMAGE_MB MAX_ANALYSES_PER_USER MAX_BODY_MB DB_POOL_MAX S3_REGION TEXT_MODEL_LOCAL TIPS_MODEL CHAT_MODEL CHAT_TIMEOUT_MS CHAT_ENABLED CHAT_MODEL WEB_SEARCH_ENABLED WEB_SEARCH_URL WEB_SEARCH_TIMEOUT_MS WEB_SEARCH_MAX_PER_DAY WEB_SEARCH_MAX_PER_DAY_ADMIN SEARXNG_BASE_URL; do
     if [ -n "${!v:-}" ]; then echo "$v=${!v}"; fi
   done
   echo "DATABASE_URL_PROFILE=$(db profile "$(pw PROFILE)")"
@@ -104,7 +111,7 @@ db() { echo "postgres://svc_$1:$2@postgres:5432/kai"; }
   echo "SMTP_FROM=\"${SMTP_FROM:-${MAIL_FROM:-}}\""
   echo "CRON_SECRET=${CRON_SECRET}"
   echo "VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}"; echo "VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}"; echo "VAPID_SUBJECT=${VAPID_SUBJECT}"
-  for v in DIGEST_HOUR PUSH_MORNING_HOUR PUSH_EVENING_HOUR AUDIT_RETENTION_DAYS DB_POOL_MAX CHAT_ENABLED MAX_CHAT_MESSAGES_PER_DAY MAX_CHAT_MESSAGES_PER_DAY_ADMIN; do
+  for v in DIGEST_HOUR PUSH_MORNING_HOUR PUSH_EVENING_HOUR AUDIT_RETENTION_DAYS DB_POOL_MAX CHAT_ENABLED CHAT_HISTORY_ENABLED CHAT_HISTORY_RETENTION_DAYS CHAT_HISTORY_MAX_CONVERSATIONS MAX_CHAT_MESSAGES_PER_DAY MAX_CHAT_MESSAGES_PER_DAY_ADMIN; do
     if [ -n "${!v:-}" ]; then echo "$v=${!v}"; fi
   done
 } > .env.prod.web

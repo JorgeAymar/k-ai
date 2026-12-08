@@ -168,7 +168,7 @@ cmd_up() {
   say "Levantando stack $target (proyecto k-ai-$target, imagen k-ai-app:$(image_tag), puerto 127.0.0.1:$port)..."
   # Solo servicios del color destino: sin --remove-orphans y sin cron (sigue en el color activo).
   local list=(); for s in "${SVCS[@]}" web; do list+=("$s-$target"); done
-  dc "k-ai-$target" up -d --no-deps --no-build "${list[@]}"
+  dc "k-ai-$target" up -d --no-deps --no-build --force-recreate "${list[@]}"
   wait_stack "$target"
   ok "Stack $target iniciado y sano"
 }

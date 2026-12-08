@@ -59,7 +59,7 @@ Con una "Referencia" que alguien vea en la pantalla de error:
 
 ## Lo que no queda en este registro
 
-- Lecturas (ver el diario, fotos, buscar alimentos): solo en los logs de los servicios.
+- Lecturas (ver las comidas del día, fotos, buscar alimentos): solo en los logs de los servicios.
 - Acciones solo del dispositivo (instalar la PWA, uso sin conexión).
 - Peticiones sin sesión que `proxy.ts` redirige a `/login`; al pedir el código sí se registra.
 - Cambios hechos directamente en la base de datos o en el servidor (migraciones, SQL manual).

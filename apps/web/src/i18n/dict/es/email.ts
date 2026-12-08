@@ -11,6 +11,14 @@ export const email = {
     ignore: "Si no lo pediste, ignora este correo.",
     neverAsk: "Nunca te pediremos este código por teléfono ni por mensaje.",
   },
+  locked: {
+    subject: "Tu acceso a K-AI está bloqueado temporalmente",
+    preheader: "Hubo varios códigos incorrectos. Intenta de nuevo más tarde.",
+    title: "Acceso bloqueado temporalmente",
+    body: "Detectamos muchos códigos incorrectos para tu correo y bloqueamos el acceso, por seguridad. El bloqueo puede durar hasta 24 horas, mientras los intentos fallidos sigan contando; el administrador puede desbloquearte antes.",
+    wasYou: "Si fuiste tú, espera y vuelve a intentar. Si no, alguien más escribió tu correo; tu cuenta sigue protegida.",
+    ignore: "Este aviso no incluye ningún código y no necesitas hacer nada.",
+  },
   invite: {
     subject: "Ya tienes acceso a K-AI",
     preheader: "Te dieron acceso a K-AI. Entra con tu correo.",

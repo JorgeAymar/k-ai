@@ -20,7 +20,7 @@ K-AI no usa contraseñas. En la pantalla de inicio escribe tu correo, toca **«E
 Bueno saber:
 
 - Tienes 5 intentos para escribir bien cada código. Si se agotan, toca **«Enviarme un código nuevo»**. Solo vale el código más reciente.
-- Con 10 códigos incorrectos en 24 horas, la cuenta se bloquea 60 minutos.
+- Con 10 códigos incorrectos en 30 minutos desde el mismo dispositivo o red, ese acceso se bloquea 30 minutos. Con 40 incorrectos en 24 horas de cualquier origen, la cuenta se bloquea 60 minutos y no se aceptan códigos hasta que pasen hasta 24 horas o el administrador la desbloquee.
 - La sesión dura 30 días en cada dispositivo.
 
 ### Instalar la app
@@ -45,7 +45,7 @@ En **Hoy**, cada tipo de comida (desayuno, almuerzo, once, cena, snack) tiene un
 La IA reconoce los platos y estima las porciones. Las calorías salen de bases de datos de nutrición.
 Si un alimento no está en la base, verás **«Calorías estimadas por la IA»**.
 
-**La comida queda guardada en tu diario en cuanto se analiza.** Aunque cierres la app, no se pierde.
+**La comida queda guardada en tu registro en cuanto se analiza.** Aunque cierres la app, no se pierde.
 
 ## 3. Revisar la comida
 
@@ -73,11 +73,11 @@ La pantalla **Hoy** muestra:
 
 Con las flechas y la tira de días puedes ver días anteriores.
 
-## 5. Diario
+## 5. Ver y editar tus comidas
 
-En **Diario** ves todo lo que comiste, día por día y a qué hora. Toca una comida para cambiar su nombre, tipo, fecha u hora, o para **eliminarla** (también se borra su foto).
+Ya no hay una pantalla «Diario»: todo lo que comiste está en **Hoy**. La tira de la semana muestra las kcal de cada día; toca un día para ver sus comidas y usa las flechas para ir a semanas anteriores.
+Toca una comida para cambiar su nombre, tipo, fecha u hora, o para **eliminarla** (también se borra su foto).
 Si la IA se equivocó con los alimentos o los gramos, toca **«Editar alimentos y cantidades»**: se abre la pantalla de revisión con esa comida, y al guardar se reemplaza.
-Toca **«Ver días anteriores»** para ir más atrás.
 
 ## 6. Progreso
 

@@ -15,7 +15,7 @@ Reglas que valen para todo el flujo:
 - el código y el enlace **vencen a los 15 minutos** y se pueden usar **una sola vez**;
 - cada código admite **5 intentos**; solo vale el más reciente;
 - la sesión dura **30 días** y no se extiende;
-- **la longitud de 4 dígitos es una decisión aceptada.** El riesgo de adivinarlo (1 entre 10 000 por intento) se compensa con los límites de abajo: 5 intentos por código, 5 códigos cada 15 minutos por correo, 10 códigos incorrectos en 24 horas que bloquean la cuenta 60 minutos, y límites por IP. No se debe subir la frecuencia de estos límites sin revisar esta decisión.
+- **la longitud de 4 dígitos es una decisión aceptada.** El riesgo de adivinarlo (1 entre 10 000 por intento) se compensa con los límites de abajo: 5 intentos por código, 5 códigos cada 15 minutos por correo, 10 incorrectos en 30 min por (correo, IP) que bloquean solo esa IP 30 minutos, 40 incorrectos en 24 horas de cualquier origen que bloquean la cuenta 60 minutos, y límites por IP. No se debe subir la frecuencia de estos límites sin revisar esta decisión.
 
 ## Componentes básicos
 
@@ -37,7 +37,7 @@ Un selector de idioma (ES / EN / PT) guarda la cookie `kai_lang` durante 1 año.
 ### 1. Pedir el código (`requestLink`)
 
 1. Al correo se le quitan los espacios sobrantes y se pasa a minúsculas.
-2. **Límites:** 15 solicitudes por IP cada 15 minutos (en memoria). Por correo, y guardado en `login_tokens`: 5 códigos cada 15 minutos y 10 códigos incorrectos en 24 horas.
+2. **Límites:** 15 solicitudes por IP cada 15 minutos (en memoria). Por correo, y guardado en `login_tokens`: 5 códigos cada 15 minutos y 40 códigos incorrectos en 24 horas (tope global; ver el bloqueo por correo + IP más abajo).
 3. **Mensajes claros (decisión del dueño):** correo no autorizado (no existe en `users` y no es `ADMIN_EMAIL`) → "Este correo no tiene acceso. Pide al administrador que lo autorice." (auditoría `login_code_requested` denegado, `reason: not_authorized`); cuenta desactivada → "Esta cuenta está desactivada. Contacta al administrador."; cuenta bloqueada por intentos o límite por correo → mensaje neutro "Demasiados intentos. Prueba de nuevo en unos minutos.". El error se muestra en el paso del correo, no se emite código ni señuelo.
    - **Trade-off aceptado:** esto permite enumerar qué correos tienen acceso. El dueño lo aceptó; lo mitigan los límites por IP (15 por 15 min) y por correo. `verifyCode` sigue siendo genérico: no revela si la cuenta existe.
 4. `issueCode` envía por correo el código y el enlace. Sin `SMTP_URL` y solo con `APP_ENV=dev`, se imprimen en la consola del servidor y se muestran en pantalla dentro de un recuadro "Modo desarrollo" (ver [operations.md](operations.md#solución-de-problemas)).
@@ -46,7 +46,12 @@ Un selector de idioma (ES / EN / PT) guarda la cookie `kai_lang` durante 1 año.
 
 1. Máximo 30 envíos por IP cada 15 minutos. Se usa el token más reciente, sin usar y sin vencer, de ese correo.
 2. El intento se reserva **antes** de comparar, de forma atómica: máximo 5 por código. Un código incorrecto muestra cuántos intentos quedan.
-3. Con 10 códigos incorrectos en 24 horas se asigna `locked_until = ahora + 60 min` y se audita `login_code_locked`.
+3. **Bloqueo de cuenta (por correo + IP).** Cada código incorrecto se guarda en `auth.login_failures` (correo, huella sha256 de la IP, hora; se purga a los 2 días). Hay dos niveles:
+   - **Por (correo, IP):** 10 incorrectos en 30 min (o 20 en 24 h) desde la misma IP bloquean **solo a esa IP** para ese correo (respuesta genérica "Demasiados intentos"; se audita `login_code_locked` con `scope: "ip"`). La persona legítima desde otra IP no se ve afectada. No toca `users.locked_until` ni retira el código/enlace pendiente.
+   - **Tope global por correo (respaldo contra fuerza bruta):** 40 incorrectos en 24 h, de cualquier IP (`SUM(attempts)` de `login_tokens`), asignan `locked_until = ahora + 60 min`, retiran los códigos pendientes, auditan `login_code_locked` (`scope: "email"`) y, si la persona ya había entrado alguna vez (`last_login_at` no nulo), le envían un aviso por correo sin código (una vez por bloqueo; auditoría `email_lock_notice`). Mientras haya 40 fallos en la ventana de 24 h no se aceptan más códigos para ese correo: en la práctica el bloqueo dura hasta que los fallos más antiguos salgan de la ventana (hasta 24 h) o el admin lo quite.
+   - **Desbloqueo manual:** en Admin → Personas autorizadas aparece "Desbloquear acceso" si la persona está bloqueada: `locked_until` futuro, 40 fallos en 24 h o alguna IP bloqueada. Hay que desbloquear antes de generar un código de respaldo. Limpia `locked_until`, pone a 0 los intentos de sus códigos de las últimas 24 h y borra sus `login_failures`; audita `user_unlock`.
+   - **Trade-off (decisión de seguridad D1):** antes, cualquiera que supiera un correo gastaba 10 intentos y bloqueaba a la persona hasta 24 h. Ahora un atacante desde una IP solo se bloquea a sí mismo; para bloquear la cuenta debe sumar 40 fallos, es decir al menos 2 IPs (tope de 20 por IP en 24 h) y sin desbloqueo previo, y la persona recibe aviso y el admin puede desbloquear. A cambio, el límite por IP se puede esquivar con muchas IPs, pero el tope global de 40/24 h acota la fuerza bruta sobre 4 dígitos: como mucho 40 intentos al día sobre 10 000 combinaciones (0,4 %/día por correo), además de 5 por código, 5 códigos por 15 min y los límites por IP. El griefing sostenido con varias IPs sigue siendo posible pero cuesta (un código por intento y mensajes de error), queda auditado y se corta con el desbloqueo del admin. Si hiciera falta más, el siguiente paso es CAPTCHA (D1, descartado por ahora).
+   - Constantes en `apps/web/src/app/login/actions.ts`: `IP_MAX_FAILS_30M=10`, `IP_LOCK_MINUTES=30`, `IP_MAX_FAILS_24H=20`, `MAX_CODE_FAILS_24H=40`, `CODE_LOCK_MINUTES=60`.
 4. El mensaje de cuenta bloqueada solo lo ve quien escribe el código correcto.
 5. Un código correcto se canjea dentro de una transacción, que marca el token como usado y luego llama a `userForToken`:
    - **usuario existente**: debe estar activo y sin bloqueo; se actualiza `last_login_at`;

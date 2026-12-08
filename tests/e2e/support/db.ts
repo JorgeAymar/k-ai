@@ -104,6 +104,20 @@ export async function mealsOf(userId: string) {
   return rows as { id: string; title: string; type: string; local_date: string; source: string; photo_key: string | null; items: number }[];
 }
 
+/** Seeds one chat conversation with a user and an assistant message (auth.chat_*). Returns the conversation id. */
+export async function seedChatConversation(userId: string, o: { title: string; user: string; assistant: string }): Promise<string> {
+  const { rows } = await db().query(`insert into auth.chat_conversations (id, user_id, title, message_count) values (gen_random_uuid(), $1, $2, 2) returning id`, [userId, o.title]);
+  const id = rows[0].id as string;
+  await db().query(`insert into auth.chat_messages (id, conversation_id, user_id, role, content, had_photo, created_at) values (gen_random_uuid(), $1, $4, 'user', $2, false, now()), (gen_random_uuid(), $1, $4, 'assistant', $3, false, now() + interval '1 second')`, [id, o.user, o.assistant, userId]);
+  return id;
+}
+
+export async function chatCounts(userId: string) {
+  const { rows } = await db().query(`select (select count(*)::int from auth.chat_conversations where user_id = $1) as conversations,
+    (select count(*)::int from auth.chat_messages m join auth.chat_conversations c on c.id = m.conversation_id where c.user_id = $1) as messages`, [userId]);
+  return rows[0] as { conversations: number; messages: number };
+}
+
 export async function userRow(email: string) {
   const { rows } = await db().query(`select * from auth.users where email = $1`, [email]);
   return rows[0] as Record<string, unknown> | undefined;
@@ -124,6 +138,8 @@ export async function cleanupTestUsers(): Promise<{ users: number; invites: numb
       for (const t of ["meal_log.meal_items", "meal_log.meals", "meal_log.water", "profile.weights", "profile.targets", "profile.profiles", "vision.jobs"]) {
         await c.query(`delete from ${t} where user_id = any($1::uuid[])`, [ids]);
       }
+      await c.query(`delete from auth.chat_messages where conversation_id in (select id from auth.chat_conversations where user_id = any($1::uuid[]))`, [ids]);
+      await c.query(`delete from auth.chat_conversations where user_id = any($1::uuid[])`, [ids]);
       invites = (await c.query(`delete from auth.invites where created_by = any($1::uuid[]) or used_by = any($1::uuid[])`, [ids])).rowCount ?? 0;
       await c.query(`delete from auth.audit_log where actor_id = any($1::uuid[])`, [ids]);
       await c.query(`delete from auth.sessions where user_id = any($1::uuid[])`, [ids]);
@@ -131,6 +147,7 @@ export async function cleanupTestUsers(): Promise<{ users: number; invites: numb
     }
     // Tokens (and legacy invites, a table no longer written by the app) addressed to test e-mails (also those whose user never got created).
     await c.query(`delete from auth.login_tokens where email like 'e2e-%@example.test'`);
+    await c.query(`delete from auth.login_failures where email like 'e2e-%@example.test'`);
     invites += (await c.query(`delete from auth.invites where email like 'e2e-%@example.test' or note like 'e2e-%'`)).rowCount ?? 0;
     await c.query("commit");
     return { users: ids.length, invites, ids };

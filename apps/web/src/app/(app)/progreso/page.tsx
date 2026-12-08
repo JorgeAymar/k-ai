@@ -81,7 +81,7 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
         </ul>
         {logged.length === 0 ? (
           <EmptyState icon={<Utensils size={28} />} title={tp.noMeals} className="pt-4">
-            <Link href="/escanear" className="btn-secondary mt-1 text-sm">{t.today.diary.logMeal}</Link>
+            <Link href="/escanear" className="btn-secondary mt-1 text-sm">{t.today.meal.logMeal}</Link>
           </EmptyState>
         ) : (<>
         {/* Cada columna: barra rayada = máximo del día; barra de color = lo consumido. */}
@@ -148,7 +148,7 @@ export default async function Progreso({ searchParams }: PageProps<"/progreso">)
           </>
         ) : (
           <EmptyState icon={<Utensils size={28} />} title={tp.noMeals} className="pt-3">
-            <Link href="/escanear" className="btn-secondary mt-1 text-sm">{t.today.diary.logMeal}</Link>
+            <Link href="/escanear" className="btn-secondary mt-1 text-sm">{t.today.meal.logMeal}</Link>
           </EmptyState>
         )}
       </section>

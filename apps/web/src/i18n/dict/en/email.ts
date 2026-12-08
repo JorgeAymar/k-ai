@@ -11,6 +11,14 @@ export const email: typeof es = {
     ignore: "If you did not request it, ignore this email.",
     neverAsk: "We will never ask you for this code by phone or message.",
   },
+  locked: {
+    subject: "Your K-AI access is temporarily locked",
+    preheader: "There were several wrong codes. Please try again later.",
+    title: "Access temporarily locked",
+    body: "We detected many wrong codes for your email and locked access, for security. The lock can last up to 24 hours, while the failed attempts still count; the administrator can unlock you sooner.",
+    wasYou: "If it was you, wait and try again. If not, someone else typed your email; your account is still protected.",
+    ignore: "This notice does not include any code and you do not need to do anything.",
+  },
   invite: {
     subject: "You now have access to K-AI",
     preheader: "You were given access to K-AI. Sign in with your email.",

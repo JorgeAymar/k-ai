@@ -7,9 +7,9 @@ export const AUDIT_GROUPS = {
     "photo_retention_change", "language_change", "timezone_sync", "daily_email_on", "daily_email_off", "push_on", "push_off", "push_reassigned", "unsubscribe",
     "export", "delete_account"],
   meals: ["meal_analyze", "photo_limit_reached", "meal_describe", "meal_autosave", "meal_create", "meal_update", "meal_delete", "meal_discard",
-    "water_set", "weight_add", "chat_message", "chat_web_search"],
-  email: ["email_login_code", "invite_email", "access_email", "welcome_email", "email_daily", "push_morning", "push_evening", "push_expired"],
-  admin: ["invite_create", "invite_resend", "invite_revoke", "user_authorize", "backup_code_issue", "user_block", "user_unblock", "user_delete", "admin_denied",
+    "water_set", "weight_add", "chat_message", "chat_web_search", "chat_tool", "chat_conversation_delete", "chat_history_clear"],
+  email: ["email_login_code", "email_lock_notice", "invite_email", "access_email", "welcome_email", "email_daily", "push_morning", "push_evening", "push_expired"],
+  admin: ["invite_create", "invite_resend", "invite_revoke", "user_authorize", "backup_code_issue", "user_block", "user_unblock", "user_unlock", "user_delete", "admin_denied",
     "activity_export", "admin_seed"],
   system: ["cron_digest", "cron_push", "cron_retention", "cron_denied", "service_error", "server_error"],
 } as const;

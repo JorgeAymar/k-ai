@@ -4,7 +4,7 @@ import { svc } from "@/lib/svc";
 import { getI18n } from "@/i18n/server";
 import { todayIn } from "@/lib/dates";
 import { dayStartIso } from "@/lib/photo-quota";
-import { chatEnabled, chatLimitFor } from "@/lib/chat";
+import { chatEnabled, chatHistoryEnabled, chatLimitFor } from "@/lib/chat";
 import { chatMessagesToday } from "@/lib/chat-context";
 import { firstName } from "@/lib/digest";
 import type { Day, ProfileRes } from "@/lib/types";
@@ -28,7 +28,7 @@ export default async function Chat() {
   const limit = chatLimitFor(user.role);
   const kcalLeft = p?.target && day ? Math.round(p.target.kcal - day.totals.kcal) : null;
   return (
-    <ChatClient userId={user.id} name={firstName(user.name)} kcalLeft={kcalLeft !== null && kcalLeft > 0 ? kcalLeft : null}
+    <ChatClient historyEnabled={chatHistoryEnabled()} name={firstName(user.name)} kcalLeft={kcalLeft !== null && kcalLeft > 0 ? kcalLeft : null}
       messagesLeft={Math.max(0, limit - used)} photosLeft={photos?.remaining ?? null} />
   );
 }

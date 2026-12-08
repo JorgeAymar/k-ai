@@ -3,7 +3,7 @@ import { test, expect, db, nowIn } from "../fixtures";
 test.describe("Progreso", () => {
   test.beforeEach(async ({ loginAs }) => { await loginAs("user"); });
   // Registrar un peso recalcula el máximo diario. El usuario se comparte entre proyectos (mobile, tablet, desktop):
-  // se devuelve el peso y la meta de hoy que creó la prueba, para no alterar las pruebas de Hoy y Diario.
+  // se devuelve el peso y la meta de hoy que creó la prueba, para no alterar las pruebas de Hoy.
   test.afterEach(async ({ run }) => {
     const today = nowIn().date;
     await db().query("delete from profile.weights where user_id=$1 and date=$2", [run.users.user.id, today]);

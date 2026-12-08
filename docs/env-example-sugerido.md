@@ -62,6 +62,13 @@ MAX_PHOTOS_PER_DAY=
 MAX_PHOTOS_PER_DAY_ADMIN=
 # Asistente nutricionista (APAGADO por defecto): CHAT_ENABLED=true lo enciende (web y vision-svc); WEB_SEARCH_ENABLED=true activa la búsqueda en internet (tope WEB_SEARCH_MAX_PER_DAY / _ADMIN, 10 / 30); tope diario de mensajes por usuario / administrador (por defecto 20 / 50); CHAT_TIMEOUT_MS en vision-svc (120000)
 CHAT_ENABLED=
+# Historial guardado del chat: HISTORY_ENABLED (true por defecto), RETENTION_DAYS (180; 0 = nunca borrar), MAX_CONVERSATIONS (100 por usuario)
+CHAT_HISTORY_ENABLED=
+CHAT_HISTORY_RETENTION_DAYS=
+CHAT_HISTORY_MAX_CONVERSATIONS=
+# Modelo del chat (vision-svc), texto y fotos; por defecto gemma4:31b-cloud (requiere ALLOW_CLOUD_MODELS=true); sin respaldo
+# Se usa vía /v1/messages de OLLAMA_BASE_URL con el SDK de Anthropic (no se necesita ninguna variable ANTHROPIC_*).
+CHAT_MODEL=
 MAX_CHAT_MESSAGES_PER_DAY=
 MAX_CHAT_MESSAGES_PER_DAY_ADMIN=
 CHAT_TIMEOUT_MS=

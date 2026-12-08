@@ -7,7 +7,7 @@ export const common = { mainNav: "Principal", mealType: "Tipo de comida", pages:
   kcal: "kcal", grams: "g", errorGeneric: "Algo salió mal. Intenta de nuevo.",
   meal: { breakfast: "Desayuno", lunch: "Almuerzo", once: "Once", dinner: "Cena", snack: "Colación" },
   macros: { protein: "Proteína", carbs: "Carbohidratos", fat: "Grasas" },
-  nav: { today: "Hoy", diary: "Diario", scan: "Registrar", progress: "Progreso", profile: "Perfil" },
+  nav: { today: "Hoy", scan: "Registrar", progress: "Progreso", profile: "Perfil" },
   language: "Idioma",
   failed: { title: "Algo salió mal", body: "No pudimos cargar esta pantalla. Intenta de nuevo; si sigue fallando, vuelve más tarde.", ref: "Referencia:" },
   updated: { title: "La app se actualizó", body: "Recarga para usar la versión nueva. No perdiste nada.", reload: "Recargar" },

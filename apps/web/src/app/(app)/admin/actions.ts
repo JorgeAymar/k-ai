@@ -1,6 +1,6 @@
 "use server";
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, authSchema } from "@/lib/db";
@@ -12,7 +12,7 @@ import { svc } from "@/lib/svc";
 import { getI18n } from "@/i18n/server";
 import { isLocale } from "@/i18n/locales";
 
-const { users, sessions } = authSchema;
+const { users, sessions, loginTokens, loginFailures } = authSchema;
 
 /**
  * Autoriza a una persona: crea su fila en users (activa, sin consentimiento: su primer acceso pasa por el onboarding).
@@ -44,6 +44,19 @@ export async function setUserStatus(id: string, status: "active" | "blocked") {
   await db.update(users).set({ status: z.enum(["active", "blocked"]).parse(status) }).where(eq(users.id, uid));
   if (status === "blocked") await db.delete(sessions).where(eq(sessions.userId, uid));
   await audit(admin.id, status === "blocked" ? "user_block" : "user_unblock", uid);
+  revalidatePath("/admin");
+}
+
+/** Quita el bloqueo por intentos fallidos y reinicia los contadores (por correo y por IP). */
+export async function unlockUser(id: string) {
+  const admin = await requireAdmin();
+  const uid = z.uuid().parse(id);
+  const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, uid)).limit(1);
+  if (!u) return;
+  await db.update(users).set({ lockedUntil: null }).where(eq(users.id, uid));
+  await db.update(loginTokens).set({ attempts: 0 }).where(and(eq(loginTokens.email, u.email), sql`${loginTokens.createdAt} > now() - interval '24 hours'`));
+  await db.delete(loginFailures).where(eq(loginFailures.email, u.email));
+  await audit(admin.id, "user_unlock", uid);
   revalidatePath("/admin");
 }
 

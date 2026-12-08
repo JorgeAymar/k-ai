@@ -17,6 +17,8 @@ export const S3_REGION = process.env.S3_REGION || "us-east-1";
 export const TIPS_MODEL = process.env.TIPS_MODEL || VISION_MODEL_NAME;
 export const FALLBACK_MODEL_NAME = process.env.OLLAMA_MODEL_FALLBACK || undefined;
 export const TEXT_MODEL_LOCAL = process.env.TEXT_MODEL_LOCAL || undefined;
+/** Modelo único del asistente (texto y fotos del chat). Sin respaldo: si falla, el chat responde un error amable. */
+export const CHAT_MODEL = process.env.CHAT_MODEL?.trim() || "gemma4:31b-cloud";
 export const ALLOW_CLOUD_MODELS = process.env.ALLOW_CLOUD_MODELS === "true";
 export const isCloud = (m: string) => m.endsWith(":cloud") || m.includes("-cloud");
 

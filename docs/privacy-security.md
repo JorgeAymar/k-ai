@@ -18,7 +18,7 @@ Ver [auth.md](auth.md). En resumen:
 - códigos de 4 dígitos por correo, hasheados, válidos 15 minutos, de un solo uso y con 5 intentos (la longitud es una decisión aceptada, compensada por los límites);
 - enlaces mágicos hasheados, de un solo uso y canjeados por POST;
 - tokens de sesión hasheados en una cookie `httpOnly`, `sameSite=lax` (`secure` en producción) que dura 30 días;
-- un bloqueo de 60 minutos tras 10 códigos incorrectos en 24 horas;
+- un bloqueo de 30 minutos solo para la IP que falla 10 códigos en 30 minutos, y un bloqueo de cuenta de 60 minutos tras 40 códigos incorrectos en 24 horas (de cualquier origen; hasta 24 h en la práctica, o hasta que el admin use "Desbloquear acceso"), con aviso por correo a quien ya había entrado;
 - bloquear a un usuario elimina sus sesiones.
 
 ## Endurecimiento HTTP
@@ -40,7 +40,7 @@ Ver [auth.md](auth.md). En resumen:
 ## IA y terceros
 
 - **Qué se envía al modelo:** solo la imagen (sin metadatos) o el texto de la comida. Los consejos diarios reciben números agregados y el idioma, nunca un nombre, correo ni foto. **El audio nunca sale del dispositivo hacia K-AI:** el navegador transcribe la voz (puede usar el servicio de reconocimiento de su fabricante) y K-AI solo recibe el texto. La nota opcional del plato se envía al modelo junto con la foto.
-- **Modelos en la nube:** los modelos `:cloud` envían el contenido a la nube de Ollama y requieren `ALLOW_CLOUD_MODELS=true`. Sin esto, vision-svc se niega a arrancar con un modelo en la nube de visión, de texto o de respaldo. La política de privacidad y el texto de consentimiento (`dict/*/auth.ts`, versión de la política `1.4`) indican que las fotos y el texto se analizan con un modelo de IA en la nube.
+- **Modelos en la nube:** los modelos `:cloud` envían el contenido a la nube de Ollama y requieren `ALLOW_CLOUD_MODELS=true`. Sin esto, vision-svc se niega a arrancar con un modelo en la nube de visión, de texto o de respaldo. La política de privacidad y el texto de consentimiento (`dict/*/auth.ts`, versión de la política `1.5`) indican que las fotos y el texto se analizan con un modelo de IA en la nube.
 - **USDA:** nutrition-svc envía solo el nombre genérico del alimento.
 
 ## Registros (logs)
@@ -52,6 +52,7 @@ Ver [auth.md](auth.md). En resumen:
 ## Control del usuario
 
 - **Exportar:** Perfil → Privacidad y datos → "Exportar mis datos" (`GET /api/export`) descarga un JSON con los campos de la cuenta, el perfil, los pesos, los objetivos, las comidas, los ítems y el agua. No se incluyen las fotos ni `vision.jobs`.
+- **Historial del chat:** si `CHAT_HISTORY_ENABLED`, las conversaciones (título, fechas, mensajes de texto, `had_photo` y enlaces de fuentes) se guardan en `auth.chat_conversations` / `auth.chat_messages`, ligadas a la cuenta (`ON DELETE CASCADE`, sin RLS como el resto de tablas `auth`). Las fotos del chat nunca se guardan. El usuario borra una conversación o todo el historial cuando quiera; el cron de retención borra las conversaciones sin actividad tras `CHAT_HISTORY_RETENTION_DAYS` (180; 0 = nunca) y se borran con la cuenta. No existe pantalla de administración para leerlas. El modelo de IA recibe el texto de la conversación. Se incluye en `GET /api/export` (`chat_conversations`).
 - **Eliminar la cuenta:** el usuario escribe la palabra de confirmación localizada. Esto llama a `DELETE /v1/me` en vision (todos los objetos bajo `u/{userId}/` y todos los jobs), meal-log y profile, y luego elimina la fila de `auth.users` (las sesiones se eliminan en cascada; las invitaciones conservan `used_by` en null).
 - **Sesiones:** listar, cerrar las demás, cerrar todas.
 - **Correo diario:** interruptor en Perfil, o el enlace para darse de baja.

@@ -118,7 +118,7 @@ test.describe("Inicio de sesión /login", () => {
     await expect(alertOf(page)).toContainText("Escribe un correo válido.");
   });
 
-  test("login con código: 10 códigos incorrectos en 24 h bloquean la cuenta 60 minutos", async ({ page, run }) => {
+  test("login con código: 10 códigos incorrectos bloquean esa IP, no la cuenta", async ({ page, run }) => {
     const wrongs = (code: string) => Array.from({ length: 10 }, (_, i) => String((Number(code) + 11 + i * 7) % 10_000).padStart(4, "0")).filter((c) => c !== code);
     const input = page.getByLabel("Código de 4 dígitos");
     const msgs = ["Te quedan 4 intentos", "Te quedan 3 intentos", "Te quedan 2 intentos", "Te queda 1 intento"];
@@ -133,8 +133,10 @@ test.describe("Inicio de sesión /login", () => {
       }
       await expect(input).toBeDisabled();
     }
-    const { rows } = await db().query("select locked_until > now() + interval '59 minutes' as locked from auth.users where id=$1", [run.users.lock.id]);
-    expect(rows[0].locked).toBe(true);
+    // Regla nueva: se bloquea la IP que falla; la cuenta solo con el tope global (40 en 24 h).
+    const { rows } = await db().query("select u.locked_until, (select count(*)::int from auth.login_failures f where f.email = u.email) as fails from auth.users u where u.id=$1", [run.users.lock.id]);
+    expect(rows[0].locked_until).toBeNull();
+    expect(rows[0].fails).toBeGreaterThanOrEqual(10);
     expect((await page.context().cookies()).some((c) => c.name === "kai_session")).toBe(false);
   });
 });

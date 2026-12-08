@@ -15,11 +15,11 @@ describe("chatEnabled (apagado por defecto)", () => {
 });
 
 describe("topes diarios", () => {
-  it("defaults 20 / 50 y valores inválidos caen al default", () => {
+  it("defaults 10 / 20 y valores inválidos caen al default", () => {
     delete process.env.MAX_CHAT_MESSAGES_PER_DAY; delete process.env.MAX_CHAT_MESSAGES_PER_DAY_ADMIN;
-    expect(chatLimitFor("user")).toBe(20); expect(chatLimitFor("admin")).toBe(50);
+    expect(chatLimitFor("user")).toBe(10); expect(chatLimitFor("admin")).toBe(20);
     process.env.MAX_CHAT_MESSAGES_PER_DAY = "5"; process.env.MAX_CHAT_MESSAGES_PER_DAY_ADMIN = "abc";
-    expect(chatLimitFor("user")).toBe(5); expect(chatLimitFor("admin")).toBe(50);
+    expect(chatLimitFor("user")).toBe(5); expect(chatLimitFor("admin")).toBe(20);
   });
   it("llega al tope cuando used >= limit", () => { expect(chatLimitReached(19, 20)).toBe(false); expect(chatLimitReached(20, 20)).toBe(true); });
 });

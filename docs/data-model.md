@@ -35,7 +35,7 @@ CREATE POLICY owner_only ON <table> AS PERMISSIVE FOR ALL TO public
 | `status` | enum `auth.user_status` (`active`, `blocked`) | por defecto `active` |
 | `timezone` | text | por defecto `America/Mexico_City`. Se define al crear la cuenta desde el navegador (campo `tz`) y se valida contra `Intl.supportedValuesOf("timeZone")`. |
 | `locale` | text | por defecto `es`. Uno de `es`, `en`, `pt`. |
-| `consent_version`, `consent_at` | text, timestamptz | versión aceptada de la política de privacidad (actual: `1.4`, en `apps/web/src/lib/consent.ts`) |
+| `consent_version`, `consent_at` | text, timestamptz | versión aceptada de la política de privacidad (actual: `1.5`, en `apps/web/src/lib/consent.ts`) |
 | `photo_retention` | enum `auth.photo_retention` (`none`, `30d`, `forever`) | por defecto `30d` |
 | `password_hash` | text | sin uso (K-AI no usa contraseñas) |
 | `password_updated_at` | timestamptz | sin uso |
@@ -104,6 +104,25 @@ Ya no se escribe ni se lee: el acceso es solo por código de correo para persona
 | `user_agent` | text | primeros 200 caracteres |
 | `created_at`, `last_seen_at` | timestamptz | `last_seen_at` se actualiza como máximo cada 10 min |
 | `expires_at` | timestamptz | creación + 30 días |
+
+### `auth.chat_conversations` y `auth.chat_messages` (historial del asistente)
+
+Solo texto, nunca la imagen. Sin RLS (como el resto de tablas `auth`; el acceso filtra por `user_id`). Migración `0018_chat_history`.
+
+| Tabla.columna | Tipo | Notas |
+|---|---|---|
+| `chat_conversations.id`, `user_id` | uuid | `user_id` FK a `auth.users` `ON DELETE CASCADE` |
+| `chat_conversations.title` | text | |
+| `chat_conversations.created_at`, `updated_at` | timestamptz | retención por `updated_at` |
+| `chat_conversations.message_count` | integer | |
+| `chat_messages.id`, `conversation_id`, `user_id` | uuid | `conversation_id` FK `ON DELETE CASCADE`; `user_id` FK a `auth.users` `ON DELETE CASCADE` |
+| `chat_messages.role` | text | `user` \| `assistant` (CHECK) |
+| `chat_messages.content` | text | |
+| `chat_messages.had_photo` | boolean | solo se anota que había foto; no se guarda |
+| `chat_messages.sources` | jsonb | enlaces de fuentes de la búsqueda web |
+| `chat_messages.created_at` | timestamptz | |
+
+Retención: el cron borra conversaciones con `updated_at` anterior a `CHAT_HISTORY_RETENTION_DAYS` (180; 0 = nunca); los mensajes caen en cascada. Se incluyen en la exportación.
 
 ### `auth.audit_log`
 

@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // El menú Diario se quitó (Hoy ya lo cubre): marcadores y PWA instaladas siguen funcionando. Query (?antes=) se ignora.
+    return [{ source: "/diario", destination: "/", permanent: true }];
+  },
   async headers() {
     return [{
       // El service worker siempre se revalida: así cada despliegue llega de inmediato.

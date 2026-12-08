@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/locales";
 import { ConfirmCard } from "@/components/confirm-card";
 import { useSafely } from "@/components/toast";
-import { authorizePerson, deleteUser, generateBackupCode, setUserStatus } from "./actions";
+import { authorizePerson, deleteUser, generateBackupCode, setUserStatus, unlockUser } from "./actions";
 
 export function PersonAuthorizer() {
   const [name, setName] = useState("");
@@ -48,7 +48,7 @@ export function PersonAuthorizer() {
   );
 }
 
-export function UserRow({ u, self, backup = false }: { u: { id: string; email: string; name: string | null; role: string; status: string; lastLoginAt: string | null }; self: boolean; backup?: boolean }) {
+export function UserRow({ u, self, backup = false }: { u: { id: string; email: string; name: string | null; role: string; status: string; lastLoginAt: string | null; lock?: "account" | "ip" | null }; self: boolean; backup?: boolean }) {
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState(false);
   const [blockAsk, setBlockAsk] = useState(false);
@@ -69,7 +69,7 @@ export function UserRow({ u, self, backup = false }: { u: { id: string; email: s
         <span className="min-w-0 flex-1">
           <b className="block break-words text-sm">{u.name || u.email}{self && a.you}</b>
           <span className="block break-words text-xs text-ink-muted">
-            {u.name ? `${u.email} · ` : ""}{u.role === "admin" ? a.adminPrefix : ""}{blocked ? a.blocked : u.lastLoginAt ? fmt(a.lastLogin, { date: date(u.lastLoginAt, { dateStyle: "short" }) }) : a.neverLoggedIn}
+            {u.name ? `${u.email} · ` : ""}{u.role === "admin" ? a.adminPrefix : ""}{blocked ? a.blocked : u.lock === "account" ? a.lockedBadge : u.lock === "ip" ? a.lockedIpBadge : u.lastLoginAt ? fmt(a.lastLogin, { date: date(u.lastLoginAt, { dateStyle: "short" }) }) : a.neverLoggedIn}
           </span>
         </span>
         </span>
@@ -80,14 +80,20 @@ export function UserRow({ u, self, backup = false }: { u: { id: string; email: s
             {blocked ? <LockOpen size={14} /> : <Lock size={14} />}{blocked ? a.unblock : a.block}
           </button>
         )}
+        {u.lock && !blocked && (
+          <button disabled={pending} onClick={() => start(async () => { await safely(() => unlockUser(u.id)); })}
+            className="flex min-h-11 items-center gap-1.5 rounded-full bg-secondary-soft px-3 text-xs font-semibold text-secondary">
+            <LockOpen size={14} />{a.unlockAccess}
+          </button>
+        )}
         {backup && !self && !blocked && (
-          <button disabled={pending} onClick={() => start(async () => {
+          <button disabled={pending || !!u.lock} onClick={() => start(async () => {
             setBcErr(""); setCopied(false);
             try {
               const r = await generateBackupCode(u.id);
               if ("error" in r) { setBc(null); setBcErr(r.error ?? t.common.errorGeneric); } else setBc(r);
             } catch { setBc(null); setBcErr(t.common.errorGeneric); }
-          })} className="flex min-h-11 items-center gap-1.5 rounded-full bg-bg px-3 text-xs font-semibold">
+          })} className="flex min-h-11 items-center gap-1.5 rounded-full bg-bg px-3 text-xs font-semibold disabled:opacity-50">
             <KeyRound size={14} />{pending ? a.backupGenerating : a.backupGenerate}
           </button>
         )}
@@ -97,6 +103,7 @@ export function UserRow({ u, self, backup = false }: { u: { id: string; email: s
         )}
         </span>
       </div>
+      {backup && !self && !blocked && u.lock && <p className="mt-3 text-xs text-ink-muted">{a.backupUnlockFirst}</p>}
       {bcErr && <p role="alert" className="mt-3 text-sm text-danger">{bcErr}</p>}
       {bc && (
         <div className="mt-3 space-y-2 rounded-2xl bg-bg p-4" data-testid="backup-code-card">

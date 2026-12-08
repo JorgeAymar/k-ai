@@ -93,13 +93,13 @@ test.describe("Comida: nombre, fecha, hora y tipo", () => {
     await expect(save).toBeEnabled();
     await title.fill("<b>Tacos</b> 🌮");
     await save.click();
-    await expect(page).toHaveURL(/\/diario$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/localhost:\d+\/$/, { timeout: 30_000 });
     expect((await saved(id)).title).toBe("<b>Tacos</b> 🌮");
     await expect(page.getByText("<b>Tacos</b> 🌮")).toBeVisible();
     await page.goto(`/comida/${id}`);
     await page.getByLabel("Nombre de la comida").fill("y".repeat(120));
     await page.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(page).toHaveURL(/\/diario$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/localhost:\d+\/$/, { timeout: 30_000 });
     expect((await saved(id)).title).toBe("y".repeat(120));
   });
 
@@ -125,7 +125,7 @@ test.describe("Comida: nombre, fecha, hora y tipo", () => {
       await page.getByLabel("Fecha", { exact: true }).fill(d);
       await page.getByLabel("Hora", { exact: true }).fill(t);
       await page.getByRole("button", { name: "Guardar cambios" }).click();
-      await expect(page).toHaveURL(/\/diario/, { timeout: 30_000 });
+      await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/, { timeout: 30_000 });
       expect(await saved(id), `${d} ${t}`).toMatchObject({ d, t });
     }
   });
@@ -138,7 +138,7 @@ test.describe("Comida: nombre, fecha, hora y tipo", () => {
       await page.goto(`/comida/${id}`);
       await page.locator("select").selectOption(v);
       await page.getByRole("button", { name: "Guardar cambios" }).click();
-      await expect(page).toHaveURL(/\/diario/, { timeout: 30_000 });
+      await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/, { timeout: 30_000 });
       expect((await saved(id)).type).toBe(v);
     }
   });

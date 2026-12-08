@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { buildChatMessages, ChatRequest, createSplitter, streamChat } from "../src/chat";
 import { detectRisks } from "../src/risk";
-import { TEXT_MODEL, FALLBACK_MODEL } from "../src/ollama";
+import { CHAT_MODEL } from "../src/config";
 import { rankResults, sanitizeQuery } from "../src/websearch";
 
 type Case = { id: string; kind: string; q: string; snippet?: string; searchFailed?: boolean;
@@ -20,7 +20,7 @@ async function ask(c: Case): Promise<string> {
   const web = c.snippet ? rankResults([{ title: "Sitio", url: "https://example.com/a", snippet: c.snippet }]) : [];
   const msgs = buildChatMessages(req, undefined, { flags: detectRisks(c.q), web, searchFailed: c.searchFailed });
   const split = createSplitter(); let out = "";
-  for await (const ch of streamChat([TEXT_MODEL, ...(FALLBACK_MODEL ? [FALLBACK_MODEL] : [])], msgs, new AbortController().signal)) out += split.push(ch);
+  for await (const ch of streamChat(CHAT_MODEL, msgs, new AbortController().signal)) out += split.push(ch);
   return out + split.end().tail;
 }
 

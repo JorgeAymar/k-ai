@@ -145,6 +145,33 @@ ${footer(`${h(t.ignore)}`)}`);
   }
 }
 
+/**
+ * Aviso de cuenta bloqueada por demasiados códigos incorrectos. Sin código ni enlace de acceso. Devuelve false si no
+ * hay SMTP o falla el envío (el bloqueo ya está aplicado; el aviso es informativo).
+ */
+export async function sendLockNotice(email: string, locale?: Locale): Promise<boolean> {
+  if (!smtpConfigured()) return false;
+  const l = locale ?? (await loginLocale(email));
+  const t = getDictFor(l).email.locked;
+  const html = shell(l, t.subject, t.preheader, `
+<tr><td style="padding:24px 28px 0">
+  <h1 style="margin:0;font-size:25px;line-height:1.25;font-weight:800;color:${C.ink}">${h(t.title)}</h1>
+  <p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:${C.muted}">${h(t.body)}</p>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:${C.muted}">${h(t.wasYou)}</p>
+</td></tr>
+${footer(h(t.ignore))}`);
+  try {
+    await nodemailer.createTransport(smtpTransportOptions()!).sendMail({
+      from: smtpFrom(), to: email, subject: t.subject, html,
+      text: `${t.body}\n\n${t.wasYou}\n\n${t.ignore}`,
+    });
+    return true;
+  } catch (err) {
+    console.error("[K-AI] No se pudo enviar el aviso de bloqueo:", smtpCode(err));
+    return false;
+  }
+}
+
 /** Correo diario: resumen de ayer + 3 recomendaciones. Lanza error si el envío falla (el cron reintenta). */
 type DigestSummary = { kcal: number; kcalTarget: number; proteinG: number; proteinTarget: number; carbsG: number; carbsTarget: number; fatG: number; fatTarget: number; waterGlasses: number; waterTarget: number; meals: number; weekKcal: number; weekLimit: number; streak: number; goal?: "lose" | "maintain" | "gain"; habits?: { windowDays: number; daysWithData: number; avgKcal: number; avgProteinG: number } };
 

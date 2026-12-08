@@ -39,12 +39,13 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   const prevWeek = addDays(weekStart, -1); // domingo de la semana anterior
   const nextWeek = addDays(weekEnd, 1) <= today ? (addDays(weekEnd, 7) <= today ? addDays(weekEnd, 7) : today) : null;
 
-  const [{ target }, day, logged, budget] = await Promise.all([
+  const [{ target }, day, weekStats, budget] = await Promise.all([
     svc<ProfileRes>(user, "profile", "/v1/profile"),
     svc<Day>(user, "meal_log", `/v1/days/${date}`),
-    svc<{ dates: string[] }>(user, "meal_log", `/v1/logged-days?from=${weekStart}&to=${weekEnd < today ? weekEnd : today}`),
+    svc<{ days: { date: string; kcal: number }[] }>(user, "meal_log", `/v1/stats?from=${weekStart}&to=${weekEnd < today ? weekEnd : today}`),
     getBudget(user, date),
   ]);
+  const kcalByDay = new Map(weekStats.days.filter((x) => x.kcal > 0).map((x) => [x.date, Math.round(x.kcal)]));
   const t = target ?? { kcal: 2000, proteinG: 120, carbsG: 220, fatG: 65, waterGlasses: 8 };
   const eaten = Math.round(day.totals.kcal);
   const left = t.kcal - eaten;
@@ -108,11 +109,12 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
             const full = fdate(`${d}T12:00:00Z`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
             const inner = (
               <>
-                <span className="sr-only">{logged.dates.includes(d) ? `${full}, ${tt.withMeals}` : full}</span>
+                <span className="sr-only">{kcalByDay.has(d) ? `${full}, ${tt.withMeals}, ${fmtInt(kcalByDay.get(d)!)} ${dict.common.kcal}` : full}</span>
                 <span aria-hidden className={`flex w-full max-w-11 flex-col items-center gap-1 rounded-full py-2 ${active ? "bg-primary text-on-primary" : d === today ? "ring-2 ring-inset ring-primary-line" : ""}`}>
                   <span className={`text-xs font-medium ${active ? "" : "text-ink-muted"}`}>{label}</span>
                   <span className={`text-[length:clamp(14px,0.9375rem,4.2vw)] font-semibold tabular ${future ? "text-ink-muted/70" : ""}`}>{Number(d.slice(8))}</span>
-                  <span className={`size-1.5 rounded-full ${logged.dates.includes(d) ? (active ? "bg-ink" : "bg-primary-line") : "bg-transparent"}`} />
+                  <span className={`text-[10px] leading-none tabular ${active ? "" : "text-ink-muted"}`}>{future ? "" : kcalByDay.has(d) ? fmtInt(kcalByDay.get(d)!) : "–"}</span>
+                  <span className={`size-1.5 rounded-full ${kcalByDay.has(d) ? (active ? "bg-ink" : "bg-primary-line") : "bg-transparent"}`} />
                 </span>
               </>
             );
@@ -173,7 +175,6 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 pt-2">
           <h2 className="section-title">{date === today ? tt.mealsToday : tt.mealsOfDay}</h2>
-          <Link href={`/agregar${q}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-strong"><Plus aria-hidden size={16} />{tt.add}</Link>
         </div>
         {day.meals.length === 0 && (
           <Link href={`/escanear${q}`} className="card flex flex-wrap items-center gap-4 p-5">

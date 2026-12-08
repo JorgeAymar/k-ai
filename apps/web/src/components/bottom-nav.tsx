@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChartColumn, House, NotebookText, ScanLine, Sparkles, User } from "lucide-react";
+import { ChartColumn, House, ScanLine, Sparkles, User } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { LinkPending } from "@/components/link-pending";
 
@@ -9,26 +9,25 @@ const base = [
   { href: "/", key: "today", icon: House },
   { href: "/progreso", key: "progress", icon: ChartColumn },
   null,
-  { href: "/diario", key: "diary", icon: NotebookText },
   { href: "/perfil", key: "profile", icon: User },
 ] as const;
 
-/** Con el asistente activo (CHAT_ENABLED) se suma la pestaña "Asistente" después de Diario; apagado, la barra queda exactamente igual. */
-const withChat = [...base.slice(0, 4), { href: "/chat", key: "assistant", icon: Sparkles } as const, base[4]] as const;
+/** Con el asistente activo (CHAT_ENABLED), "Asistente" es la segunda opción: Hoy · Asistente · [Registrar] · Progreso · Perfil. */
+const withChat = [base[0], { href: "/chat", key: "assistant", icon: Sparkles } as const, base[2], base[1], base[3]] as const;
 
-export function BottomNav({ chat = false }: { chat?: boolean }) {
+export function BottomNav({ chat = false, inChat = false }: { chat?: boolean; inChat?: boolean }) {
   const items = chat ? withChat : base;
   const path = usePathname();
   const { t } = useI18n();
   // Viendo un día pasado en Hoy, la cámara registra para ese día.
   const d = useSearchParams().get("d");
   const scan = path === "/" && d ? `/escanear?d=${encodeURIComponent(d)}` : "/escanear";
-  // El asistente (/chat) ocupa toda la pantalla con su propio compositor.
-  if (path.startsWith("/chat")) return null;
+  // El asistente (/chat) ocupa toda la pantalla: pinta él mismo el menú bajo su compositor (inChat).
+  if (path.startsWith("/chat") && !inChat) return null;
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <nav aria-label={t.common.mainNav} className="sticky bottom-0 z-20 rounded-t-[2rem] bg-surface/95 shadow-[0_-4px_20px_rgb(20_23_20/0.05)] pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className={`grid items-end ${chat ? "grid-cols-6" : "grid-cols-5"}`}>
+      <ul className={`grid items-end ${chat ? "grid-cols-5" : "grid-cols-4"}`}>
         {items.map((it, i) =>
           it ? (
             <li key={it.href} className="min-w-0">

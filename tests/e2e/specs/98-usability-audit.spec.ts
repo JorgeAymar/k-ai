@@ -267,12 +267,11 @@ test.describe("Usability audit", () => {
     await go("/"); await audit(page, "hoy");
     await go(`/?d=${yest}`); await audit(page, "hoy-ayer");
     await go("/progreso"); await audit(page, "progreso");
-    await go("/diario"); await audit(page, "diario");
     await go("/escanear"); await page.getByRole("button", { name: "Foto", exact: true }).click().catch(() => {}); await audit(page, "escanear-foto");
     await page.getByRole("button", { name: "Texto", exact: true }).click().catch(() => {}); await audit(page, "escanear-texto");
     await page.getByRole("button", { name: "Voz", exact: true }).click().catch(() => {}); await audit(page, "escanear-voz");
 
-    await go("/diario");
+    await go("/");
     await page.evaluate((d) => sessionStorage.setItem("kai_draft", JSON.stringify(d)), {
       source: "text", text: "huevo y pan",
       items: [
@@ -326,15 +325,15 @@ test.describe("Usability audit", () => {
     });
 
     await flow("Abrir ayer", async (c) => {
-      await go("/diario"); c.t0 = Date.now();
-      await c.click(page.getByRole("main").getByRole("link", { name: "Ayer", exact: true }).first(), "Ayer");
+      await go("/"); c.t0 = Date.now();
+      await c.click(page.getByRole("navigation", { name: "Semana" }).locator(`a[href*="d=${yest}"]`).first(), "Ayer (tira semanal)");
       await page.waitForLoadState("domcontentloaded");
       return { url: page.url() };
     });
 
     await flow("Editar gramos de una comida guardada", async (c) => {
-      await go("/diario"); c.t0 = Date.now();
-      await c.click(page.getByRole("link", { name: /Avena con fruta/ }).first(), "abrir comida (Diario)");
+      await go("/"); c.t0 = Date.now();
+      await c.click(page.getByRole("link", { name: /Avena con fruta/ }).first(), "abrir comida (Hoy)");
       await page.waitForURL(/\/comida\//);
       // El detalle solo muestra el resumen; los gramos se editan en Revisar (botón "Editar alimentos y cantidades").
       await c.click(page.getByRole("button", { name: "Editar alimentos y cantidades" }), "Editar alimentos y cantidades");
