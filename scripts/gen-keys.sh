@@ -13,9 +13,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 set -a; source "$root/.env"; set +a
 {
   echo "INTERNAL_JWT_PUBLIC_KEY=\"$(awk '{printf "%s\\n", $0}' "$dir/internal.pub")\""
-  echo "REDIS_URL=redis://:${REDIS_PASSWORD}@127.0.0.1:56379"
-  echo "OLLAMA_URL=${OLLAMA_URL}"
-  echo "VISION_MODEL=${VISION_MODEL}"
+  echo "REDIS_URL=redis://:${REDIS_PASSWORD}@127.0.0.1:${REDIS_DEV_PORT:-56379}"
+  echo "OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-${OLLAMA_URL:-}}"
+  echo "VISION_MODEL=${VISION_MODEL:-${OLLAMA_MODEL:-}}"
 } > "$root/.env.services"
 chmod 600 "$root/.env.services"
 echo ".env.services generado"

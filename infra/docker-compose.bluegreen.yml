@@ -1,0 +1,155 @@
+# Override blue/green. Se usa SIEMPRE junto a docker-compose.yml + docker-compose.prod.yml,
+# con -p k-ai-<color> (lo orquesta scripts/deploy-bluegreen.sh; no lo uses a mano).
+#
+# Diseño:
+#  - Cada color tiene servicios con nombre propio (web-green, profile-svc-green, ...). Así el DNS interno
+#    de k-ai_internal NUNCA reparte entre colores (no hay alias repetidos). El script arranca solo los de un color.
+#  - La web del color recibe SVC_*_URL apuntando a SUS servicios (environment pisa a env_file).
+#  - Se une a la red EXISTENTE k-ai_internal (externa): postgres/redis/s3 compartidos. Los volúmenes no se declaran aquí.
+#  - Los servicios heredados de docker-compose.prod.yml (web, profile-svc, ...) NO se arrancan en proyectos de color.
+name: k-ai-bluegreen
+
+x-bg-common: &bg-common
+  image: k-ai-app:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-svc-green: &svc-green
+  <<: *bg-common
+  env_file: [../.env.prod.svc]
+  networks: { shared: {}, }
+x-svc-blue: &svc-blue
+  <<: *svc-green
+
+networks:
+  shared:
+    external: true
+    name: k-ai_internal
+
+services:
+  # La imagen nueva también la usa la migración (se construye con IMAGE_TAG=<tag>).
+  migrate:
+    image: k-ai-app:${IMAGE_TAG:-latest}
+
+  # ---------------- GREEN ----------------
+  profile-svc-green:
+    <<: *svc-green
+    container_name: k-ai-green-profile-svc
+    working_dir: /app/apps/profile-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4001" }
+    networks: { shared: { aliases: [profile-svc-green] } }
+    healthcheck: &hc-4001 { test: ["CMD", "node", "-e", "require('net').connect(4001,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  meal-log-svc-green:
+    <<: *svc-green
+    container_name: k-ai-green-meal-log-svc
+    working_dir: /app/apps/meal-log-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4002" }
+    networks: { shared: { aliases: [meal-log-svc-green] } }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4002,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  vision-svc-green:
+    <<: *svc-green
+    container_name: k-ai-green-vision-svc
+    working_dir: /app/apps/vision-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4003" }
+    networks: { shared: { aliases: [vision-svc-green] }, edge: {} }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4003,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  nutrition-svc-green:
+    <<: *svc-green
+    container_name: k-ai-green-nutrition-svc
+    working_dir: /app/apps/nutrition-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4004" }
+    networks: { shared: { aliases: [nutrition-svc-green] }, edge: {} }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4004,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  web-green:
+    <<: *bg-common
+    container_name: k-ai-green-web
+    env_file: [../.env.prod.web]
+    working_dir: /app/apps/web
+    command: ["./node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+    environment:
+      HOSTNAME: 0.0.0.0
+      SVC_PROFILE_URL: http://profile-svc-green:4001
+      SVC_MEAL_LOG_URL: http://meal-log-svc-green:4002
+      SVC_VISION_URL: http://vision-svc-green:4003
+      SVC_NUTRITION_URL: http://nutrition-svc-green:4004
+    networks: { shared: { aliases: [web-green] }, edge: {} }
+    ports: ["127.0.0.1:3312:3000"]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"], interval: 5s, timeout: 5s, retries: 24, start_period: 15s }
+    depends_on: { profile-svc-green: { condition: service_healthy }, meal-log-svc-green: { condition: service_healthy }, vision-svc-green: { condition: service_healthy }, nutrition-svc-green: { condition: service_healthy } }
+  # Solo se arranca en `finalize` (un único cron activo a la vez).
+  cron-green:
+    <<: *bg-common
+    container_name: k-ai-green-cron
+    environment:
+      CRON_SECRET: "${CRON_SECRET}"
+      CRON_DIGEST_EVERY_MIN: "${CRON_DIGEST_EVERY_MIN:-5}"
+      CRON_RETENTION_EVERY_H: "${CRON_RETENTION_EVERY_H:-6}"
+      WEB_HOST: web-green
+    command: ["node", "-e", "const go=(p)=>()=>fetch('http://'+process.env.WEB_HOST+':3000/api/cron/'+p,{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(t=>console.log(new Date().toISOString(),p,t)).catch(e=>console.error(p,e.message));const d=go('daily-digest'),q=go('push'),r=go('photo-retention');setTimeout(d,60000);setInterval(d,process.env.CRON_DIGEST_EVERY_MIN*60000);setTimeout(q,90000);setInterval(q,process.env.CRON_DIGEST_EVERY_MIN*60000);setTimeout(r,120000);setInterval(r,process.env.CRON_RETENTION_EVERY_H*3600000)"]
+    networks: { shared: {} }
+
+  # ---------------- BLUE (para volver a azul tras haber estado en verde) ----------------
+  profile-svc-blue:
+    <<: *svc-blue
+    container_name: k-ai-blue-profile-svc
+    working_dir: /app/apps/profile-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4001" }
+    networks: { shared: { aliases: [profile-svc-blue] } }
+    healthcheck: *hc-4001
+  meal-log-svc-blue:
+    <<: *svc-blue
+    container_name: k-ai-blue-meal-log-svc
+    working_dir: /app/apps/meal-log-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4002" }
+    networks: { shared: { aliases: [meal-log-svc-blue] } }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4002,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  vision-svc-blue:
+    <<: *svc-blue
+    container_name: k-ai-blue-vision-svc
+    working_dir: /app/apps/vision-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4003" }
+    networks: { shared: { aliases: [vision-svc-blue] }, edge: {} }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4003,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  nutrition-svc-blue:
+    <<: *svc-blue
+    container_name: k-ai-blue-nutrition-svc
+    working_dir: /app/apps/nutrition-svc
+    command: ["./node_modules/.bin/tsx", "src/index.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "4004" }
+    networks: { shared: { aliases: [nutrition-svc-blue] }, edge: {} }
+    healthcheck: { test: ["CMD", "node", "-e", "require('net').connect(4004,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"], interval: 5s, timeout: 3s, retries: 12, start_period: 10s }
+  web-blue:
+    <<: *bg-common
+    container_name: k-ai-blue-web
+    env_file: [../.env.prod.web]
+    working_dir: /app/apps/web
+    command: ["./node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+    environment:
+      HOSTNAME: 0.0.0.0
+      SVC_PROFILE_URL: http://profile-svc-blue:4001
+      SVC_MEAL_LOG_URL: http://meal-log-svc-blue:4002
+      SVC_VISION_URL: http://vision-svc-blue:4003
+      SVC_NUTRITION_URL: http://nutrition-svc-blue:4004
+    networks: { shared: { aliases: [web-blue] }, edge: {} }
+    ports: ["127.0.0.1:3311:3000"]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"], interval: 5s, timeout: 5s, retries: 24, start_period: 15s }
+    depends_on: { profile-svc-blue: { condition: service_healthy }, meal-log-svc-blue: { condition: service_healthy }, vision-svc-blue: { condition: service_healthy }, nutrition-svc-blue: { condition: service_healthy } }
+  cron-blue:
+    <<: *bg-common
+    container_name: k-ai-blue-cron
+    environment:
+      CRON_SECRET: "${CRON_SECRET}"
+      CRON_DIGEST_EVERY_MIN: "${CRON_DIGEST_EVERY_MIN:-5}"
+      CRON_RETENTION_EVERY_H: "${CRON_RETENTION_EVERY_H:-6}"
+      WEB_HOST: web-blue
+    command: ["node", "-e", "const go=(p)=>()=>fetch('http://'+process.env.WEB_HOST+':3000/api/cron/'+p,{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>r.text()).then(t=>console.log(new Date().toISOString(),p,t)).catch(e=>console.error(p,e.message));const d=go('daily-digest'),q=go('push'),r=go('photo-retention');setTimeout(d,60000);setInterval(d,process.env.CRON_DIGEST_EVERY_MIN*60000);setTimeout(q,90000);setInterval(q,process.env.CRON_DIGEST_EVERY_MIN*60000);setTimeout(r,120000);setInterval(r,process.env.CRON_RETENTION_EVERY_H*3600000)"]
+    networks: { shared: {} }

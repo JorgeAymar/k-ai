@@ -51,6 +51,21 @@ services:
       - ./s3/s3.json:/etc/seaweedfs/s3.json:ro
     networks: [internal]
 
+  # Búsqueda en internet del asistente (OPCIONAL, apagada): docker compose --profile search up -d searxng
+  # y SEARXNG_BASE_URL=http://searxng:8080 + WEB_SEARCH_ENABLED=true en vision-svc. Sin puertos publicados.
+  searxng:
+    profiles: ["search"]
+    image: docker.io/searxng/searxng:latest
+    restart: unless-stopped
+    networks: [internal, edge]
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-searxng}
+      SEARXNG_LIMITER: "false"
+      SEARXNG_PUBLIC_INSTANCE: "false"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    mem_limit: 512m
+
   # En Mac, Ollama corre NATIVO (usa Metal/GPU); Docker en Mac no tiene GPU.
   # En el servidor Linux con GPU, activa este servicio con: --profile gpu
   ollama:

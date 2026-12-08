@@ -7,5 +7,11 @@
 infra/keys
 infra/s3/s3.json
 design
+# Pruebas E2E (sesiones, trazas y capturas locales) y artefactos que no van en la imagen
+/tests
+**/coverage
+**/*.log
+graphify-out
+**/.DS_Store
 **/tsconfig.tsbuildinfo
 .git

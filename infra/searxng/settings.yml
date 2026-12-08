@@ -1,0 +1,18 @@
+# SearXNG del asistente nutricionista (opcional, perfil "search"). Adaptado de orion-chat.
+# Debe existir ANTES del primer arranque: la plantilla por defecto no habilita el formato JSON (daría 403).
+use_default_settings: true
+general: { debug: false, instance_name: "k-ai-search" }
+search:
+  safe_search: 1
+  autocomplete: ""
+  formats: [html, json]
+  ban_time_on_fail: 5
+  max_ban_time_on_fail: 120
+server:
+  secret_key: "reemplazado-por-SEARXNG_SECRET"
+  limiter: false          # instancia privada: solo vision-svc, por la red interna
+  public_instance: false
+  image_proxy: false
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 10.0
